@@ -17,11 +17,11 @@ export const PROFILE_PHOTO_PATH = '/assets/images/profile.jpg'
 // UI-facing image assets — path + alt only
 export const SCHOOL_LOGO_ASSETS = deepFreeze({
   pitt: {
-    path: '/assets/logos/schools/pitt.png',
+    path: '/assets/logos/schools/pitt.webp',
     alt: '',
   },
   'penn-state': {
-    path: '/assets/logos/schools/penn-state.png',
+    path: '/assets/logos/schools/penn-state.webp',
     alt: '',
   },
 } satisfies Record<EducationLogo, ImageAssetReference>)
