@@ -1,11 +1,15 @@
 // src/shared/hooks/useTooltipTrigger.ts
 // open/close state for a tooltip held by hover, keyboard focus, or a press
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FocusEvent, MouseEvent, PointerEvent, RefObject } from 'react'
 
 // long enough for the pointer to cross the gap between trigger & tooltip
 const POINTER_CLOSE_DELAY = 120
+
+// dismiss handle of the trigger whose tooltip is open, so the next tooltip
+// to open can close it (one focus-held + one hover-held would overlap)
+let dismissOpenTooltip: (() => void) | undefined
 
 interface TooltipTriggerOptions
 {
@@ -50,6 +54,15 @@ export function useTooltipTrigger({
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const lastPointerType = useRef('')
   const isActive = enabled && (isHovered || isFocused || isPinned)
+  const isOpen = isActive && isReady
+
+  // release every holder at once
+  const dismiss = useCallback(() =>
+  {
+    setIsHovered(false)
+    setIsFocused(false)
+    setIsPinned(false)
+  }, [])
 
   // restart the show delay once the last holder lets go
   if (!isActive && isReady)
@@ -70,6 +83,25 @@ export function useTooltipTrigger({
 
   useEffect(() => () => clearTimeout(closeTimer.current), [])
 
+  // one open tooltip at a time: opening takes over from the previous trigger
+  useEffect(() =>
+  {
+    if (!isOpen)
+    {
+      return
+    }
+
+    dismissOpenTooltip?.()
+    dismissOpenTooltip = dismiss
+    return () =>
+    {
+      if (dismissOpenTooltip === dismiss)
+      {
+        dismissOpenTooltip = undefined
+      }
+    }
+  }, [isOpen, dismiss])
+
   // Escape dismisses w/o moving pointer or focus (WCAG 1.4.13); a press
   // outside releases a pin on touch browsers that never blur the trigger
   useEffect(() =>
@@ -79,12 +111,6 @@ export function useTooltipTrigger({
       return
     }
 
-    function dismiss()
-    {
-      setIsHovered(false)
-      setIsFocused(false)
-      setIsPinned(false)
-    }
     function handleKey(event: KeyboardEvent)
     {
       if (event.key === 'Escape')
@@ -111,7 +137,7 @@ export function useTooltipTrigger({
       window.removeEventListener('keydown', handleKey)
       document.removeEventListener('pointerdown', handlePointerDown)
     }
-  }, [isActive, triggerRef])
+  }, [isActive, triggerRef, dismiss])
 
   // touch & pen emulate hover w/o a reliable leave, so only a mouse hovers
   const holdHover = (event: PointerEvent) =>
@@ -136,7 +162,7 @@ export function useTooltipTrigger({
 
   return {
     isActive,
-    isOpen: isActive && isReady,
+    isOpen,
     triggerProps: {
       onPointerEnter: holdHover,
       onPointerLeave: releaseHover,

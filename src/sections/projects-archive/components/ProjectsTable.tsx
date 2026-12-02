@@ -1,7 +1,7 @@
 // src/sections/projects-archive/components/ProjectsTable.tsx
 // comprehensive projects table w/ responsive card & table layouts
 
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import { getAllProjects } from '~/content/projects'
@@ -35,6 +35,9 @@ export function ProjectsTable()
   // sort state lives in the URL so refresh/back/share preserve it
   const [searchParams, setSearchParams] = useSearchParams()
   const sortState = useMemo(() => parseSortParams(searchParams), [searchParams])
+  // a sort moves rows in the DOM, which restarts their entrance animation from
+  // opacity 0, so the first sort retires the first-load stagger
+  const [entranceRetired, setEntranceRetired] = useState(false)
 
   const sortedProjects = useMemo(() =>
   {
@@ -46,6 +49,7 @@ export function ProjectsTable()
   const handleSort = useCallback(
     (key: ProjectSortKey) =>
     {
+      setEntranceRetired(true)
       setSearchParams(
         (current) =>
           serializeSortParams(
@@ -109,7 +113,9 @@ export function ProjectsTable()
       <table className="w-full table-fixed">
         <thead>
           <tr className="border-b-2 border-[var(--accent)]/20">
-            <th className="text-left py-4 pl-4 pr-1 text-sm font-medium text-[var(--muted)] uppercase tracking-wider w-10" />
+            <th className="text-left py-4 pl-4 pr-1 text-sm font-medium text-[var(--muted)] uppercase tracking-wider w-10">
+              <span className="sr-only">Details</span>
+            </th>
             <SortableHeader
               label="Year"
               sortKey="year"
@@ -165,12 +171,13 @@ export function ProjectsTable()
                 viewModel={viewModel}
                 expanded={expanded}
                 toggleRow={toggleRow}
-                index={index}
+                staggerIndex={entranceRetired ? undefined : index}
               />
             )
 
+            // a collapsed details row is an empty row to assistive tech
             const expandedRow = (
-              <tr key={`expanded-${project.id}`}>
+              <tr key={`expanded-${project.id}`} aria-hidden={!expanded}>
                 <td colSpan={7} className="p-0">
                   <ProjectExpansionPanel
                     expanded={expanded}

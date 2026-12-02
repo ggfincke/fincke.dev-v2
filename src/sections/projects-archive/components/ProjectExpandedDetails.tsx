@@ -108,8 +108,10 @@ function ProjectDescription({
     <div className={className}>
       <DetailsHeading className={headingClassName}>Description</DetailsHeading>
       <ul className={listClassName}>
+        {/* wrap-anywhere breaks tokens w/ no break point (arrow chains,
+            slash lists) instead of letting the panel clip them */}
         {project.bulletPoints.map((point, pointIndex) => (
-          <li key={pointIndex} className={itemClassName}>
+          <li key={pointIndex} className={`wrap-anywhere ${itemClassName}`}>
             {point}
           </li>
         ))}
@@ -192,13 +194,15 @@ function ProjectImagePreview({ viewModel }: { viewModel: ProjectViewModel })
     return null
   }
 
+  // stacked below xl: the frame hugs the image up to max-w-md, so the image
+  // never scales past its natural width; from xl it fills the side column
   return (
-    <div className="xl:w-1/3 flex-shrink-0">
+    <div className="w-fit max-w-md xl:w-1/3 xl:max-w-none flex-shrink-0">
       <div className="border border-[var(--border)] rounded-lg bg-[var(--bg)]/50 overflow-hidden p-3">
         <img
           src={viewModel.imagePath}
           alt={viewModel.imageAlt}
-          className={`w-full h-full rounded-lg object-contain ${MOTION_CLASSES.emphasizedFilter} hover:brightness-110`}
+          className={`max-w-full xl:w-full xl:h-full rounded-lg object-contain ${MOTION_CLASSES.emphasizedFilter} hover:brightness-110`}
           loading="lazy"
         />
       </div>
