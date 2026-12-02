@@ -9,6 +9,7 @@ interface DecorativeWaveProps
 }
 
 // anchored to the page bottom; height in rem so it scales w/ the home fit
+// (--wave-height is set on the HomePage wrapper, which also reserves the space)
 export function DecorativeWave({ ref }: DecorativeWaveProps)
 {
   return (
@@ -20,7 +21,7 @@ export function DecorativeWave({ ref }: DecorativeWaveProps)
       <svg
         xmlns="http://www.w3.org/2000/svg"
         width="100%"
-        className="h-[10.75rem] short-landscape:h-12"
+        className="h-[var(--wave-height)] short-landscape:h-12"
         viewBox="0 -28.5 1440 172.5"
         fill="none"
         preserveAspectRatio="none"
