@@ -779,7 +779,7 @@ export const projects = deepFreeze([
       'Built a client-side portfolio with Vite 8, React 19, TypeScript 6 strict mode, Tailwind CSS 4, and React Router 7',
       'Section-based organization: each feature isolated with its own components and utilities for maximum modularity',
       'Content-driven development: strict separation of data from presentation; content lives in dedicated files, components focus on rendering',
-      'Material Theme Ocean HC color system with semantic technology categorization (techs across 6 categories)',
+      'Material Theme Ocean HC color system with semantic technology categorization (170+ techs across 6 categories)',
       'Staggered slide-in animations with full prefers-reduced-motion accessibility support',
       'Configured ESLint 10, Prettier 3, TypeScript project references, verbatim module syntax, and shared path aliases across Vite and TypeScript',
       'Built a Bun-based verification pipeline with Vitest, axe accessibility audits, Lighthouse, Playwright screenshot smoke tests, content-health and link checks, and tag-to-production Cloudflare Pages deployment',
@@ -1214,6 +1214,7 @@ export const projects = deepFreeze([
       'celery',
       'docker-compose',
       'web-scraping',
+      'postgresql',
     ],
   },
   {
