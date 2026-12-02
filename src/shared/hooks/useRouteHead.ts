@@ -10,8 +10,8 @@ import {
   matchPublicRoute,
 } from '~/shared/routing/publicRoutes'
 
-// client navigation reuses the first page's <head>; rewrite the same tags the
-// build rewrites for direct visits. usePageTitle owns document.title
+// client navigation reuses the first page's <head>; rewrite the title & the
+// same tags the build rewrites for direct visits
 export function useRouteHead(): void
 {
   const { pathname } = useLocation()
@@ -23,6 +23,8 @@ export function useRouteHead(): void
     {
       return
     }
+
+    document.title = route.head.title
 
     const values = { ...route.head, url: getPublicRouteUrl(route) }
     for (const { tag, match, attribute, field } of ROUTE_HEAD_TAGS)

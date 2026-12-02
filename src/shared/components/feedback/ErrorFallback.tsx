@@ -18,8 +18,10 @@ export function ErrorFallback()
     title = `${error.status} ${error.statusText}`
     message = error.data?.toString() ?? message
   }
-  else if (error instanceof Error)
+  else if (import.meta.env.DEV && error instanceof Error)
   {
+    // a failed lazy import's message is engine text w/ the hashed asset URL;
+    // useful while developing, never shown to visitors
     message = error.message
   }
 
