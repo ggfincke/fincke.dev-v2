@@ -8,8 +8,8 @@ export type TechnologyCategory =
 // canonical technology entry shape
 export interface TechnologyDefinition<TId extends string = string>
 {
-  id: TId
-  label: string
-  category: TechnologyCategory
-  aliases?: readonly string[]
+  readonly id: TId
+  readonly label: string
+  readonly category: TechnologyCategory
+  readonly aliases?: readonly string[]
 }

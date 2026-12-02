@@ -51,7 +51,7 @@ export const ABOUT_HIGHLIGHTS = deepFreeze({
 export const ABOUT_CONTENT = deepFreeze({
   heading: 'About',
   paragraphs: [
-    "I'm a software engineer and M.S. CS student at Pitt, focused on AI infrastructure and retrieval systems. I'm currently interning at Westinghouse, building Python/FastAPI services over legacy document systems, after a year at Scale AI building evaluation harnesses for LLM-generated code. Most of my work is in Python and TypeScript, with SwiftUI when a project calls for iOS or watchOS.",
+    "I'm a software engineer and M.S. CS student at Pitt, focused on AI infrastructure and retrieval systems. I interned at Westinghouse, building Python/FastAPI services over legacy document systems, after a year at Scale AI building evaluation harnesses for LLM-generated code. Most of my work is in Python and TypeScript, with SwiftUI when a project calls for iOS or watchOS.",
     "I'm big on consistency, whether that's in code or in training. I've completed an Ironman 70.3 and am working toward the full. Outside of work I'm usually shipping side projects, iterating on tools I use a lot, and making small improvements where I can.",
   ],
   email: EMAIL,

@@ -48,8 +48,8 @@ export const SOCIAL_LINKS = deepFreeze([
     openInNewTab: true,
   },
   {
-    label: 'Twitter',
-    url: 'https://twitter.com/finckedev',
+    label: 'X',
+    url: 'https://x.com/finckedev',
     icon: 'twitter',
     openInNewTab: true,
   },

@@ -5,6 +5,7 @@ import type {
   TechnologyCategory,
   TechnologyDefinition,
 } from '~/shared/types/technology'
+import { deepFreeze } from '~/shared/utils/deepFreeze'
 
 const TECHNOLOGIES = [
   { id: 'actuator', label: 'Actuator', category: 'framework' },
@@ -64,8 +65,6 @@ const TECHNOLOGIES = [
     category: 'framework',
   },
   { id: 'd1', label: 'Cloudflare D1', category: 'infra' },
-  { id: 'data-analysis', label: 'Data Analysis', category: 'data' },
-  { id: 'data-pipelines', label: 'Data Pipelines', category: 'data' },
   { id: 'databricks', label: 'Databricks', category: 'data' },
   { id: 'dbos', label: 'DBOS', category: 'infra' },
   { id: 'deep-learning', label: 'Deep Learning', category: 'data' },
@@ -202,7 +201,6 @@ const TECHNOLOGIES = [
   },
   { id: 'prettier', label: 'Prettier', category: 'tooling' },
   { id: 'prisma', label: 'Prisma', category: 'framework' },
-  { id: 'pwa', label: 'PWA', category: 'platform' },
   { id: 'pydantic', label: 'Pydantic', category: 'framework' },
   { id: 'pytest', label: 'pytest', category: 'tooling' },
   { id: 'python', label: 'Python', category: 'language' },
@@ -330,7 +328,7 @@ const TECHNOLOGIES = [
 
 export type TechnologyId = (typeof TECHNOLOGIES)[number]['id']
 
-export const TECHNOLOGY_REGISTRY = Object.freeze(
+export const TECHNOLOGY_REGISTRY = deepFreeze(
   Object.fromEntries(
     TECHNOLOGIES.map((technology) => [technology.id, technology])
   ) as Record<TechnologyId, TechnologyDefinition<TechnologyId>>
