@@ -23,7 +23,6 @@ export function EducationCard({ education }: EducationCardProps)
     <InteractiveCard
       href={education.url}
       contentClassName="flex items-center gap-3"
-      withHoverBackdrop
     >
       {education.logo && (
         <SchoolLogo logo={education.logo} className="h-12 w-12 shrink-0" />

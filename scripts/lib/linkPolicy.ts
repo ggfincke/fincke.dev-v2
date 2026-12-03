@@ -15,7 +15,7 @@ export interface LinkCheckOutcome
 }
 
 // hostnames that 405/403 on HEAD; skip straight to GET
-const HOST_REQUIRES_GET = (hostname: string): boolean =>
+const hostRequiresGet = (hostname: string): boolean =>
   hostname === 'medium.com' ||
   hostname.endsWith('.medium.com') ||
   hostname === 'linkedin.com' ||
@@ -74,7 +74,7 @@ export function preferGetForHost(url: string): boolean
 {
   try
   {
-    return HOST_REQUIRES_GET(new URL(url).hostname.toLowerCase())
+    return hostRequiresGet(new URL(url).hostname.toLowerCase())
   }
   catch
   {

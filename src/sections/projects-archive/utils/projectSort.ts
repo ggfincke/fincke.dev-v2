@@ -17,7 +17,7 @@ export interface ProjectSortState
   direction: ProjectSortDirection
 }
 
-// initial sort matches the prior default (newest first)
+// initial sort: newest first
 export const DEFAULT_PROJECT_SORT: ProjectSortState = {
   key: 'year',
   direction: 'desc',

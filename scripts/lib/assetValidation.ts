@@ -8,11 +8,8 @@ import type {
   ContentInventory,
   LocalFileReference,
 } from '~/scripts/lib/contentInventory'
-import {
-  PUBLIC_DIR,
-  REPO_ROOT,
-  normalizeExternalUrl,
-} from '~/scripts/lib/contentInventory'
+import { normalizeExternalUrl } from '~/scripts/lib/contentInventory'
+import { PUBLIC_DIR } from '~/scripts/lib/paths'
 import { SITEMAP_URL, getPublicRouteUrls } from '~/scripts/lib/siteManifest'
 
 interface PublicFileEntry
@@ -32,13 +29,10 @@ export interface ClassifiedPublicFile
   sources: string[]
 }
 
-export interface MissingLocalFile
-{
-  path: string
-  category: LocalFileReference['category']
-  storage: LocalFileReference['storage']
-  sources: string[]
-}
+export type MissingLocalFile = Pick<
+  LocalFileReference,
+  'path' | 'category' | 'storage' | 'sources'
+>
 
 export interface AssetValidationResult
 {
@@ -75,7 +69,7 @@ function listPublicFiles(dir: string): PublicFileEntry[]
       continue
     }
 
-    const stats: Stats = statSync(fullPath)
+    const stats = statSync(fullPath)
     results.push({
       path: '/' + relative(PUBLIC_DIR, fullPath).replace(/\\/g, '/'),
       sizeBytes: stats.size,
@@ -85,7 +79,7 @@ function listPublicFiles(dir: string): PublicFileEntry[]
   return results
 }
 
-// resolve disk path; treat ENOENT as "missing", rethrow anything else
+// stat a file; treat ENOENT as "missing", rethrow anything else
 function tryStatFile(filePath: string): Stats | undefined
 {
   try
@@ -108,8 +102,7 @@ function tryStatFile(filePath: string): Stats | undefined
 function getDiskPath(reference: LocalFileReference): string
 {
   const segments = reference.path.split('/').filter(Boolean)
-  const baseDir = reference.storage === 'repo-root' ? REPO_ROOT : PUBLIC_DIR
-  return join(baseDir, ...segments)
+  return join(PUBLIC_DIR, ...segments)
 }
 
 export function createLocalFileReferenceMap(

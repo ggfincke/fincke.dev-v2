@@ -14,7 +14,7 @@ export const OG_IMAGE_PATH = '/assets/images/og-card.png'
 // headshot used by the OG card generator & JSON-LD image
 export const PROFILE_PHOTO_PATH = '/assets/images/profile.jpg'
 
-// UI-facing image assets — path + alt only
+// UI-facing image assets; path + alt only
 export const SCHOOL_LOGO_ASSETS = deepFreeze({
   pitt: {
     path: '/assets/logos/schools/pitt.webp',

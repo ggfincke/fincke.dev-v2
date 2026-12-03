@@ -12,7 +12,7 @@
 import { launch } from 'chrome-launcher'
 import lighthouse from 'lighthouse'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { chromium, type Browser } from 'playwright'
+import type { Browser } from 'playwright'
 import { printDivider, printTable } from '~/scripts/lib/cliFormat'
 import { requireRunningServer } from '~/scripts/lib/devServer'
 import {
@@ -24,8 +24,9 @@ import {
   DEFAULT_PREVIEW_PORT,
   getLocalBaseUrl,
   getRouteUrl,
+  launchBrowser,
   LIGHTHOUSE_CHROME_FLAGS,
-  PLAYWRIGHT_LAUNCH_ARGS,
+  PREVIEW_SERVER_HINT,
   REPORTS_DIR,
 } from '~/scripts/lib/browserAudit'
 
@@ -65,18 +66,13 @@ interface RouteResult
 
 async function main()
 {
-  await requireRunningServer(
-    BASE_URL,
-    'Run "bun run build && bun run preview" first, then try again.'
-  )
+  await requireRunningServer(BASE_URL, PREVIEW_SERVER_HINT)
 
   mkdirSync(REPORTS_DIR, { recursive: true })
 
   // Lighthouse reports neither the h1 nor the document as served, so the
   // identity check the other gates use runs in its own Playwright browser
-  const identityBrowser = await chromium.launch({
-    args: [...PLAYWRIGHT_LAUNCH_ARGS],
-  })
+  const identityBrowser = await launchBrowser()
   const chrome = await launch({
     chromeFlags: [...LIGHTHOUSE_CHROME_FLAGS],
   })
@@ -188,12 +184,11 @@ async function auditRoute(
     throttlingMethod: 'provided',
   })
 
-  const emptyScores = Object.fromEntries(
-    CATEGORIES.map((cat) => [cat, 'N/A'])
-  ) as Record<LighthouseCategory, string>
-
   if (!result)
   {
+    const emptyScores = Object.fromEntries(
+      CATEGORIES.map((cat) => [cat, 'N/A'])
+    ) as Record<LighthouseCategory, string>
     const failure = `Lighthouse returned no result for ${url}`
     routeFailures.push(failure)
     failures.push(...routeFailures.map((each) => `${route.slug}: ${each}`))
@@ -251,4 +246,4 @@ async function auditRoute(
   }
 }
 
-main()
+await main()

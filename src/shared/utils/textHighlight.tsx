@@ -3,10 +3,7 @@
 
 import type { ReactNode } from 'react'
 
-function escapeRegExp(value: string): string
-{
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
+import { escapeRegExp } from '~/shared/utils/escapeRegExp'
 
 // longest terms first so multi-word phrases win over substrings
 export function buildTermPattern(terms: Iterable<string>): RegExp | null

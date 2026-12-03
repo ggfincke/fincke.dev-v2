@@ -6,6 +6,8 @@ import {
   ROUTE_HEAD_TAGS,
   type RouteHeadField,
 } from '../../src/shared/routing/publicRoutes.ts'
+import { escapeRegExp } from '../../src/shared/utils/escapeRegExp.ts'
+import { escapeHtml } from './html.ts'
 
 export type RouteHead = Record<RouteHeadField, string>
 
@@ -13,11 +15,6 @@ interface HeadReplacement
 {
   pattern: RegExp
   field: RouteHeadField
-}
-
-function escapeRegExp(value: string): string
-{
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
 // each pattern must match the index.html template exactly once; anything else
@@ -32,15 +29,6 @@ const HEAD_REPLACEMENTS: readonly HeadReplacement[] = [
     field,
   })),
 ]
-
-function escapeAttribute(value: string): string
-{
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('"', '&quot;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-}
 
 // blank out comment bodies at the same length, so a commented-out tag can't
 // match while every offset still lines up w/ the original document
@@ -65,7 +53,7 @@ function replaceLiveTag(html: string, pattern: RegExp, value: string): string
   const [whole, open, close] = match
   return (
     html.slice(0, match.index) +
-    `${open}${escapeAttribute(value)}${close}` +
+    `${open}${escapeHtml(value)}${close}` +
     html.slice(match.index + whole.length)
   )
 }
@@ -94,7 +82,7 @@ export function addModulePreload(html: string, href: string): string
 
   return (
     html.slice(0, match.index) +
-    `    <link rel="modulepreload" crossorigin href="${escapeAttribute(href)}">\n` +
+    `    <link rel="modulepreload" crossorigin href="${escapeHtml(href)}">\n` +
     html.slice(match.index)
   )
 }

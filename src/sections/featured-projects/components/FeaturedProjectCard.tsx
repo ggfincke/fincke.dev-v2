@@ -33,7 +33,6 @@ export function FeaturedProjectCard({ project }: FeaturedProjectCardProps)
         })
       }
       contentClassName="flex flex-col gap-4 sm:flex-row compact-projects:flex-col short-desktop:gap-2 short-landscape:gap-1.5"
-      withHoverBackdrop
     >
       {viewModel.imagePath && (
         <FeaturedProjectImage

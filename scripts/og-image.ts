@@ -3,24 +3,16 @@
 
 // usage: bun run og-image (rerun after changing the hero name or tagline)
 
-import { chromium } from 'playwright'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { PLAYWRIGHT_LAUNCH_ARGS } from '~/scripts/lib/browserAudit'
+import { launchBrowser } from '~/scripts/lib/browserAudit'
+import { escapeHtml } from '~/scripts/lib/html'
 import { PUBLIC_DIR } from '~/scripts/lib/paths'
 import { OG_IMAGE_PATH, PROFILE_PHOTO_PATH } from '~/content/assets'
 import { HERO_CONTENT } from '~/content/home'
 
 const WIDTH = 1200
 const HEIGHT = 630
-
-function escapeHtml(value: string): string
-{
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-}
 
 // keep each tagline segment whole so lines only break at the separators
 function formatTagline(tagline: string): string
@@ -100,7 +92,7 @@ async function main(): Promise<void>
   const photoDataUri = `data:image/jpeg;base64,${photo.toString('base64')}`
   const outPath = join(PUBLIC_DIR, OG_IMAGE_PATH)
 
-  const browser = await chromium.launch({ args: [...PLAYWRIGHT_LAUNCH_ARGS] })
+  const browser = await launchBrowser()
   try
   {
     const page = await browser.newPage({

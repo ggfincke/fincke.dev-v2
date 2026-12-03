@@ -2,7 +2,7 @@
 // content-owned public asset metadata types
 
 export type PublicAssetCategory = 'runtime' | 'deployment' | 'retained'
-export type PublicAssetStorage = 'public' | 'repo-root'
+export type PublicAssetStorage = 'public'
 
 // inventory-side record consumed by repo automation only
 export interface PublicAssetReference
@@ -13,7 +13,7 @@ export interface PublicAssetReference
   readonly source: string
 }
 
-// UI-side record — what components actually read at render time
+// UI-side record; what components actually read at render time
 export interface ImageAssetReference
 {
   readonly path: string

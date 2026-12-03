@@ -39,7 +39,6 @@ interface ProjectLinksProps
   additionalLinks?: readonly ExternalLink[]
   variant?: ProjectLinksVariant
   size?: 'sm' | 'md'
-  liveLabel?: string
   className?: string
   contextLabel?: string
 }
@@ -65,7 +64,6 @@ function buildLinks(
   repoUrl: string | undefined,
   liveUrl: string | undefined,
   additionalLinks: readonly ExternalLink[] | undefined,
-  resolvedLiveLabel: string | undefined,
   contextLabel?: string
 ): ResolvedLink[]
 {
@@ -85,13 +83,10 @@ function buildLinks(
 
   if (liveUrl)
   {
-    const live = resolvedLiveLabel ?? 'View Live Site'
+    const live = getProjectLiveLabel(liveUrl)
     links.push({
       href: liveUrl,
-      iconLabel: getLiveIconLabel(
-        resolvedLiveLabel ?? 'Live Site',
-        contextLabel
-      ),
+      iconLabel: getLiveIconLabel(live, contextLabel),
       buttonLabel: live,
       buttonLabelLong: live,
       Icon: ExternalLinkIcon,
@@ -122,22 +117,11 @@ export function ProjectLinks({
   additionalLinks,
   variant = 'icon',
   size = 'sm',
-  liveLabel,
   className,
   contextLabel,
 }: ProjectLinksProps)
 {
-  const resolvedLiveLabel = liveUrl
-    ? (liveLabel ?? getProjectLiveLabel(liveUrl))
-    : undefined
-
-  const links = buildLinks(
-    repoUrl,
-    liveUrl,
-    additionalLinks,
-    resolvedLiveLabel,
-    contextLabel
-  )
+  const links = buildLinks(repoUrl, liveUrl, additionalLinks, contextLabel)
 
   function trackLink(destination: ProjectLinkDestination)
   {

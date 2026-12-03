@@ -5,23 +5,24 @@ import type { ReactNode } from 'react'
 
 import { cn } from '~/shared/utils/classNames'
 
+// id of the main landmark; SkipLink jumps to it
+export const MAIN_CONTENT_ID = 'main-content'
+
 // props for page shell
 interface PageShellProps
 {
   children: ReactNode
   className?: string
-  mainId?: string
 }
 
 // shared main landmark & width container for top-level pages
-export function PageShell({
-  children,
-  className,
-  mainId = 'main-content',
-}: PageShellProps)
+export function PageShell({ children, className }: PageShellProps)
 {
   return (
-    <main id={mainId} className={cn('mx-auto max-w-7xl px-4', className)}>
+    <main
+      id={MAIN_CONTENT_ID}
+      className={cn('mx-auto max-w-7xl px-4', className)}
+    >
       {children}
     </main>
   )

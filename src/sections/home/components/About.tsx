@@ -23,7 +23,7 @@ const TERM_COLOR_MAP = new Map<string, string>([
 
 const HIGHLIGHT_PATTERN = buildTermPattern(TERM_COLOR_MAP.keys())
 
-// content is static — precompute highlighted nodes once at module load
+// content is static, so precompute highlighted nodes once at module load
 const HIGHLIGHTED_PARAGRAPHS = ABOUT_CONTENT.paragraphs.map((text) =>
   highlightText(text, HIGHLIGHT_PATTERN, TERM_COLOR_MAP)
 )

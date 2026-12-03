@@ -44,7 +44,6 @@ export const MAX_ANIMATION_DURATION_MS = (() =>
 
 // shared motion utility classes
 export const MOTION_CLASSES = {
-  emphasizedOut: 'ease-emphasized-out',
   emphasizedColors:
     'transition-colors duration-300 ease-emphasized-out motion-reduce:transition-none',
   emphasizedFilter:
@@ -56,7 +55,7 @@ export const MOTION_CLASSES = {
 } as const
 
 // compute staggered animation delay for list items, optionally clamped
-export const staggerDelay = (
+const staggerDelay = (
   base: number,
   step: number,
   index: number,
@@ -65,17 +64,6 @@ export const staggerDelay = (
 {
   const delay = base + index * step
   return `${(maxDelay === undefined ? delay : Math.min(delay, maxDelay)).toFixed(2)}s`
-}
-
-// build the inline `style` object that consumers always wrap staggerDelay in
-export function getStaggerStyle(
-  base: number,
-  step: number,
-  index: number,
-  maxDelay?: number
-): { animationDelay: string }
-{
-  return { animationDelay: staggerDelay(base, step, index, maxDelay) }
 }
 
 // className + style pair for a staggered slide-in entrance
@@ -88,6 +76,6 @@ export function getStaggerProps(
 {
   return {
     className: 'animate-slide-in-up opacity-0',
-    style: getStaggerStyle(base, step, index, maxDelay),
+    style: { animationDelay: staggerDelay(base, step, index, maxDelay) },
   }
 }

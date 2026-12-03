@@ -15,7 +15,7 @@ export interface AboutPhraseHighlight
   readonly words: readonly string[]
 }
 
-// About prose highlight config — tech IDs inherit color from registry category
+// About prose highlight config; tech IDs inherit color from registry category
 export interface AboutHighlightConfig
 {
   readonly technologyIds: readonly TechnologyId[]

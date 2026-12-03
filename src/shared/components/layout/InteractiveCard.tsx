@@ -19,7 +19,6 @@ interface InteractiveCardProps
   className?: string
   contentClassName?: string
   openInNewTab?: boolean
-  withHoverBackdrop?: boolean
   onClick?: MouseEventHandler<HTMLAnchorElement>
 }
 
@@ -30,32 +29,20 @@ export function InteractiveCard({
   className,
   contentClassName,
   openInNewTab = true,
-  withHoverBackdrop = false,
   onClick,
 }: InteractiveCardProps)
 {
   const isLink = Boolean(href)
-  const showHoverBackdrop = withHoverBackdrop && isLink
   const classes = cn(BASE_CLASSES, isLink && LINK_CLASSES, className)
+  // linked cards lift their content above the hover backdrop
   const content =
-    showHoverBackdrop || contentClassName ? (
-      <div
-        className={cn(showHoverBackdrop && 'relative z-10', contentClassName)}
-      >
+    isLink || contentClassName ? (
+      <div className={cn(isLink && 'relative z-10', contentClassName)}>
         {children}
       </div>
     ) : (
       children
     )
-
-  const inner = showHoverBackdrop ? (
-    <>
-      <div className={CARD_HOVER_BACKDROP} />
-      {content}
-    </>
-  ) : (
-    content
-  )
 
   if (href)
   {
@@ -66,10 +53,11 @@ export function InteractiveCard({
         openInNewTab={openInNewTab}
         onClick={onClick}
       >
-        {inner}
+        <div className={CARD_HOVER_BACKDROP} />
+        {content}
       </ExternalLink>
     )
   }
 
-  return <div className={classes}>{inner}</div>
+  return <div className={classes}>{content}</div>
 }

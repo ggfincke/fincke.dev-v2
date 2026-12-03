@@ -2,7 +2,6 @@
 // barrel exports for shared icon components
 
 export { ArrowIcon } from '~/shared/components/ui/icons/ArrowIcon'
-export { BrandIcon } from '~/shared/components/ui/icons/BrandIcon'
 export { ChevronIcon } from '~/shared/components/ui/icons/ChevronIcon'
 export { EmailIcon } from '~/shared/components/ui/icons/EmailIcon'
 export { ExternalLinkIcon } from '~/shared/components/ui/icons/ExternalLinkIcon'

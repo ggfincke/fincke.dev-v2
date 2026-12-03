@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { runReleasePreflight } from '~/scripts/lib/changelog'
+import { readPackageVersion } from '~/scripts/lib/packageVersion'
 import { REPO_ROOT } from '~/scripts/lib/paths'
 
 const [tag, notesFile] = process.argv.slice(2)
@@ -16,9 +17,7 @@ if (!tag || !notesFile)
   process.exit(1)
 }
 
-const { version } = JSON.parse(
-  readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')
-) as { version: string }
+const version = readPackageVersion(REPO_ROOT)
 
 try
 {
