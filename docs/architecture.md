@@ -209,6 +209,9 @@ Typed contracts live under `src/shared/types/`.
 ### `src/sections/projects-archive`
 
 - `components/ProjectsTable.tsx`
+  Owns sort and expansion state and picks the layout for the viewport
+- `components/ProjectsDesktopTable.tsx`
+- `components/ProjectsMobileList.tsx`
 - `components/ProjectTableRow.tsx`
 - `components/SortableHeader.tsx`
 - `components/StatusLegend.tsx`
