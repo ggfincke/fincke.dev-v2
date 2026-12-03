@@ -40,9 +40,9 @@ describe('asset validation', () =>
       result.classifiedPublicFiles.map((file) => [file.path, file])
     )
 
-    expect(publicFiles.get('/documents/resume-master.pdf')?.category).toBe(
-      'retained'
-    )
+    expect(
+      publicFiles.get('/assets/logos/brand/fincke-logo.svg')?.category
+    ).toBe('retained')
     expect(
       publicFiles.get('/documents/garrett_fincke_resume.pdf')?.category
     ).toBe('runtime')

@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.2] - 2026-12-03
+
+### Changed
+
+- Moved the expected Pitt graduation to December 2027 and updated the resume PDF to match, with the Westinghouse internship in past tense
+
+### Removed
+
+- Removed the outdated, unlinked `resume-master.pdf`
+
 ## [2.13.1] - 2026-12-03
 
 ### Fixed
