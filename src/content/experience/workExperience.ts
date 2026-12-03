@@ -25,7 +25,7 @@ export const WORK_EXPERIENCE = deepFreeze([
       },
     },
     description:
-      'Built and deployed a Python/FastAPI service over legacy Oracle document data with audit-trailed write/undo and access controls. Leading backend work on DocMon, which takes a human out of revision reconciliation with 12x faster comparisons.',
+      'Built and deployed a Python/FastAPI service over legacy Oracle document data with audit-trailed write/undo and access controls. Led backend work on DocMon, which takes a human out of revision reconciliation with 12x faster comparisons.',
     technologies: ['python', 'fastapi', 'oracle', 'openapi', 'databricks'],
   },
   {
