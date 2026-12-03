@@ -140,6 +140,9 @@ export interface Project
   readonly bulletPoints: readonly string[]
   readonly technologies: readonly TechnologyId[]
   readonly imagePath?: string
+  // pixel size of the imagePath file, so its box is reserved before it loads
+  readonly imageWidth?: number
+  readonly imageHeight?: number
   readonly imageAlt?: string
   readonly repoUrl?: string
   readonly liveUrl?: string

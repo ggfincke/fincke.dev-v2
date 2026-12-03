@@ -14,6 +14,8 @@ export interface ProjectViewModel
   hasLinks: boolean
   hasMedia: boolean
   imagePath?: string
+  imageWidth?: number
+  imageHeight?: number
   detailsId: string
   detailsLabel: string
   imageAlt: string
@@ -58,6 +60,8 @@ export function getProjectViewModel(project: Project): ProjectViewModel
     hasLinks,
     hasMedia,
     imagePath: hasMedia ? project.imagePath : undefined,
+    imageWidth: hasMedia ? project.imageWidth : undefined,
+    imageHeight: hasMedia ? project.imageHeight : undefined,
     detailsId: `project-details-${project.id}`,
     detailsLabel: `Details for ${project.title}`,
     imageAlt: project.imageAlt ?? `${project.title} screenshot`,
