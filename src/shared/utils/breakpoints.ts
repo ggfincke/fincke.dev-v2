@@ -13,6 +13,8 @@ export const BREAKPOINTS = {
   // single-column home layout (below tailwind lg); no wave to clear, so every
   // featured tier fits
   stackedLayout: '(width < 64rem)',
+  // tailwind sm; an archive card this wide has room for more of the stack
+  wideCard: '(min-width: 40rem)',
   // compact home layout; keep in sync w/ @custom-variant short-desktop in globals.css
   shortDesktop:
     '(min-width: 64rem) and (max-height: 61.25rem), (min-width: 64rem) and (max-width: 79.9375rem) and (max-height: 74.9375rem)',
