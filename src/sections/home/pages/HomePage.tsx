@@ -25,7 +25,7 @@ export function HomePage()
     <div className="relative min-h-screen overflow-hidden [--wave-height:10.75rem] short-landscape:min-h-dvh in-data-home-overflow:pb-[var(--wave-height)]">
       {/* short desktops center content in the space above the wave;
           --wave-height (set on the wrapper) also sizes DecorativeWave */}
-      <PageShell className="relative py-12 short-desktop:flex short-desktop:min-h-[calc(100vh-var(--wave-height))] short-desktop:flex-col short-desktop:justify-center short-desktop:py-5 short-landscape:px-6 short-landscape:pt-4 short-landscape:pb-14 min-[2560px]:max-w-[87.5rem]">
+      <PageShell className="relative py-12 short-desktop:flex short-desktop:min-h-[calc(100vh-var(--wave-height))] short-desktop:flex-col short-desktop:justify-center short-desktop:py-5 short-landscape:px-6 short-landscape:pt-4 short-landscape:pb-14 min-[160rem]:max-w-[87.5rem]">
         <div
           ref={contentRef}
           className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-20 short-landscape:grid-cols-2 short-landscape:gap-7"
