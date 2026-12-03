@@ -78,3 +78,23 @@ export function applyRouteHead(html: string, head: RouteHead): string
     html
   )
 }
+
+// add a modulepreload for a route's own lazy chunk, in vite's tag format, so a
+// direct visit fetches it alongside the entry instead of after it has run
+export function addModulePreload(html: string, href: string): string
+{
+  const matches = [...maskComments(html).matchAll(/[ \t]*<\/head>/g)]
+  const [match] = matches
+  if (matches.length !== 1 || !match)
+  {
+    throw new Error(
+      `index.html must have exactly one live </head> (found ${matches.length})`
+    )
+  }
+
+  return (
+    html.slice(0, match.index) +
+    `    <link rel="modulepreload" crossorigin href="${escapeAttribute(href)}">\n` +
+    html.slice(match.index)
+  )
+}

@@ -73,8 +73,6 @@ export interface ContentInventory
   sitemapUrls: string[]
 }
 
-const ROOT_LEVEL_LOCAL_FILES = new Set(['/thumbnail.ico'])
-
 const INDEX_HTML_EXTERNAL_ATTRIBUTE_SOURCES: ReadonlyArray<IndexHtmlExternalAttributeSource> =
   [
     {
@@ -159,11 +157,6 @@ export function normalizeLocalPath(rawPath: string): string
 
   const withoutLeadingSlash = rawPath.replace(/^\/+/, '')
   return `/${withoutLeadingSlash}`
-}
-
-function getStorageForPath(path: string): LocalFileStorage
-{
-  return ROOT_LEVEL_LOCAL_FILES.has(path) ? 'repo-root' : 'public'
 }
 
 function getSameOriginStaticPath(url: string): string | null
@@ -303,7 +296,7 @@ function extractIndexHtmlTagReferences(indexHtml: string): {
       path,
       category: 'runtime',
       source: 'index.html favicon',
-      storage: getStorageForPath(path),
+      storage: 'public',
     })
   }
 
@@ -431,7 +424,7 @@ export function extractIndexHtmlReferences(indexHtml: string): {
       path: staticPath,
       category: 'runtime',
       source: reference.source,
-      storage: getStorageForPath(staticPath),
+      storage: 'public',
     })
   }
 
