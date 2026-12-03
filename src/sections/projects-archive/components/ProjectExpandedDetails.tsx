@@ -202,6 +202,8 @@ function ProjectImagePreview({ viewModel }: { viewModel: ProjectViewModel })
         <img
           src={viewModel.imagePath}
           alt={viewModel.imageAlt}
+          width={viewModel.imageWidth}
+          height={viewModel.imageHeight}
           className={`max-w-full xl:w-full xl:h-full rounded-lg object-contain ${MOTION_CLASSES.emphasizedFilter} hover:brightness-110`}
           loading="lazy"
         />
