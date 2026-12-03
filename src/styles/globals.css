@@ -9,15 +9,15 @@
    sync w/ BREAKPOINTS.shortDesktop */
 @custom-variant short-desktop
 {
-  @media (min-width: 64rem) and (max-height: 980px),
-    (min-width: 64rem) and (max-width: 1279px) and (max-height: 1199px)
+  @media (min-width: 64rem) and (max-height: 61.25rem),
+    (min-width: 64rem) and (max-width: 79.9375rem) and (max-height: 74.9375rem)
     {
     @slot;
   }
 }
 
 /* keep in sync w/ BREAKPOINTS.shortLandscape */
-@custom-variant short-landscape (@media (900px <= width < 64rem) and (570px <= height <= 680px));
+@custom-variant short-landscape (@media (56.25rem <= width < 64rem) and (35.625rem <= height <= 42.5rem));
 
 @custom-variant compact-projects
 {
