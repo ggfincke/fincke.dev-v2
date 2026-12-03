@@ -9,7 +9,7 @@ import jsxA11y from 'eslint-plugin-jsx-a11y'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import prettier from 'eslint-plugin-prettier/recommended'
-import localRules from '@ggfincke/eslint-config/rules'
+import localRules from './packages/eslint-config/rules/index.js'
 
 const typeImportRules = {
   '@typescript-eslint/consistent-type-imports': [
@@ -22,12 +22,16 @@ const typeImportRules = {
   ],
 }
 
-const projectRules = {
-  // custom comment style rules
+// custom comment style rules
+const commentRules = {
   'ggfincke/no-jsdoc-blocks': 'error',
   'ggfincke/file-header': 'error',
   'ggfincke/comment-style-guide': 'warn',
   'no-inline-comments': 'error',
+}
+
+const projectRules = {
+  ...commentRules,
   // enforce type imports w/ verbatimModuleSyntax
   ...typeImportRules,
 }
@@ -36,11 +40,6 @@ const baseTypeScriptExtends = [
   js.configs.recommended,
   tseslint.configs.recommended,
   prettier,
-]
-
-const reactTestExtends = [
-  reactHooks.configs.flat.recommended,
-  jsxA11y.flatConfigs.recommended,
 ]
 
 export default defineConfig([
@@ -72,7 +71,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['tests/**/*.{ts,tsx}'],
+    files: ['tests/**/*.ts'],
     extends: baseTypeScriptExtends,
     languageOptions: {
       ecmaVersion: 2022,
@@ -84,29 +83,7 @@ export default defineConfig([
     rules: projectRules,
   },
   {
-    files: ['tests/**/*.tsx'],
-    extends: reactTestExtends,
-    languageOptions: {
-      ecmaVersion: 2022,
-      globals: {
-        ...globals.browser,
-        ...globals.node,
-      },
-    },
-    rules: {
-      'jsx-a11y/no-noninteractive-tabindex': [
-        'warn',
-        { tags: [], roles: [], allowExpressionValues: true },
-      ],
-    },
-  },
-  {
-    files: [
-      'scripts/**/*.ts',
-      'functions/**/*.ts',
-      'vite.config.ts',
-      'vitest.config.ts',
-    ],
+    files: ['scripts/**/*.ts', 'vite.config.ts', 'vitest.config.ts'],
     extends: baseTypeScriptExtends,
     languageOptions: {
       ecmaVersion: 2023,
@@ -116,5 +93,33 @@ export default defineConfig([
       ggfincke: localRules,
     },
     rules: projectRules,
+  },
+  {
+    files: ['functions/**/*.ts'],
+    extends: baseTypeScriptExtends,
+    languageOptions: {
+      ecmaVersion: 2023,
+      globals: globals.serviceworker,
+    },
+    plugins: {
+      ggfincke: localRules,
+    },
+    rules: {
+      ...projectRules,
+      // Pages Functions run on the Workers runtime, which has no Node builtins
+      'no-restricted-imports': ['error', { patterns: ['node:*'] }],
+    },
+  },
+  {
+    files: ['eslint.config.js', 'packages/**/*.js'],
+    extends: [js.configs.recommended, prettier],
+    languageOptions: {
+      ecmaVersion: 2023,
+      globals: globals.node,
+    },
+    plugins: {
+      ggfincke: localRules,
+    },
+    rules: commentRules,
   },
 ])

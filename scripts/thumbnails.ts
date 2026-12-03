@@ -1,6 +1,7 @@
 // scripts/thumbnails.ts
 // renders the small WebP thumbnails that featured home cards load
-// Usage: bun run thumbnails (rerun after changing a featured project's image)
+
+// usage: bun run thumbnails (rerun after changing a featured project's image)
 
 import { chromium, type Page } from 'playwright'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'

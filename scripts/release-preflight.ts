@@ -1,6 +1,7 @@
 // scripts/release-preflight.ts
 // release workflow gate: validates a tag & writes its changelog notes to a file
-// Usage: bun scripts/release-preflight.ts <tag> <notes-file>
+
+// usage: bun scripts/release-preflight.ts <tag> <notes-file>
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

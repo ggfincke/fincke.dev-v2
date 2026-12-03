@@ -1,5 +1,28 @@
-// rules/comment-style-guide.js
+// packages/eslint-config/rules/comment-style-guide.js
 // enforces `&` instead of "and" & `w/` instead of "with" in comments
+
+// * only a lowercase word w/ whitespace on both sides matches, so the fixer
+// * can never reach into a URL, path, flag or identifier
+const WORD_REPLACEMENTS = [
+  {
+    messageId: 'useAmpersand',
+    pattern: /(?<=^|\s)and(?=\s|$)/g,
+    replacement: '&',
+  },
+  {
+    messageId: 'useWith',
+    pattern: /(?<=^|\s)with(?=\s|$)/g,
+    replacement: 'w/',
+  },
+]
+
+// comments other tools read, such as @ts-expect-error, /// <reference>,
+// #__PURE__, prettier-ignore & v8 ignore
+const PRAGMA_PATTERN =
+  /^\s*(?:[@#/]|[\w-]+-ignore\b|(?:v8|c8|istanbul)\s+ignore\b)/
+
+// `//` & `/*` are both two characters, so comment text starts this far in
+const COMMENT_OPENER_LENGTH = 2
 
 const rule = {
   meta: {
@@ -19,60 +42,48 @@ const rule = {
 
   create(context)
   {
-    const sourceCode = context.sourceCode ?? context.getSourceCode()
-
-    const andPattern = /\band\b/gi
-    const withPattern = /\bwith\b/gi
-
-    function getReplacement(text, pattern, replacement)
-    {
-      pattern.lastIndex = 0
-      const nextText = text.replace(pattern, replacement)
-      return nextText === text ? null : nextText
-    }
-
-    function replaceCommentText(fixer, comment, nextText)
-    {
-      if (comment.type === 'Line')
-      {
-        return fixer.replaceText(comment, `//${nextText}`)
-      }
-
-      return fixer.replaceText(comment, `/*${nextText}*/`)
-    }
+    const { sourceCode } = context
 
     return {
       Program()
       {
-        const comments = sourceCode.getAllComments()
+        const eslintDirectives = new Set(sourceCode.getInlineConfigNodes())
 
-        for (const comment of comments)
+        for (const comment of sourceCode.getAllComments())
         {
-          const text = comment.value
-          const textWithoutAnd = getReplacement(text, andPattern, '&')
-
-          if (textWithoutAnd)
+          // shebangs & directives are read by tools, so their text stays as is
+          if (
+            comment.type === 'Shebang' ||
+            eslintDirectives.has(comment) ||
+            PRAGMA_PATTERN.test(comment.value)
+          )
           {
-            context.report({
-              loc: comment.loc,
-              messageId: 'useAmpersand',
-              fix(fixer)
-              {
-                return replaceCommentText(fixer, comment, textWithoutAnd)
-              },
-            })
+            continue
           }
 
-          const textWithoutWith = getReplacement(text, withPattern, 'w/')
+          const textStart = comment.range[0] + COMMENT_OPENER_LENGTH
 
-          if (textWithoutWith)
+          for (const { messageId, pattern, replacement } of WORD_REPLACEMENTS)
           {
+            const matches = [...comment.value.matchAll(pattern)]
+
+            if (matches.length === 0)
+            {
+              continue
+            }
+
             context.report({
               loc: comment.loc,
-              messageId: 'useWith',
+              messageId,
+              // replace only the matched words, never the rest of the comment
               fix(fixer)
               {
-                return replaceCommentText(fixer, comment, textWithoutWith)
+                return matches.map((match) =>
+                {
+                  const start = textStart + match.index
+                  const end = start + match[0].length
+                  return fixer.replaceTextRange([start, end], replacement)
+                })
               },
             })
           }

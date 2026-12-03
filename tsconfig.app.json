@@ -17,8 +17,6 @@
     "jsx": "react-jsx",
 
     /* path aliases */
-    "baseUrl": ".",
-    "ignoreDeprecations": "6.0",
     "paths": {
       "~/*": ["./src/*"]
     },

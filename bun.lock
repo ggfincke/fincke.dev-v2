@@ -12,8 +12,6 @@
       "devDependencies": {
         "@axe-core/playwright": "^4.13.0",
         "@eslint/js": "^10.0.1",
-        "@ggfincke/eslint-config": "file:packages/eslint-config",
-        "@ggfincke/prettier-config": "file:packages/prettier-config",
         "@tailwindcss/vite": "^4.3.5",
         "@types/node": "^26.2.0",
         "@types/react": "^19.2.18",
@@ -110,10 +108,6 @@
     "@formatjs/icu-skeleton-parser": ["@formatjs/icu-skeleton-parser@1.8.16", "", { "dependencies": { "@formatjs/ecma402-abstract": "2.3.6", "tslib": "^2.8.0" } }, "sha512-H13E9Xl+PxBd8D5/6TVUluSpxGNvFSlN/b3coUp0e0JpuWXXnQDiavIpY3NnvSp4xhEMoXyyBvVfdFX8jglOHQ=="],
 
     "@formatjs/intl-localematcher": ["@formatjs/intl-localematcher@0.6.2", "", { "dependencies": { "tslib": "^2.8.0" } }, "sha512-XOMO2Hupl0wdd172Y06h6kLpBz6Dv+J4okPLl4LPtzbr8f66WbIoy4ev98EBuZ6ZK4h5ydTN6XneT4QVpD7cdA=="],
-
-    "@ggfincke/eslint-config": ["@ggfincke/eslint-config@file:packages/eslint-config", {}],
-
-    "@ggfincke/prettier-config": ["@ggfincke/prettier-config@file:packages/prettier-config", { "peerDependencies": { "prettier": ">=3.0.0", "prettier-plugin-brace-style": "^0.10.2" } }],
 
     "@humanfs/core": ["@humanfs/core@0.19.2", "", { "dependencies": { "@humanfs/types": "^0.15.0" } }, "sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA=="],
 

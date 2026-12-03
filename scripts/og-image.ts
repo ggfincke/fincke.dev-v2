@@ -1,6 +1,7 @@
 // scripts/og-image.ts
 // renders the 1200x630 social preview card from hero content & profile photo
-// Usage: bun run og-image (rerun after changing the hero name or tagline)
+
+// usage: bun run og-image (rerun after changing the hero name or tagline)
 
 import { chromium } from 'playwright'
 import { readFileSync, writeFileSync } from 'node:fs'

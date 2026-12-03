@@ -1,10 +1,13 @@
 // scripts/lighthouse.ts
 // runs Lighthouse audits on both routes & outputs scores + HTML reports
-// Usage: bun run lighthouse (requires "bun run preview" on localhost:4173)
+
+// usage: bun run lighthouse (requires "bun run preview" on localhost:4173)
+
 // Lighthouse needs a production build for accurate scores; reduced motion keeps
-// delayed entrance animations from hiding all initial content from FCP detection.
-// The CI gate uses desktop/provided throttling so scores track the preview run
-// instead of shared-runner CPU simulation variance.
+// delayed entrance animations from hiding all initial content from FCP detection
+
+// the CI gate uses desktop/provided throttling so scores track the preview run
+// instead of shared-runner CPU simulation variance
 
 import { launch } from 'chrome-launcher'
 import lighthouse from 'lighthouse'
