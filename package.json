@@ -35,12 +35,10 @@
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.7"
   },
-  "prettier": "@ggfincke/prettier-config",
+  "prettier": "./packages/prettier-config/index.js",
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
     "@eslint/js": "^10.0.1",
-    "@ggfincke/eslint-config": "file:packages/eslint-config",
-    "@ggfincke/prettier-config": "file:packages/prettier-config",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.2.0",
     "@types/react": "^19.2.18",

@@ -9,5 +9,5 @@
       "~/*": ["./src/*"]
     }
   },
-  "include": ["tests", "vitest.config.ts"]
+  "include": ["tests/**/*.ts", "vitest.config.ts"]
 }

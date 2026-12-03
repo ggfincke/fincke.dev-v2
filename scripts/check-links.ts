@@ -1,6 +1,7 @@
 // scripts/check-links.ts
 // validates external URLs from content, metadata, & deployment files
-// Usage: bun run check-links
+
+// usage: bun run check-links
 
 import type { ExternalUrlReference } from '~/scripts/lib/contentInventory'
 

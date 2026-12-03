@@ -1,6 +1,7 @@
 // scripts/screenshots.ts
 // full-page screenshots at various viewports inside a fake chrome frame; --smoke = CI route subset
-// Usage: bun run screenshots [--smoke] (port: dev 5173 / smoke 4173; override w/ BASE_URL or PORT)
+
+// usage: bun run screenshots [--smoke] (port: dev 5173 / smoke 4173; override w/ BASE_URL or PORT)
 
 import { chromium } from 'playwright'
 import { mkdirSync, statSync } from 'node:fs'

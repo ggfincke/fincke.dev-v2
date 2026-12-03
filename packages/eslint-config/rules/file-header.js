@@ -1,5 +1,7 @@
-// rules/file-header.js
-// validates file headers match `// src/path/to/file.ts` pattern w/ description on line 2
+// packages/eslint-config/rules/file-header.js
+// validates file headers match `// path/from/repo/root.ts` w/ description on line 2
+
+import path from 'node:path'
 
 const rule = {
   meta: {
@@ -20,23 +22,26 @@ const rule = {
 
   create(context)
   {
-    const sourceCode = context.sourceCode ?? context.getSourceCode()
-    const filename = context.filename ?? context.getFilename()
+    const { sourceCode, filename, cwd } = context
 
     return {
       Program(node)
       {
-        const comments = sourceCode.getAllComments()
-        const firstComment = comments[0]
-
-        // get relative path from src/
-        const srcIndex = filename.indexOf('src/')
-        if (srcIndex === -1)
+        // unnamed input such as stdin has no path to compare against
+        if (!path.isAbsolute(filename))
         {
-          // file not in src/, skip validation
           return
         }
-        const relativePath = filename.slice(srcIndex)
+
+        // relative to the lint working directory, so a checkout's own location
+        // never leaks into the header; forward slashes on every platform
+        const relativePath = path
+          .relative(cwd, filename)
+          .split(path.sep)
+          .join('/')
+
+        const comments = sourceCode.getAllComments()
+        const firstComment = comments[0]
 
         // check if first comment exists & is on line 1
         if (!firstComment || firstComment.loc.start.line !== 1)

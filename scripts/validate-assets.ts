@@ -1,6 +1,7 @@
 // scripts/validate-assets.ts
 // validates local runtime/deployment assets & classifies retained/orphaned files
-// Usage: bun run validate-assets
+
+// usage: bun run validate-assets
 
 import {
   validateAssetInventory,

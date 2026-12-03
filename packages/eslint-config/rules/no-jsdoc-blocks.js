@@ -1,4 +1,4 @@
-// rules/no-jsdoc-blocks.js
+// packages/eslint-config/rules/no-jsdoc-blocks.js
 // prohibits JSDoc blocks (/** ... */) - TypeScript types provide documentation
 
 const rule = {
@@ -19,7 +19,7 @@ const rule = {
 
   create(context)
   {
-    const sourceCode = context.sourceCode ?? context.getSourceCode()
+    const { sourceCode } = context
 
     return {
       Program()
