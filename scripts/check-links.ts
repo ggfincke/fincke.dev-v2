@@ -89,12 +89,14 @@ async function checkUrl(url: string): Promise<{ ok: boolean; detail: string }>
     const startsWithGet = preferGetForHost(url)
     if (!startsWithGet)
     {
-      const headResponse = await requestUrl(url, 'HEAD')
-      if (headResponse.ok)
+      // a HEAD that threw on both tries (reset, hang) says nothing about GET,
+      // so it falls through to the GET below like an unreliable status does
+      const headResponse = await requestUrl(url, 'HEAD').catch(() => undefined)
+      if (headResponse?.ok)
       {
         return { ok: true, detail: `${headResponse.status}` }
       }
-      if (!shouldRetryWithGet(headResponse.status))
+      if (headResponse && !shouldRetryWithGet(headResponse.status))
       {
         return { ok: false, detail: `${headResponse.status}` }
       }

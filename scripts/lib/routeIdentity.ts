@@ -6,6 +6,7 @@ import type { Page, Response } from 'playwright'
 import { HERO_CONTENT } from '~/content/home'
 import { PROJECTS_CONTENT } from '~/content/projects'
 import type { PublicRoute, PublicRouteSlug } from '~/scripts/lib/siteManifest'
+import { getPublicRouteUrl } from '~/shared/routing/publicRoutes'
 
 // the h1 each route renders, read from the same content the pages use; keyed
 // by slug so a new route can't be added w/o one
@@ -28,8 +29,48 @@ export function getFinalUrlFailure(
     : `expected to end on ${route.path} but ended on ${pathname}`
 }
 
-// status, final path & the route's own h1; main-landmark text alone can't
-// tell the archive from a home page served in its place
+interface StaticHead
+{
+  title: string
+  canonical: string | null
+}
+
+// the document as served, before the client rewrites the DOM head: an SPA
+// fallback to index.html passes status, path & h1 but carries the home head.
+// parsed by the browser so entities, comments & attribute order can't mislead
+async function getStaticHeadFailures(
+  page: Page,
+  servedHtml: string,
+  route: PublicRoute
+): Promise<string[]>
+{
+  const { title, canonical } = await page.evaluate<StaticHead>(`(() => {
+    const doc = new DOMParser().parseFromString(${JSON.stringify(servedHtml)}, 'text/html')
+    const link = doc.querySelector('link[rel="canonical"]')
+    return { title: doc.title, canonical: link && link.getAttribute('href') }
+  })()`)
+
+  const failures: string[] = []
+  if (title !== route.head.title)
+  {
+    failures.push(
+      `expected served <title> "${route.head.title}" but got "${title}"`
+    )
+  }
+
+  const expectedCanonical = getPublicRouteUrl(route)
+  if (canonical !== expectedCanonical)
+  {
+    failures.push(
+      `expected served canonical ${expectedCanonical} but got ${canonical ?? 'none'}`
+    )
+  }
+
+  return failures
+}
+
+// status, final path, the served head & the route's own h1; main-landmark
+// text alone can't tell the archive from a home page served in its place
 export async function getRouteIdentityFailures(
   page: Page,
   response: Response | null,
@@ -47,6 +88,13 @@ export async function getRouteIdentityFailures(
   if (urlFailure)
   {
     failures.push(urlFailure)
+  }
+
+  if (response)
+  {
+    failures.push(
+      ...(await getStaticHeadFailures(page, await response.text(), route))
+    )
   }
 
   const expected = ROUTE_HEADINGS[route.slug]
