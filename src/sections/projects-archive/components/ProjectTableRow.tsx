@@ -100,7 +100,7 @@ function ProjectTableRowImpl({
           className="flex flex-wrap gap-2 items-center max-w-md"
         />
       </td>
-      <td className="py-4 pl-4 pr-4 opacity-60 group-hover/row:opacity-100 transition-opacity">
+      <td className="py-4 pl-4 pr-4 opacity-60 group-hover/row:opacity-100 has-focus-visible:opacity-100 transition-opacity">
         <ProjectLinks
           projectId={project.id}
           repoUrl={project.repoUrl}

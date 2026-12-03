@@ -71,7 +71,12 @@ export function SkillPill({
   if (!hasTooltip)
   {
     return (
-      <span style={pillStyle} className={pillClasses} aria-label={label}>
+      <span
+        style={pillStyle}
+        className={pillClasses}
+        role="img"
+        aria-label={label}
+      >
         <span className="truncate">{label}</span>
       </span>
     )
