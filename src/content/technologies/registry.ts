@@ -357,23 +357,9 @@ function normalizeTechnologyLabel(value: string): string
   return value.trim().toLowerCase()
 }
 
-const TECHNOLOGY_ID_BY_TERM = Object.freeze(
-  getTechnologyIds().reduce<Record<string, TechnologyId>>(
-    (map, technologyId) =>
-    {
-      const technology = getTechnology(technologyId)
-      map[normalizeTechnologyLabel(technology.label)] = technology.id
-
-      for (const alias of technology.aliases ?? [])
-      {
-        map[normalizeTechnologyLabel(alias)] = technology.id
-      }
-
-      return map
-    },
-    {}
-  )
-)
+// label & alias -> id lookup for resolveTechnologyId, built on first use so
+// loading the registry does no work for it
+let technologyIdByTerm: ReadonlyMap<string, TechnologyId> | undefined
 
 export function getTechnology(
   technologyId: TechnologyId
@@ -396,7 +382,15 @@ export function getTechnologyTerms(technologyId: TechnologyId): string[]
 
 export function resolveTechnologyId(value: string): TechnologyId | undefined
 {
-  return TECHNOLOGY_ID_BY_TERM[normalizeTechnologyLabel(value)]
+  technologyIdByTerm ??= new Map(
+    getTechnologyIds().flatMap((technologyId) =>
+      getTechnologyTerms(technologyId).map(
+        (term) => [normalizeTechnologyLabel(term), technologyId] as const
+      )
+    )
+  )
+
+  return technologyIdByTerm.get(normalizeTechnologyLabel(value))
 }
 
 export function getTechnologyColor(technologyId: TechnologyId): string
