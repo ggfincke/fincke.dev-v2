@@ -65,7 +65,6 @@ const TECHNOLOGIES = [
     category: 'framework',
   },
   { id: 'd1', label: 'Cloudflare D1', category: 'infra' },
-  { id: 'databricks', label: 'Databricks', category: 'data' },
   { id: 'dbos', label: 'DBOS', category: 'infra' },
   { id: 'deep-learning', label: 'Deep Learning', category: 'data' },
   { id: 'densenet', label: 'DenseNet', category: 'data' },
