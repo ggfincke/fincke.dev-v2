@@ -3,13 +3,14 @@
 
 import { AxeBuilder } from '@axe-core/playwright'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { chromium, type Browser } from 'playwright'
+import type { Browser } from 'playwright'
 import { mapWithConcurrency } from '~/scripts/lib/async'
 import {
   DEFAULT_PREVIEW_PORT,
   getLocalBaseUrl,
   getRouteUrl,
-  PLAYWRIGHT_LAUNCH_ARGS,
+  launchBrowser,
+  PREVIEW_SERVER_HINT,
   REPORTS_DIR,
 } from '~/scripts/lib/browserAudit'
 import { printDivider, printTable } from '~/scripts/lib/cliFormat'
@@ -34,14 +35,11 @@ interface RouteAccessibilityResult
 
 async function main()
 {
-  await requireRunningServer(
-    BASE_URL,
-    'Run "bun run build && bun run preview" first, then try again.'
-  )
+  await requireRunningServer(BASE_URL, PREVIEW_SERVER_HINT)
 
   mkdirSync(REPORTS_DIR, { recursive: true })
 
-  const browser = await chromium.launch({ args: [...PLAYWRIGHT_LAUNCH_ARGS] })
+  const browser = await launchBrowser()
 
   try
   {
@@ -172,4 +170,4 @@ function isBlockingImpact(impact: string | null | undefined): boolean
   return typeof impact === 'string' && BLOCKING_IMPACTS.has(impact)
 }
 
-main()
+await main()

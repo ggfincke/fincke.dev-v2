@@ -16,7 +16,7 @@ interface JobCardProps
 export function JobCard({ job }: JobCardProps)
 {
   return (
-    <InteractiveCard href={job.link} withHoverBackdrop>
+    <InteractiveCard href={job.link}>
       <JobCompanyHeader
         company={job.company}
         period={job.period}

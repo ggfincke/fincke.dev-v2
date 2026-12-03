@@ -33,7 +33,7 @@ function withVersion(tagline: string, version: string): string
 }
 
 // project records are deep-frozen at the content boundary, so the view model
-// is a pure function of stable input — cache it per project to keep memo'd
+// is a pure function of stable input; cache it per project to keep memo'd
 // children stable across re-renders.
 const VIEW_MODEL_CACHE = new WeakMap<Project, ProjectViewModel>()
 

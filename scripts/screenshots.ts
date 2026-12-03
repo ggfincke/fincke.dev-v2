@@ -3,7 +3,7 @@
 
 // usage: bun run screenshots [--smoke] (port: dev 5173 / smoke 4173; override w/ BASE_URL or PORT)
 
-import { chromium } from 'playwright'
+import type { Browser } from 'playwright'
 import { mkdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { mapWithConcurrency } from '~/scripts/lib/async'
@@ -12,7 +12,7 @@ import {
   DEFAULT_PREVIEW_PORT,
   getLocalBaseUrl,
   getRouteUrl,
-  PLAYWRIGHT_LAUNCH_ARGS,
+  launchBrowser,
   SCREENSHOTS_DIR,
 } from '~/scripts/lib/browserAudit'
 import {
@@ -124,7 +124,7 @@ const FULL_VIEWPORTS: readonly Viewport[] = [
   // desktop
   { name: '1080p', width: 1920, height: 1080, dpr: 1, frame: 'desktop' },
   { name: '1440p-QHD', width: 2560, height: 1440, dpr: 1, frame: 'desktop' },
-  // 4K monitors (physical 3840x2160, typical OS scaling → CSS viewport)
+  // 4K monitors (physical 3840x2160, typical OS scaling -> CSS viewport)
   { name: '4K-150pct', width: 2560, height: 1440, dpr: 1.5, frame: 'desktop' },
   { name: '4K-200pct', width: 1920, height: 1080, dpr: 2, frame: 'desktop' },
 ]
@@ -157,7 +157,7 @@ function formatSize(bytes: number): string
 }
 
 async function captureViewport(
-  browser: Awaited<ReturnType<typeof chromium.launch>>,
+  browser: Browser,
   vp: Viewport
 ): Promise<ShotResult[]>
 {
@@ -209,7 +209,7 @@ async function captureViewport(
 
       // wait for the staggered fade-in to settle. networkidle resolves before
       // lazy route chunks mount, & `useMediaQuery` can briefly toggle the
-      // mobile/desktop branch — both push real animation start past any fixed
+      // mobile/desktop branch; both push real animation start past any fixed
       // timer. instead, wait for at least one entrance element, then drain
       // every finite animation, polling across frames so late mounts get
       // caught too.
@@ -363,7 +363,7 @@ async function main()
       `(concurrency ${VIEWPORT_CONCURRENCY})...\n`
   )
 
-  const browser = await chromium.launch({ args: [...PLAYWRIGHT_LAUNCH_ARGS] })
+  const browser = await launchBrowser()
   try
   {
     const allResults = await mapWithConcurrency(
@@ -393,4 +393,4 @@ async function main()
   }
 }
 
-main()
+await main()

@@ -16,15 +16,11 @@ import { projects } from '~/content/projects'
 import { ARTICLES } from '~/content/writing'
 import type {
   PublicAssetCategory,
+  PublicAssetReference,
   PublicAssetStorage,
 } from '~/shared/types/assets'
-import { PUBLIC_DIR, REPO_ROOT } from '~/scripts/lib/paths'
+import { REPO_ROOT } from '~/scripts/lib/paths'
 import { SITE_ORIGIN } from '~/scripts/lib/siteManifest'
-
-export { PUBLIC_DIR, REPO_ROOT }
-
-export type LocalFileCategory = PublicAssetCategory
-export type LocalFileStorage = PublicAssetStorage
 
 export interface ExternalUrlReference
 {
@@ -37,8 +33,8 @@ export interface LocalFileReference
 {
   path: string
   normalizedPath: string
-  category: LocalFileCategory
-  storage: LocalFileStorage
+  category: PublicAssetCategory
+  storage: PublicAssetStorage
   sources: string[]
 }
 
@@ -46,14 +42,6 @@ interface RawExternalUrlReference
 {
   url: string
   source: string
-}
-
-interface RawLocalFileReference
-{
-  path: string
-  category: LocalFileCategory
-  source: string
-  storage: LocalFileStorage
 }
 
 interface IndexHtmlExternalAttributeSource
@@ -198,7 +186,7 @@ function addExternalReference(
 
 function addLocalReference(
   references: Map<string, LocalFileReference>,
-  reference: RawLocalFileReference
+  reference: PublicAssetReference
 )
 {
   const normalizedPath = normalizeLocalPath(reference.path)
@@ -247,11 +235,11 @@ function matchesTagAttribute(
 
 function extractIndexHtmlTagReferences(indexHtml: string): {
   externalUrls: RawExternalUrlReference[]
-  localFiles: RawLocalFileReference[]
+  localFiles: PublicAssetReference[]
 }
 {
   const externalUrls: RawExternalUrlReference[] = []
-  const localFiles: RawLocalFileReference[] = []
+  const localFiles: PublicAssetReference[] = []
 
   for (const match of indexHtml.matchAll(/<(link|meta)\b[^>]*>/gi))
   {
@@ -405,7 +393,7 @@ export function extractJsonLdMetadataUrls(
 
 export function extractIndexHtmlReferences(indexHtml: string): {
   externalUrls: RawExternalUrlReference[]
-  localFiles: RawLocalFileReference[]
+  localFiles: PublicAssetReference[]
 }
 {
   const { externalUrls, localFiles } = extractIndexHtmlTagReferences(indexHtml)
@@ -460,11 +448,12 @@ export function getContentInventory(): ContentInventory
   return cachedInventory
 }
 
-function computeContentInventory(): ContentInventory
+// repo, live, image, thumbnail & extra links of every project
+function addProjectReferences(
+  externalReferences: Map<string, ExternalUrlReference>,
+  localReferences: Map<string, LocalFileReference>
+)
 {
-  const externalReferences = new Map<string, ExternalUrlReference>()
-  const localReferences = new Map<string, LocalFileReference>()
-
   for (const project of projects)
   {
     if (project.repoUrl)
@@ -526,7 +515,13 @@ function computeContentInventory(): ContentInventory
       )
     }
   }
+}
 
+// outbound links authored in the home, experience, education & writing content
+function addContentLinkReferences(
+  externalReferences: Map<string, ExternalUrlReference>
+)
+{
   for (const socialLink of SOCIAL_LINKS)
   {
     if (!('url' in socialLink) || !socialLink.url)
@@ -577,7 +572,13 @@ function computeContentInventory(): ContentInventory
       `writing: ${article.title}`
     )
   }
+}
 
+// files the public asset inventory declares, whatever their category
+function addAssetInventoryReferences(
+  localReferences: Map<string, LocalFileReference>
+)
+{
   for (const reference of PUBLIC_RUNTIME_ASSETS)
   {
     addLocalReference(localReferences, reference)
@@ -592,7 +593,14 @@ function computeContentInventory(): ContentInventory
   {
     addLocalReference(localReferences, reference)
   }
+}
 
+// head tags & JSON-LD of the index.html template
+function addIndexHtmlReferences(
+  externalReferences: Map<string, ExternalUrlReference>,
+  localReferences: Map<string, LocalFileReference>
+)
+{
   // read plainly: a missing index.html must fail naming the file, not as a
   // missing JSON-LD block
   const indexHtml = readFileSync(join(REPO_ROOT, 'index.html'), 'utf8')
@@ -607,7 +615,13 @@ function computeContentInventory(): ContentInventory
   {
     addLocalReference(localReferences, reference)
   }
+}
 
+// sitemap URLs robots.txt declares; returned raw for the deployment check
+function addRobotsReferences(
+  externalReferences: Map<string, ExternalUrlReference>
+): string[]
+{
   const robotsTxt = readTextFileIfExists('public/robots.txt')
   const robotsSitemapUrls = extractRobotsSitemapUrls(robotsTxt)
 
@@ -616,6 +630,14 @@ function computeContentInventory(): ContentInventory
     addExternalReference(externalReferences, sitemapUrl, 'robots.txt sitemap')
   }
 
+  return robotsSitemapUrls
+}
+
+// route URLs sitemap.xml lists; returned raw for the deployment check
+function addSitemapReferences(
+  externalReferences: Map<string, ExternalUrlReference>
+): string[]
+{
   const sitemapXml = readTextFileIfExists('public/sitemap.xml')
   const sitemapUrls = extractSitemapUrls(sitemapXml)
 
@@ -623,6 +645,22 @@ function computeContentInventory(): ContentInventory
   {
     addExternalReference(externalReferences, sitemapUrl, 'sitemap.xml route')
   }
+
+  return sitemapUrls
+}
+
+// * call order is the order sources are listed per reference; keep it stable
+function computeContentInventory(): ContentInventory
+{
+  const externalReferences = new Map<string, ExternalUrlReference>()
+  const localReferences = new Map<string, LocalFileReference>()
+
+  addProjectReferences(externalReferences, localReferences)
+  addContentLinkReferences(externalReferences)
+  addAssetInventoryReferences(localReferences)
+  addIndexHtmlReferences(externalReferences, localReferences)
+  const robotsSitemapUrls = addRobotsReferences(externalReferences)
+  const sitemapUrls = addSitemapReferences(externalReferences)
 
   return {
     externalUrls: [...externalReferences.values()].sort((left, right) =>

@@ -12,8 +12,8 @@ import {
   PUBLIC_ROUTE_PATHS,
 } from '~/shared/routing/publicRoutes'
 
-// shared app route tree for browser & memory routers
-export const appRoutes: RouteObject[] = [
+// app route tree; the archive page loads lazily
+const appRoutes: RouteObject[] = [
   {
     path: PUBLIC_ROUTE_PATHS.home,
     element: <App />,

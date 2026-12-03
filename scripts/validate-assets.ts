@@ -32,14 +32,11 @@ function formatFoundAsset(file: LocalFileReference): string
   return `  OK  ${file.path}  (${formatSources(file.sources)})`
 }
 
-function formatBlockingMissingAsset(file: MissingLocalFile): string
+// `!!` marks a blocking miss, `??` a retained one
+function formatMissingAsset(marker: '!!' | '??')
 {
-  return `  !!  ${file.path}  [${file.category}; ${file.storage}]  (${formatSources(file.sources)})`
-}
-
-function formatRetainedMissingAsset(file: MissingLocalFile): string
-{
-  return `  ??  ${file.path}  [${file.category}; ${file.storage}]  (${formatSources(file.sources)})`
+  return (file: MissingLocalFile): string =>
+    `  ${marker}  ${file.path}  [${file.category}; ${file.storage}]  (${formatSources(file.sources)})`
 }
 
 function formatOrphanedAsset(file: ClassifiedPublicFile): string
@@ -94,7 +91,7 @@ function main()
     printFileSection(
       'Missing Runtime / Deployment Assets',
       blockingMissing,
-      formatBlockingMissingAsset
+      formatMissingAsset('!!')
     )
   }
   else
@@ -107,7 +104,7 @@ function main()
     printFileSection(
       'Missing Retained Assets',
       retainedMissing,
-      formatRetainedMissingAsset
+      formatMissingAsset('??')
     )
   }
   else

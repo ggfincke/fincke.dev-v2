@@ -1,11 +1,12 @@
 // scripts/lib/githubReleases.ts
 // resolves each linked repo's newest github release for the production build
 
-import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { runnerImport } from 'vite'
 
 import type { Project } from '~/shared/types'
+// relative on purpose: vite.config.ts loads this file w/o the `~` alias
+import { readPackageVersion } from './packageVersion.ts'
 
 // this repo's release is cut from the commit being built, so its package
 // version is already correct while the github release may not exist yet
@@ -72,9 +73,7 @@ export async function resolveProjectReleases(
       resolve: { alias: { '~': resolve(root, 'src') } },
     }
   )
-  const { version } = JSON.parse(
-    readFileSync(resolve(root, 'package.json'), 'utf8')
-  ) as { version: string }
+  const version = readPackageVersion(root)
 
   const repoUrls = [
     ...new Set(

@@ -27,16 +27,16 @@ const TOUCH_TARGET_CLASSES = 'block p-2 -m-2'
 // map social link types to icon components
 const SOCIAL_ICON_MAP = {
   email: () => <EmailIcon className={iconClass} />,
-  github: () => <GitHubIcon size={24} className={iconClass} />,
-  instagram: () => <InstagramIcon size={24} className={iconClass} />,
-  linkedin: () => <LinkedInIcon size={24} className={iconClass} />,
-  medium: () => <MediumIcon size={24} className={iconClass} />,
+  github: () => <GitHubIcon className={iconClass} />,
+  instagram: () => <InstagramIcon className={iconClass} />,
+  linkedin: () => <LinkedInIcon className={iconClass} />,
+  medium: () => <MediumIcon className={iconClass} />,
   phone: () => <PhoneIcon className={iconClass} />,
-  twitter: () => <XIcon size={24} className={iconClass} />,
-  youtube: () => <YouTubeIcon size={24} className={iconClass} />,
+  twitter: () => <XIcon className={iconClass} />,
+  youtube: () => <YouTubeIcon className={iconClass} />,
 }
 
-// click-to-reveal phone button — defer constructing the tel: URL until reveal
+// click-to-reveal phone button; defer constructing the tel: URL until reveal
 function PhoneRevealButton()
 {
   const [revealed, setRevealed] = useState(false)
@@ -103,13 +103,14 @@ function PhoneRevealButton()
   )
 }
 
-// only mounts once the user clicks reveal — keeps the digits out of the static JSX
+// only mounts once the user clicks reveal; keeps the digits out of the static JSX
 // top-full hangs it below the whole nav so it clears a wrapped icon row; left
 // stays auto to keep its static x & ml-3 (half an icon) centers it on the phone
 function RevealedPhoneLink()
 {
-  const digits = ['+1', '724', '777', '7186'].join('')
   const formatted = '+1 (724) 777-7186'
+  // the dialed number is the displayed one w/o its punctuation
+  const digits = formatted.replace(/[^+\d]/g, '')
   return (
     <a
       href={`tel:${digits}`}

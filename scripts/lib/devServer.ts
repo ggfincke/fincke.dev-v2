@@ -10,7 +10,7 @@ interface RequireRunningServerOptions
   intervalMs?: number
 }
 
-// probe a base URL; throws (w/ helpful hint) & exits if unreachable
+// probe a base URL; logs the hint & exits 1 if it never answers
 export async function requireRunningServer(
   baseUrl: string,
   hint: string,

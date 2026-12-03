@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { parseReleaseTag, readChangelogSection } from '~/scripts/lib/changelog'
+import { parsePackageVersion } from '~/scripts/lib/packageVersion'
 import { REPO_ROOT } from '~/scripts/lib/paths'
 
 const PACKAGE_JSON = join(REPO_ROOT, 'package.json')
@@ -13,7 +14,7 @@ const PACKAGE_JSON = join(REPO_ROOT, 'package.json')
 // runs as the Bun "version" lifecycle hook, after package.json is bumped &
 // before the commit & tag are created
 const manifest = readFileSync(PACKAGE_JSON, 'utf8')
-const { version } = JSON.parse(manifest) as { version: string }
+const version = parsePackageVersion(manifest)
 
 // puts the committed version back so a failed bump leaves nothing to undo;
 // only that field is rewritten, so other uncommitted manifest edits survive
@@ -24,8 +25,7 @@ function restoreCommittedVersion(): string
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
   })
-  const committed = (JSON.parse(committedManifest) as { version: string })
-    .version
+  const committed = parsePackageVersion(committedManifest)
   const bumpedField = `"version": "${version}"`
   if (!manifest.includes(bumpedField))
   {

@@ -14,6 +14,7 @@ import {
   preferGetForHost,
   shouldFailLinkCheck,
   shouldRetryWithGet,
+  type LinkCheckOutcome,
 } from '~/scripts/lib/linkPolicy'
 
 const TIMEOUT = 10_000
@@ -27,9 +28,8 @@ const USER_AGENT =
   'AppleWebKit/537.36 (KHTML, like Gecko) ' +
   'Chrome/136.0.0.0 Safari/537.36'
 
-interface LinkResult extends ExternalUrlReference
+interface LinkResult extends ExternalUrlReference, LinkCheckOutcome
 {
-  status: 'ok' | 'fail' | 'warn' | 'skip'
   detail: string
 }
 
@@ -233,4 +233,4 @@ async function main()
   }
 }
 
-main()
+await main()

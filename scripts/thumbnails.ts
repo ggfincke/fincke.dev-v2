@@ -3,10 +3,10 @@
 
 // usage: bun run thumbnails (rerun after changing a featured project's image)
 
-import { chromium, type Page } from 'playwright'
+import type { Page } from 'playwright'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join } from 'node:path'
-import { PLAYWRIGHT_LAUNCH_ARGS } from '~/scripts/lib/browserAudit'
+import { launchBrowser } from '~/scripts/lib/browserAudit'
 import { PUBLIC_DIR } from '~/scripts/lib/paths'
 import { projects } from '~/content/projects'
 
@@ -62,7 +62,7 @@ async function renderThumbnail(
 
 async function main(): Promise<void>
 {
-  const browser = await chromium.launch({ args: [...PLAYWRIGHT_LAUNCH_ARGS] })
+  const browser = await launchBrowser()
   try
   {
     const page = await browser.newPage()
