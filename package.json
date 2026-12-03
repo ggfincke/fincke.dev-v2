@@ -1,8 +1,8 @@
 {
   "name": "fincke.dev-v2",
   "private": true,
-  "version": "2.12.5",
-  "packageManager": "bun@1.3.13",
+  "version": "2.13.0",
+  "packageManager": "bun@1.4.5",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -33,14 +33,12 @@
   "dependencies": {
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.2"
+    "react-router-dom": "^7.18.7"
   },
-  "prettier": "@ggfincke/prettier-config",
+  "prettier": "./packages/prettier-config/index.js",
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
     "@eslint/js": "^10.0.1",
-    "@ggfincke/eslint-config": "file:packages/eslint-config",
-    "@ggfincke/prettier-config": "file:packages/prettier-config",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.2.0",
     "@types/react": "^19.2.18",
@@ -64,8 +62,5 @@
     "vite": "^8.4.0",
     "vite-bundle-visualizer": "^1.2.1",
     "vitest": "^4.1.12"
-  },
-  "allowScripts": {
-    "esbuild@0.28.1": true
   }
 }

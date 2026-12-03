@@ -1,17 +1,18 @@
 // scripts/screenshots.ts
 // full-page screenshots at various viewports inside a fake chrome frame; --smoke = CI route subset
-// Usage: bun run screenshots [--smoke] (port: dev 5173 / smoke 4173; override w/ BASE_URL or PORT)
 
-import { chromium } from 'playwright'
+// usage: bun run screenshots [--smoke] (preview server on port 4173; override w/ BASE_URL or PORT)
+
+import type { Browser } from 'playwright'
 import { mkdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { mapWithConcurrency } from '~/scripts/lib/async'
 import {
-  DEFAULT_DEV_PORT,
   DEFAULT_PREVIEW_PORT,
   getLocalBaseUrl,
   getRouteUrl,
-  PLAYWRIGHT_LAUNCH_ARGS,
+  launchBrowser,
+  PREVIEW_SERVER_HINT,
   SCREENSHOTS_DIR,
 } from '~/scripts/lib/browserAudit'
 import {
@@ -24,17 +25,21 @@ import { requireRunningServer } from '~/scripts/lib/devServer'
 import { getRouteIdentityFailures } from '~/scripts/lib/routeIdentity'
 import { PUBLIC_ROUTES } from '~/scripts/lib/siteManifest'
 import { MAX_ANIMATION_DURATION_MS } from '~/shared/utils/animationConfig'
+import { BREAKPOINTS } from '~/shared/utils/breakpoints'
 
 const SCREENSHOT_MODE = process.argv.includes('--smoke') ? 'smoke' : 'full'
-const DEFAULT_SCREENSHOT_PORT =
-  SCREENSHOT_MODE === 'smoke' ? DEFAULT_PREVIEW_PORT : DEFAULT_DEV_PORT
-const BASE_URL = getLocalBaseUrl(DEFAULT_SCREENSHOT_PORT)
+// both modes need the build: the route check reads the per-route <head> that
+// only the build writes, so the dev server fails it
+const BASE_URL = getLocalBaseUrl(DEFAULT_PREVIEW_PORT)
 const OUT_DIR = join(
   SCREENSHOTS_DIR,
   SCREENSHOT_MODE === 'smoke' ? 'smoke' : ''
 )
 // derived from runtime stagger config so this stays correct when delays change
 const ANIMATION_WAIT = MAX_ANIMATION_DURATION_MS + 200
+// both entrance classes; each starts at opacity 0 & only its own keyframes
+// reveal it, so a check on one class can't vouch for the other
+const ENTRANCE_SELECTOR = '.animate-slide-in-up, .animate-slide-in-left'
 // longest a route's images may take to load & decode before the capture fails
 const IMAGE_DECODE_TIMEOUT_MS = 10_000
 // concurrent browser contexts during capture; tune up if your machine has the cores
@@ -119,7 +124,7 @@ const FULL_VIEWPORTS: readonly Viewport[] = [
   // desktop
   { name: '1080p', width: 1920, height: 1080, dpr: 1, frame: 'desktop' },
   { name: '1440p-QHD', width: 2560, height: 1440, dpr: 1, frame: 'desktop' },
-  // 4K monitors (physical 3840x2160, typical OS scaling → CSS viewport)
+  // 4K monitors (physical 3840x2160, typical OS scaling -> CSS viewport)
   { name: '4K-150pct', width: 2560, height: 1440, dpr: 1.5, frame: 'desktop' },
   { name: '4K-200pct', width: 1920, height: 1080, dpr: 2, frame: 'desktop' },
 ]
@@ -152,7 +157,7 @@ function formatSize(bytes: number): string
 }
 
 async function captureViewport(
-  browser: Awaited<ReturnType<typeof chromium.launch>>,
+  browser: Browser,
   vp: Viewport
 ): Promise<ShotResult[]>
 {
@@ -162,7 +167,9 @@ async function captureViewport(
   const context = await browser.newContext({
     viewport: { width: vp.width, height: pageHeight },
     deviceScaleFactor: vp.dpr,
-    reducedMotion: SCREENSHOT_MODE === 'smoke' ? 'reduce' : 'no-preference',
+    // normal motion in smoke too: reduced motion pins entrance elements
+    // visible, which would hide a broken animation from the settle check
+    reducedMotion: 'no-preference',
   })
 
   try
@@ -202,12 +209,12 @@ async function captureViewport(
 
       // wait for the staggered fade-in to settle. networkidle resolves before
       // lazy route chunks mount, & `useMediaQuery` can briefly toggle the
-      // mobile/desktop branch — both push real animation start past any fixed
-      // timer. instead, wait for at least one row, then drain every finite
-      // animation, polling across frames so late mounts get caught too.
-      // reduced-motion mode finishes immediately since CSS pins opacity to 1.
+      // mobile/desktop branch; both push real animation start past any fixed
+      // timer. instead, wait for at least one entrance element, then drain
+      // every finite animation, polling across frames so late mounts get
+      // caught too.
       await page
-        .locator('.animate-slide-in-up')
+        .locator(ENTRANCE_SELECTOR)
         .first()
         .waitFor({ state: 'attached', timeout: 5_000 })
       const unsettled = await page.evaluate<
@@ -216,7 +223,7 @@ async function captureViewport(
         const cap = ${ANIMATION_WAIT * 2}
         const start = performance.now()
         const settled = () => {
-          const els = document.querySelectorAll('.animate-slide-in-up')
+          const els = document.querySelectorAll('${ENTRANCE_SELECTOR}')
           if (els.length === 0) return false
           for (const el of els) {
             if (parseFloat(getComputedStyle(el).opacity) < 0.99) return false
@@ -234,7 +241,7 @@ async function captureViewport(
           const left = cap - (performance.now() - start)
           if (left <= 0) {
             const names = running().map((a) => a.animationName || a.transitionProperty || 'animation')
-            return resolve(names.length > 0 ? [...new Set(names)] : ['staggered rows never became visible'])
+            return resolve(names.length > 0 ? [...new Set(names)] : ['entrance elements never became visible'])
           }
           // a paused animation never finishes, so the drain races the time left
           await Promise.race([
@@ -315,6 +322,22 @@ async function captureViewport(
       })
 
       console.log(`  ${filename} (${formatSize(size)})`)
+
+      // thrown after the save so the capture shows what overflowed; the full
+      // sweep only reports it, since its shortest windows scroll by design
+      if (
+        SCREENSHOT_MODE === 'smoke' &&
+        route.slug === 'home' &&
+        scrolls &&
+        (await page.evaluate<boolean>(
+          `matchMedia('${BREAKPOINTS.twoColumnQuery}').matches`
+        ))
+      )
+      {
+        throw new Error(
+          `${route.path} @ ${vp.name}: two-column home page scrolls instead of fitting the window`
+        )
+      }
     }
 
     return captures
@@ -327,10 +350,7 @@ async function captureViewport(
 
 async function main()
 {
-  await requireRunningServer(
-    BASE_URL,
-    'Run a Vite dev or preview server first.'
-  )
+  await requireRunningServer(BASE_URL, PREVIEW_SERVER_HINT)
 
   mkdirSync(OUT_DIR, { recursive: true })
 
@@ -340,7 +360,7 @@ async function main()
       `(concurrency ${VIEWPORT_CONCURRENCY})...\n`
   )
 
-  const browser = await chromium.launch({ args: [...PLAYWRIGHT_LAUNCH_ARGS] })
+  const browser = await launchBrowser()
   try
   {
     const allResults = await mapWithConcurrency(
@@ -370,4 +390,4 @@ async function main()
   }
 }
 
-main()
+await main()

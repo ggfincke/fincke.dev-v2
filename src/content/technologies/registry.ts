@@ -5,6 +5,7 @@ import type {
   TechnologyCategory,
   TechnologyDefinition,
 } from '~/shared/types/technology'
+import { deepFreeze } from '~/shared/utils/deepFreeze'
 
 const TECHNOLOGIES = [
   { id: 'actuator', label: 'Actuator', category: 'framework' },
@@ -64,8 +65,6 @@ const TECHNOLOGIES = [
     category: 'framework',
   },
   { id: 'd1', label: 'Cloudflare D1', category: 'infra' },
-  { id: 'data-analysis', label: 'Data Analysis', category: 'data' },
-  { id: 'data-pipelines', label: 'Data Pipelines', category: 'data' },
   { id: 'databricks', label: 'Databricks', category: 'data' },
   { id: 'dbos', label: 'DBOS', category: 'infra' },
   { id: 'deep-learning', label: 'Deep Learning', category: 'data' },
@@ -202,7 +201,6 @@ const TECHNOLOGIES = [
   },
   { id: 'prettier', label: 'Prettier', category: 'tooling' },
   { id: 'prisma', label: 'Prisma', category: 'framework' },
-  { id: 'pwa', label: 'PWA', category: 'platform' },
   { id: 'pydantic', label: 'Pydantic', category: 'framework' },
   { id: 'pytest', label: 'pytest', category: 'tooling' },
   { id: 'python', label: 'Python', category: 'language' },
@@ -330,7 +328,7 @@ const TECHNOLOGIES = [
 
 export type TechnologyId = (typeof TECHNOLOGIES)[number]['id']
 
-export const TECHNOLOGY_REGISTRY = Object.freeze(
+export const TECHNOLOGY_REGISTRY = deepFreeze(
   Object.fromEntries(
     TECHNOLOGIES.map((technology) => [technology.id, technology])
   ) as Record<TechnologyId, TechnologyDefinition<TechnologyId>>
@@ -359,23 +357,9 @@ function normalizeTechnologyLabel(value: string): string
   return value.trim().toLowerCase()
 }
 
-const TECHNOLOGY_ID_BY_TERM = Object.freeze(
-  getTechnologyIds().reduce<Record<string, TechnologyId>>(
-    (map, technologyId) =>
-    {
-      const technology = getTechnology(technologyId)
-      map[normalizeTechnologyLabel(technology.label)] = technology.id
-
-      for (const alias of technology.aliases ?? [])
-      {
-        map[normalizeTechnologyLabel(alias)] = technology.id
-      }
-
-      return map
-    },
-    {}
-  )
-)
+// label & alias -> id lookup for resolveTechnologyId, built on first use so
+// loading the registry does no work for it
+let technologyIdByTerm: ReadonlyMap<string, TechnologyId> | undefined
 
 export function getTechnology(
   technologyId: TechnologyId
@@ -398,7 +382,15 @@ export function getTechnologyTerms(technologyId: TechnologyId): string[]
 
 export function resolveTechnologyId(value: string): TechnologyId | undefined
 {
-  return TECHNOLOGY_ID_BY_TERM[normalizeTechnologyLabel(value)]
+  technologyIdByTerm ??= new Map(
+    getTechnologyIds().flatMap((technologyId) =>
+      getTechnologyTerms(technologyId).map(
+        (term) => [normalizeTechnologyLabel(term), technologyId] as const
+      )
+    )
+  )
+
+  return technologyIdByTerm.get(normalizeTechnologyLabel(value))
 }
 
 export function getTechnologyColor(technologyId: TechnologyId): string

@@ -20,7 +20,7 @@ export function printSection(title: string, width = 88): void
   console.log('-'.repeat(width))
 }
 
-// table column descriptor — pad column to `width` chars (last column may omit width)
+// table column descriptor; pad column to `width` chars (last column may omit width)
 export interface PrintTableColumn<T>
 {
   header: string

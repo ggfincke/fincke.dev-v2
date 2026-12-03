@@ -12,8 +12,8 @@ import {
   PUBLIC_ROUTE_PATHS,
 } from '~/shared/routing/publicRoutes'
 
-// shared app route tree for browser & memory routers
-export const appRoutes: RouteObject[] = [
+// app route tree; the archive page loads lazily
+const appRoutes: RouteObject[] = [
   {
     path: PUBLIC_ROUTE_PATHS.home,
     element: <App />,
@@ -41,6 +41,17 @@ export const appRoutes: RouteObject[] = [
     element: <NotFoundPage />,
   },
 ]
+
+// react router keys a keyless first history entry "default", so every fresh
+// load in a tab would share one saved scroll offset. seed a key before the
+// router boots; it stays on the entry, so reload & Back still restore
+if (!window.history.state?.key)
+{
+  window.history.replaceState(
+    { ...window.history.state, key: Math.random().toString(36).slice(2, 10) },
+    ''
+  )
+}
 
 // * Browser router configuration
 export const router = createBrowserRouter(appRoutes)

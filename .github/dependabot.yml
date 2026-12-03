@@ -5,6 +5,9 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # minor & patch bumps share one PR; a major bump matches no group, so each
+    # one opens on its own & gets read before it reaches the release job
     groups:
       actions:
         patterns: ['*']
+        update-types: ['minor', 'patch']

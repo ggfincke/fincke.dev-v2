@@ -1,6 +1,8 @@
 // scripts/lib/browserFrame.ts
 // fake chrome window header composited above screenshots so vh-based layout matches a real browser
 
+import { escapeHtml } from '~/scripts/lib/html'
+
 // macos = menu bar + tabs + toolbar; desktop = tabs + toolbar (maximized window);
 // tablet = ipados status bar + tabs + toolbar; phone = status bar + omnibox
 export type BrowserFrameKind = 'macos' | 'desktop' | 'tablet' | 'phone'
@@ -33,15 +35,6 @@ export interface BrowserFrameInput
 export function getBrowserFrameHeight(kind: BrowserFrameKind): number
 {
   return FRAME_HEIGHTS[kind]
-}
-
-function escapeHtml(value: string): string
-{
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
 }
 
 // omnibox text drops the scheme like chrome does

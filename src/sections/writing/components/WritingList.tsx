@@ -27,7 +27,6 @@ export function WritingList()
             <InteractiveCard
               href={article.url}
               contentClassName="flex items-center gap-3"
-              withHoverBackdrop
             >
               <MediumIcon
                 size={20}

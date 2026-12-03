@@ -9,15 +9,15 @@
    sync w/ BREAKPOINTS.shortDesktop */
 @custom-variant short-desktop
 {
-  @media (min-width: 64rem) and (max-height: 980px),
-    (min-width: 64rem) and (max-width: 1279px) and (max-height: 1199px)
+  @media (min-width: 64rem) and (max-height: 61.25rem),
+    (min-width: 64rem) and (max-width: 79.9375rem) and (max-height: 74.9375rem)
     {
     @slot;
   }
 }
 
 /* keep in sync w/ BREAKPOINTS.shortLandscape */
-@custom-variant short-landscape (@media (900px <= width < 64rem) and (570px <= height <= 680px));
+@custom-variant short-landscape (@media (56.25rem <= width < 64rem) and (35.625rem <= height <= 42.5rem));
 
 @custom-variant compact-projects
 {
@@ -43,7 +43,7 @@
   --fg: #eeffff;
   --muted: #babed8;
   --border: #3e445d;
-  --ring: rgba(128, 203, 196, 0.45);
+  --ring: rgba(128, 203, 196, 0.6);
   --accent-contrast: var(--bg);
   --ease-emphasized-out: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -218,5 +218,51 @@ body
     animation: none;
     opacity: 1;
     transform: none;
+  }
+}
+
+/* paper: browsers drop backgrounds, so the pale-on-dark screen palette would
+   print as pale text on white; remap each token to a darkened version that
+   reads on white (tinted --*-bg fills stay: they are near-white washes) */
+@media print
+{
+  :root
+  {
+    --accent: #00695c;
+    --accent-light: #00897b;
+    --accent-dark: #004d40;
+    --bg: #fff;
+    --card: #fff;
+    --fg: #111;
+    --muted: #33384d;
+    --border: #c5c9d6;
+    --ring: rgba(0, 105, 92, 0.6);
+
+    --white: #111;
+    --cyan: #01579b;
+    --orange: #bf360c;
+    --yellow: #8d6e00;
+    --green: #33691e;
+    --blue: #1a4fb4;
+    --purple: #6a1b9a;
+    --red: #b71c1c;
+
+    --status-in-development: #1a4fb4;
+    --status-complete: #33691e;
+    --status-paused: #bf360c;
+    --status-experimental: #6a1b9a;
+    --status-planned: #8d6e00;
+    --status-live: #00695c;
+  }
+
+  html,
+  body
+  {
+    color-scheme: light;
+  }
+
+  .decorative-wave
+  {
+    display: none;
   }
 }

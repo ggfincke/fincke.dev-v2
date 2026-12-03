@@ -87,6 +87,7 @@ describe('project selectors', () =>
       'minecart',
       'hopper',
       'trackbasket',
+      'beacon',
       'instock',
     ])
   })

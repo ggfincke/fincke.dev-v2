@@ -17,16 +17,16 @@ Visit https://fincke.dev
 ## Highlights
 
 - Nested React Router app shell with shared skip-link and page-shell primitives.
-- Structured content model for home copy, work history, projects, and canonical technologies.
+- Structured content model for home copy, work history, education, writing, projects, and canonical technologies.
 - Content-owned public asset metadata shared by UI components and repo automation.
 - Shared project presentation layer used by both featured cards and the full archive.
-- Semantic archive interactions: mobile project cards use explicit expansion buttons, and technology previews are tooltip-only focus targets.
+- Semantic archive interactions: mobile project cards use explicit expansion buttons, and technology pills with a related-project preview are buttons that toggle it.
 - Focused verification pipeline: linting, typechecking, Vitest, asset validation, axe accessibility checks, screenshot smoke capture, Lighthouse, and live content-health checks.
 
 ## Tech Stack
 
-- Framework: Vite 7 + React 19
-- Language: TypeScript 5.8 in strict mode
+- Framework: Vite 8 + React 19
+- Language: TypeScript 6 in strict mode
 - Routing: React Router 7
 - Styling: Tailwind CSS 4 + `src/styles/globals.css`
 - Testing: Vitest for focused node-side content and utility checks
@@ -37,17 +37,22 @@ Visit https://fincke.dev
 ```text
 fincke.dev-v2/
 ├── docs/                        # Tracked maintainer references
+├── functions/                   # Cloudflare Pages Function (analytics endpoint)
+├── packages/                    # Local ESLint rules and Prettier config
 ├── public/
 │   ├── assets/                  # Runtime images
 │   ├── documents/               # Resume PDFs and retained docs
+│   ├── _headers                 # Cloudflare Pages response headers
+│   ├── _routes.json             # Paths that invoke the Pages Function
+│   ├── favicon.ico
 │   ├── robots.txt
 │   └── sitemap.xml
 ├── scripts/                     # Repo automation and content-health tooling
 ├── src/
 │   ├── app/                     # Root layout route, router, entrypoint
-│   ├── content/                 # Authored copy, assets, experience, projects, technologies
+│   ├── content/                 # Authored copy, assets, experience, education, writing, projects, technologies
 │   ├── sections/                # Route/section-specific UI
-│   ├── shared/                  # Shared components, types, hooks, utilities
+│   ├── shared/                  # Shared components, types, hooks, utilities, routing, analytics
 │   └── styles/                  # Global CSS tokens and Tailwind layers
 ├── tests/                       # Focused Vitest content and utility checks
 ├── vite.config.ts
@@ -83,9 +88,9 @@ notes, so do not depend on it for repository source-of-truth documentation.
 
 ### Deterministic Checks
 
-- `bun run format:check` - Prettier validation without rewriting files
-- `bun run lint` - ESLint across app, scripts, and tests
-- `bun run typecheck` - TypeScript project references for app, scripts, and tests
+- `bun run format:check` - Prettier validation without rewriting files, then `bun run lint`
+- `bun run lint` - ESLint across app, scripts, tests, `functions/`, the root config files, and the local config packages
+- `bun run typecheck` - TypeScript project references for app, scripts, `functions/`, and tests
 - `bun run test` - Vitest in single-run mode
 - `bun run validate-assets` - Runtime/deployment/retained asset validation
 - `bun run bundle` - Vite production bundle only
@@ -100,9 +105,9 @@ notes, so do not depend on it for repository source-of-truth documentation.
 - `bun run audit:accessibility` - Axe accessibility audit for every public route
   Requires `bun run build && bun run preview` on `http://localhost:4173`
 - `bun run screenshots` - Playwright screenshot sweep
-  Requires `bun run dev` on `http://localhost:5173`
+  Requires `bun run build && bun run preview` on `http://localhost:4173`
 - `bun run screenshots:smoke` - CI-friendly route smoke screenshots
-  Requires a dev or preview server; CI runs it against `http://localhost:4173`
+  Requires `bun run build && bun run preview` on `http://localhost:4173`
 - `bun run lighthouse` - Desktop Lighthouse audits for public routes
   Requires `bun run build && bun run preview` on `http://localhost:4173`
 
@@ -111,9 +116,11 @@ notes, so do not depend on it for repository source-of-truth documentation.
 The source of truth for authored site content lives under `src/content/`:
 
 - Home copy: `src/content/home/hero.ts`, `src/content/home/about.ts`, `src/content/home/socialLinks.ts`
-- Public asset metadata: `src/content/assets/publicAssets.ts`
+- Public asset paths used by the UI: `src/content/assets/publicAssets.ts`
+- Runtime, retained, and deployment asset inventory used by automation: `src/content/assets/publicAssetInventory.ts`
 - Work history: `src/content/experience/workExperience.ts`
 - Education: `src/content/education/education.ts`
+- Writing: `src/content/writing/articles.ts`
 - Projects: `src/content/projects/all.ts`, `src/content/projects/copy.ts`
 - Project selectors: `src/content/projects/selectors.ts`
 - Canonical technologies and aliases: `src/content/technologies/registry.ts`
@@ -123,6 +130,7 @@ The shared content contracts live under `src/shared/types/`:
 - Home types: `src/shared/types/home.ts`
 - Public assets: `src/shared/types/assets.ts`
 - Education: `src/shared/types/education.ts`
+- Writing: `src/shared/types/writing.ts`
 - Work experience: `src/shared/types/experience.ts`
 - Projects: `src/shared/types/projects.ts`
 - Structured dates: `src/shared/types/dates.ts`
@@ -142,19 +150,23 @@ Project, work, and education IDs are contract-tested against their authored arra
 ## Automation Notes
 
 - CI and release workflows both run `bun run ci:check`
-- CI then serves the bundle `ci:check` just built with Vite preview and runs `bun run browser:check` in the same job; each browser check confirms the HTTP status, final path, and page heading of the route it inspects
-- A separate scheduled/manual GitHub Actions workflow runs `bun run content:health`
+- CI then serves the bundle `ci:check` just built with Vite preview and runs `bun run browser:check` against `http://127.0.0.1:4173` in the same job; each browser check confirms the HTTP status, final path, served title and canonical URL, and page heading of the route it inspects
+- A separate scheduled/manual GitHub Actions workflow runs `bun run content:health`, then `bun audit --prod`
 - The full screenshot sweep remains manual review; CI only captures the lightweight smoke screenshot matrix
-- Release tags must be `vX.Y.Z` or `vX.Y.Z-<prerelease>`, reachable from `main`, equal to the `package.json` version, and backed by a `## [version]` changelog section with notes; the release workflow checks all of that before it pushes or publishes anything
+- Release tags must be strict semver `vX.Y.Z` or `vX.Y.Z-<prerelease>`, reachable from `main`, equal to the `package.json` version, and backed by a `## [version]` changelog section with notes; the release workflow checks all of that before it pushes or publishes anything
 - The release workflow verifies in a read-only job, then a separate write job promotes and publishes without installing dependencies
 - The latest stable release tag moves `prod` directly, with no pull request
-- Workflow actions are pinned to commit SHAs; Dependabot proposes updates monthly
+- Workflow actions are pinned to commit SHAs; Dependabot proposes updates monthly, with minor and patch bumps grouped into one pull request and each major bump on its own
 
 ## Deployment
 
-`main` is the integration branch. `prod` is the production branch and should be the Cloudflare production deployment source. The latest stable `v*` tag moves `prod` to the tagged tree with no review step: a fast-forward when `prod` is an ancestor of the tag, otherwise a promotion merge commit when `prod`'s tree matches an ancestor of the tag. Any other `prod` history is refused. Older stable tags publish a release without moving `prod` or taking the Latest label, and prerelease tags create GitHub prereleases without moving production. Generate a static bundle with `bun run build` and deploy the `dist/` output to the static host of your choice.
+`main` is the integration branch. `prod` is the production branch and should be the Cloudflare production deployment source. The latest stable `v*` tag moves `prod` to the tagged tree with no review step: a fast-forward when `prod` is an ancestor of the tag, otherwise a promotion merge commit when `prod`'s tree matches an ancestor of the tag. Any other `prod` history is refused. Older stable tags publish a release without moving `prod` or taking the Latest label, and prerelease tags create GitHub prereleases without moving production.
 
-Cloudflare Pages must use `bun install --frozen-lockfile && bun run build` as the build command. The v3 build image installs Bun from `BUN_VERSION` / `packageManager`, but it does not automatically install dependencies from `bun.lock`, so the explicit install keeps devDependencies available for the TypeScript build.
+`bun run build` writes a static bundle to `dist/`. The site is hosted on Cloudflare Pages, and two parts of it depend on that host. `functions/api/analytics.ts` is a Pages Function that records page views and clicks, reached only through the `/api/analytics` path listed in `public/_routes.json`. `public/_headers` sets the security headers and the long-lived caching for hashed files under `/static`. Any other static host can serve `dist/`, but it records no analytics and sends none of those headers. The Hosting and Analytics sections of `docs/architecture.md` cover both.
+
+The Cloudflare zone has one custom WAF rule, `Only USA`, that challenges every request from outside the United States on every path, so visitors and automated checkers outside the US get a challenge page before the site.
+
+Cloudflare Pages must use `bun install --frozen-lockfile && bun run build` as the build command. The v3 build image installs Bun from the `BUN_VERSION` variable in the Pages dashboard, not from `packageManager`, so the two must be kept in step. It does not automatically install dependencies from `bun.lock`, so the explicit install keeps devDependencies available for the TypeScript build.
 
 ## Contributing
 
@@ -162,4 +174,4 @@ This is a personal portfolio repo and is not accepting feature PRs. Feel free to
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+The code is MIT licensed (see [LICENSE](LICENSE)), which does not cover the personal content (resume, portrait, and copy) or the third-party marks and logos in this repo.

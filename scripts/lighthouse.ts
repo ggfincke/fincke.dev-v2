@@ -1,23 +1,32 @@
 // scripts/lighthouse.ts
 // runs Lighthouse audits on both routes & outputs scores + HTML reports
-// Usage: bun run lighthouse (requires "bun run preview" on localhost:4173)
+
+// usage: bun run lighthouse (requires "bun run preview" on localhost:4173)
+
 // Lighthouse needs a production build for accurate scores; reduced motion keeps
-// delayed entrance animations from hiding all initial content from FCP detection.
-// The CI gate uses desktop/provided throttling so scores track the preview run
-// instead of shared-runner CPU simulation variance.
+// delayed entrance animations from hiding all initial content from FCP detection
+
+// the CI gate uses desktop/provided throttling so scores track the preview run
+// instead of shared-runner CPU simulation variance
 
 import { launch } from 'chrome-launcher'
 import lighthouse from 'lighthouse'
 import { mkdirSync, writeFileSync } from 'node:fs'
+import type { Browser } from 'playwright'
 import { printDivider, printTable } from '~/scripts/lib/cliFormat'
 import { requireRunningServer } from '~/scripts/lib/devServer'
-import { getFinalUrlFailure } from '~/scripts/lib/routeIdentity'
+import {
+  getFinalUrlFailure,
+  getRouteIdentityFailures,
+} from '~/scripts/lib/routeIdentity'
 import { PUBLIC_ROUTES, type PublicRoute } from '~/scripts/lib/siteManifest'
 import {
   DEFAULT_PREVIEW_PORT,
   getLocalBaseUrl,
   getRouteUrl,
+  launchBrowser,
   LIGHTHOUSE_CHROME_FLAGS,
+  PREVIEW_SERVER_HINT,
   REPORTS_DIR,
 } from '~/scripts/lib/browserAudit'
 
@@ -57,13 +66,13 @@ interface RouteResult
 
 async function main()
 {
-  await requireRunningServer(
-    BASE_URL,
-    'Run "bun run build && bun run preview" first, then try again.'
-  )
+  await requireRunningServer(BASE_URL, PREVIEW_SERVER_HINT)
 
   mkdirSync(REPORTS_DIR, { recursive: true })
 
+  // Lighthouse reports neither the h1 nor the document as served, so the
+  // identity check the other gates use runs in its own Playwright browser
+  const identityBrowser = await launchBrowser()
   const chrome = await launch({
     chromeFlags: [...LIGHTHOUSE_CHROME_FLAGS],
   })
@@ -77,7 +86,9 @@ async function main()
     // route audits serial while they share one Chrome instance.
     for (const route of PUBLIC_ROUTES)
     {
-      results.push(await auditRoute(route, chrome.port, failures))
+      results.push(
+        await auditRoute(route, chrome.port, identityBrowser, failures)
+      )
     }
 
     printDivider(72)
@@ -124,17 +135,44 @@ async function main()
   finally
   {
     await chrome.kill()
+    await identityBrowser.close()
+  }
+}
+
+// status, final path, served head & h1, on a page closed before the audit
+// starts so it can't compete w/ the measured load
+async function getIdentityFailures(
+  browser: Browser,
+  url: string,
+  route: PublicRoute
+): Promise<string[]>
+{
+  const context = await browser.newContext({ reducedMotion: 'reduce' })
+
+  try
+  {
+    const page = await context.newPage()
+    const response = await page.goto(url, { waitUntil: 'networkidle' })
+    return await getRouteIdentityFailures(page, response, route)
+  }
+  finally
+  {
+    await context.close()
   }
 }
 
 async function auditRoute(
   route: PublicRoute,
   chromePort: number | undefined,
+  identityBrowser: Browser,
   failures: string[]
 ): Promise<RouteResult>
 {
   const url = getRouteUrl(BASE_URL, route.path)
   console.log(`\nAuditing ${url}...`)
+
+  // scores for the wrong page say nothing about this route
+  const routeFailures = await getIdentityFailures(identityBrowser, url, route)
 
   const result = await lighthouse(url, {
     port: chromePort,
@@ -146,14 +184,14 @@ async function auditRoute(
     throttlingMethod: 'provided',
   })
 
-  const emptyScores = Object.fromEntries(
-    CATEGORIES.map((cat) => [cat, 'N/A'])
-  ) as Record<LighthouseCategory, string>
-
   if (!result)
   {
+    const emptyScores = Object.fromEntries(
+      CATEGORIES.map((cat) => [cat, 'N/A'])
+    ) as Record<LighthouseCategory, string>
     const failure = `Lighthouse returned no result for ${url}`
-    failures.push(`${route.slug}: ${failure}`)
+    routeFailures.push(failure)
+    failures.push(...routeFailures.map((each) => `${route.slug}: ${each}`))
     console.error(`  ${failure}`)
     return { route: route.slug, scores: emptyScores, status: 'fail' }
   }
@@ -163,13 +201,12 @@ async function auditRoute(
   console.log(`  Report saved: ${reportPath}`)
 
   const runtimeError = result.lhr.runtimeError
-  const routeFailures: string[] = []
   if (runtimeError?.code)
   {
     routeFailures.push(`${runtimeError.code}: ${runtimeError.message}`)
   }
 
-  // scores for a redirected page say nothing about this route
+  // the audited load itself must also end on this route
   const urlFailure = getFinalUrlFailure(route, result.lhr.finalDisplayedUrl)
   if (urlFailure)
   {
@@ -209,4 +246,4 @@ async function auditRoute(
   }
 }
 
-main()
+await main()

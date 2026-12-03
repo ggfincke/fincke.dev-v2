@@ -1,6 +1,7 @@
 // scripts/check-links.ts
 // validates external URLs from content, metadata, & deployment files
-// Usage: bun run check-links
+
+// usage: bun run check-links
 
 import type { ExternalUrlReference } from '~/scripts/lib/contentInventory'
 
@@ -13,6 +14,7 @@ import {
   preferGetForHost,
   shouldFailLinkCheck,
   shouldRetryWithGet,
+  type LinkCheckOutcome,
 } from '~/scripts/lib/linkPolicy'
 
 const TIMEOUT = 10_000
@@ -26,9 +28,8 @@ const USER_AGENT =
   'AppleWebKit/537.36 (KHTML, like Gecko) ' +
   'Chrome/136.0.0.0 Safari/537.36'
 
-interface LinkResult extends ExternalUrlReference
+interface LinkResult extends ExternalUrlReference, LinkCheckOutcome
 {
-  status: 'ok' | 'fail' | 'warn' | 'skip'
   detail: string
 }
 
@@ -89,12 +90,14 @@ async function checkUrl(url: string): Promise<{ ok: boolean; detail: string }>
     const startsWithGet = preferGetForHost(url)
     if (!startsWithGet)
     {
-      const headResponse = await requestUrl(url, 'HEAD')
-      if (headResponse.ok)
+      // a HEAD that threw on both tries (reset, hang) says nothing about GET,
+      // so it falls through to the GET below like an unreliable status does
+      const headResponse = await requestUrl(url, 'HEAD').catch(() => undefined)
+      if (headResponse?.ok)
       {
         return { ok: true, detail: `${headResponse.status}` }
       }
-      if (!shouldRetryWithGet(headResponse.status))
+      if (headResponse && !shouldRetryWithGet(headResponse.status))
       {
         return { ok: false, detail: `${headResponse.status}` }
       }
@@ -230,4 +233,4 @@ async function main()
   }
 }
 
-main()
+await main()

@@ -5,7 +5,10 @@ import type { Project } from '~/shared/types'
 import { getYearMonthValue } from '~/shared/utils/dateSpan'
 import { statusConfig } from '~/shared/utils/statusConfig'
 
-export type ProjectSortKey = 'year' | 'project' | 'status' | 'madeFor'
+// single list of sortable columns; the key union & the URL allowlist derive from it
+const SORT_KEYS = ['year', 'project', 'status', 'madeFor'] as const
+
+export type ProjectSortKey = (typeof SORT_KEYS)[number]
 export type ProjectSortDirection = 'asc' | 'desc'
 
 export interface ProjectSortState
@@ -14,7 +17,7 @@ export interface ProjectSortState
   direction: ProjectSortDirection
 }
 
-// initial sort matches the prior default (newest first)
+// initial sort: newest first
 export const DEFAULT_PROJECT_SORT: ProjectSortState = {
   key: 'year',
   direction: 'desc',
@@ -87,16 +90,9 @@ export function nextSortState(
 const SORT_PARAM = 'sort'
 const DIRECTION_PARAM = 'dir'
 
-const SORT_KEYS: readonly ProjectSortKey[] = [
-  'year',
-  'project',
-  'status',
-  'madeFor',
-]
-
 function isProjectSortKey(value: string | null): value is ProjectSortKey
 {
-  return SORT_KEYS.includes(value as ProjectSortKey)
+  return SORT_KEYS.some((key) => key === value)
 }
 
 // read sort state from URL params, falling back to the default

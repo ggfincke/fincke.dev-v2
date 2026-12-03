@@ -14,6 +14,8 @@ export interface ProjectViewModel
   hasLinks: boolean
   hasMedia: boolean
   imagePath?: string
+  imageWidth?: number
+  imageHeight?: number
   detailsId: string
   detailsLabel: string
   imageAlt: string
@@ -31,7 +33,7 @@ function withVersion(tagline: string, version: string): string
 }
 
 // project records are deep-frozen at the content boundary, so the view model
-// is a pure function of stable input — cache it per project to keep memo'd
+// is a pure function of stable input; cache it per project to keep memo'd
 // children stable across re-renders.
 const VIEW_MODEL_CACHE = new WeakMap<Project, ProjectViewModel>()
 
@@ -58,6 +60,8 @@ export function getProjectViewModel(project: Project): ProjectViewModel
     hasLinks,
     hasMedia,
     imagePath: hasMedia ? project.imagePath : undefined,
+    imageWidth: hasMedia ? project.imageWidth : undefined,
+    imageHeight: hasMedia ? project.imageHeight : undefined,
     detailsId: `project-details-${project.id}`,
     detailsLabel: `Details for ${project.title}`,
     imageAlt: project.imageAlt ?? `${project.title} screenshot`,

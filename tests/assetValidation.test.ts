@@ -8,7 +8,11 @@ import {
   getPublicFileCategory,
   validateAssetInventory,
 } from '~/scripts/lib/assetValidation'
-import { getContentInventory } from '~/scripts/lib/contentInventory'
+import {
+  extractJsonLdMetadataUrls,
+  extractSitemapUrls,
+  getContentInventory,
+} from '~/scripts/lib/contentInventory'
 
 describe('asset validation', () =>
 {
@@ -53,5 +57,46 @@ describe('asset validation', () =>
     expect(result.sitemap.missingUrls).toEqual([])
     expect(result.sitemap.extraUrls).toEqual([])
     expect(result.orphaned).toEqual([])
+  })
+})
+
+describe('content gates fail closed', () =>
+{
+  it('ignores a sitemap <loc> that only exists inside a comment', () =>
+  {
+    expect(
+      extractSitemapUrls(
+        '<urlset><!-- <url><loc>https://fincke.dev/</loc></url> --></urlset>'
+      )
+    ).toEqual([])
+  })
+
+  it('throws when index.html has no JSON-LD block', () =>
+  {
+    expect(() =>
+      extractJsonLdMetadataUrls('<html><head></head></html>')
+    ).toThrow(/ld\+json/)
+  })
+
+  it('reports a runtime reference to a directory as missing', () =>
+  {
+    const inventory = getContentInventory()
+    const result = validateAssetInventory({
+      ...inventory,
+      localFiles: [
+        ...inventory.localFiles,
+        {
+          path: '/assets/projects',
+          normalizedPath: '/assets/projects',
+          category: 'runtime',
+          storage: 'public',
+          sources: ['test'],
+        },
+      ],
+    })
+
+    expect(result.missing.map((file) => file.path)).toEqual([
+      '/assets/projects',
+    ])
   })
 })

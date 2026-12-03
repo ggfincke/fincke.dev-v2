@@ -13,8 +13,6 @@
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,
-    "baseUrl": ".",
-    "ignoreDeprecations": "6.0",
     "paths": {
       "~/scripts/*": ["./scripts/*"],
       "~/*": ["./src/*"]
@@ -28,5 +26,5 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["vite.config.ts", "scripts/**/*.ts", "functions/**/*.ts"]
+  "include": ["vite.config.ts", "scripts/**/*.ts"]
 }

@@ -1,11 +1,13 @@
 // scripts/release-preflight.ts
 // release workflow gate: validates a tag & writes its changelog notes to a file
-// Usage: bun scripts/release-preflight.ts <tag> <notes-file>
+
+// usage: bun scripts/release-preflight.ts <tag> <notes-file>
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { runReleasePreflight } from '~/scripts/lib/changelog'
+import { readPackageVersion } from '~/scripts/lib/packageVersion'
 import { REPO_ROOT } from '~/scripts/lib/paths'
 
 const [tag, notesFile] = process.argv.slice(2)
@@ -15,9 +17,7 @@ if (!tag || !notesFile)
   process.exit(1)
 }
 
-const { version } = JSON.parse(
-  readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')
-) as { version: string }
+const version = readPackageVersion(REPO_ROOT)
 
 try
 {

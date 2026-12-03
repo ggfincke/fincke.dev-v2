@@ -1,5 +1,5 @@
 // tests/fixtures.ts
-// shared constants for minimal Phase 2 regression coverage
+// shared project & technology fixtures for the regression tests
 
 import { projects } from '~/content/projects'
 import type { TechnologyId } from '~/content/technologies'

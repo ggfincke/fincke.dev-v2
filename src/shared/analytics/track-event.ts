@@ -1,12 +1,16 @@
 // src/shared/analytics/track-event.ts
 // sends first-party portfolio analytics events
 
-import type {
-  AnalyticsDeviceType,
-  AnalyticsEvent,
+import {
+  ANALYTICS_ENDPOINT,
+  buildAnalyticsQuery,
+  type AnalyticsDeviceType,
+  type AnalyticsEvent,
+  type AnalyticsQuery,
 } from '~/shared/analytics/events'
 import {
   DIRECT_OR_UNKNOWN_SOURCE,
+  INTERNAL_SOURCE,
   normalizeAnalyticsSource,
 } from '~/shared/analytics/source'
 import {
@@ -15,11 +19,32 @@ import {
   type PublicRoutePath,
 } from '~/shared/routing/publicRoutes'
 
+// referrer schemes that can name a source; android apps & chrome custom tabs
+// send android-app://<package>/
+const REFERRER_PROTOCOLS = ['https:', 'http:', 'android-app:']
+
+// automation & js-rendering crawlers aren't visitors; short on purpose, this
+// is not a bot database
+const CRAWLER_USER_AGENT = /bot|crawl|spider|headless|lighthouse/i
+
 // capture the original landing source before the router can change the url
 const landingSource =
   typeof window === 'undefined' ? undefined : getLandingSource()
 
+// * runs at import on every origin, so a throw here would blank the page
 function getLandingSource()
+{
+  try
+  {
+    return resolveLandingSource()
+  }
+  catch
+  {
+    return DIRECT_OR_UNKNOWN_SOURCE
+  }
+}
+
+function resolveLandingSource()
 {
   const campaignSource = normalizeAnalyticsSource(
     new URLSearchParams(window.location.search).get('utm_source')
@@ -29,19 +54,27 @@ function getLandingSource()
     return campaignSource
   }
 
-  const referrer = new URL(document.referrer || SITE_ORIGIN)
-  const host = referrer.hostname.replace(/\.$/, '')
-  if (
-    (referrer.protocol === 'https:' || referrer.protocol === 'http:') &&
-    host.includes('.') &&
-    host !== window.location.hostname &&
-    host !== `www.${window.location.hostname}`
-  )
+  if (!document.referrer)
   {
-    return normalizeAnalyticsSource(host) ?? DIRECT_OR_UNKNOWN_SOURCE
+    return DIRECT_OR_UNKNOWN_SOURCE
   }
 
-  return DIRECT_OR_UNKNOWN_SOURCE
+  const referrer = new URL(document.referrer)
+  const source = REFERRER_PROTOCOLS.includes(referrer.protocol)
+    ? normalizeAnalyticsSource(referrer.hostname.replace(/\.$/, ''))
+    : undefined
+  // a dotless host (localhost, an intranet name) says nothing about the source
+  if (!source?.includes('.'))
+  {
+    return DIRECT_OR_UNKNOWN_SOURCE
+  }
+
+  return source === window.location.hostname ? INTERNAL_SOURCE : source
+}
+
+function isAutomatedVisit()
+{
+  return navigator.webdriver || CRAWLER_USER_AGENT.test(navigator.userAgent)
 }
 
 function getDeviceType(): AnalyticsDeviceType
@@ -83,33 +116,66 @@ export function getAnalyticsPagePath(
   return matchPublicRoute(pathname)?.path
 }
 
+// * analytics must never break rendering: the root layout effect calls this,
+// so anything thrown while sending is dropped along w/ the event
 export function trackAnalyticsEvent(
   event: AnalyticsEvent,
-  pagePath = getAnalyticsPagePath(window.location.pathname)
+  pagePath?: PublicRoutePath
+)
+{
+  try
+  {
+    sendAnalyticsEvent(
+      event,
+      pagePath ?? getAnalyticsPagePath(window.location.pathname)
+    )
+  }
+  catch
+  {
+    // counts are directional, so a lost event is fine
+  }
+}
+
+function sendAnalyticsEvent(
+  event: AnalyticsEvent,
+  pagePath: PublicRoutePath | undefined
 )
 {
   if (
     !import.meta.env.PROD ||
     window.location.origin !== SITE_ORIGIN ||
-    !pagePath
+    !pagePath ||
+    isAutomatedVisit()
   )
   {
     return
   }
 
-  const params = new URLSearchParams({ path: pagePath, event: event.type })
-  if (event.type === 'page_view' && landingSource)
+  // a prerender that is never shown counts nothing; the event goes out once
+  // the visitor activates the page (prerendering isn't in ts's dom lib yet)
+  if ('prerendering' in document && document.prerendering)
   {
-    params.set('source', landingSource)
-    params.set('device', getDeviceType())
+    document.addEventListener(
+      'prerenderingchange',
+      () => trackAnalyticsEvent(event, pagePath),
+      { once: true }
+    )
+    return
+  }
+
+  const query: AnalyticsQuery = { path: pagePath, event: event.type }
+  if (event.type === 'page_view')
+  {
+    query.source = landingSource
+    query.device = getDeviceType()
   }
   else if (event.type === 'project_click')
   {
-    params.set('project', event.projectId)
-    params.set('destination', event.destination)
+    query.project = event.projectId
+    query.destination = event.destination
   }
 
-  void fetch(`/api/analytics?${params}`, {
+  void fetch(`${ANALYTICS_ENDPOINT}?${buildAnalyticsQuery(query)}`, {
     method: 'POST',
     credentials: 'omit',
     referrerPolicy: 'no-referrer',

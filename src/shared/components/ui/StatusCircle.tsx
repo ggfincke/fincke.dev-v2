@@ -37,6 +37,7 @@ export function StatusCircle({
     <span
       className="inline-flex items-center justify-center rounded-full font-medium"
       style={style}
+      role={decorative ? undefined : 'img'}
       aria-hidden={decorative || undefined}
       aria-label={decorative ? undefined : statusDisplay.label}
       title={decorative ? undefined : statusDisplay.label}

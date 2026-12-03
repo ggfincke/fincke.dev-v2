@@ -14,6 +14,12 @@ const DEFAULT_HOVER_DELAY = 150
 
 const EMPTY_PROJECTS: readonly Project[] = []
 
+const SIZE_CLASSES = {
+  xs: 'px-2 py-1 text-xs',
+  sm: 'px-2 py-1 md:px-3 md:py-1 text-xs sm:text-sm',
+  md: 'px-3 py-1 text-sm',
+} as const
+
 // props for skill pill
 interface SkillPillProps
 {
@@ -55,23 +61,17 @@ export function SkillPill({
       ? getRelatedProjects(technologyId)
       : EMPTY_PROJECTS
 
-  const sizeClasses = {
-    xs: 'px-2 py-1 text-xs',
-    sm: 'px-2 py-1 md:px-3 md:py-1 text-xs sm:text-sm',
-    md: 'px-3 py-1 text-sm',
-  } as const
-
   const interactiveClasses = hasTooltip
     ? `cursor-help ${isTriggerActive ? 'underline decoration-dotted underline-offset-2 brightness-125' : ''} hover:underline hover:decoration-dotted hover:underline-offset-2 hover:brightness-125 ${FOCUS_RING_CLASSES}`
     : 'hover:brightness-125'
   const pillStyle = { color: textColor, backgroundColor: bgColor }
   // max-w-full + the truncating label keep a long name inside a narrow container
-  const pillClasses = `inline-flex max-w-full items-center justify-center whitespace-nowrap rounded-full transition-[background-color,color,filter,text-decoration-color] duration-200 ${interactiveClasses} ${sizeClasses[size]} ${className}`
+  const pillClasses = `inline-flex max-w-full items-center justify-center whitespace-nowrap rounded-full transition-[background-color,color,filter,text-decoration-color] duration-200 ${interactiveClasses} ${SIZE_CLASSES[size]} ${className}`
 
   if (!hasTooltip)
   {
     return (
-      <span style={pillStyle} className={pillClasses} aria-label={label}>
+      <span style={pillStyle} className={pillClasses}>
         <span className="truncate">{label}</span>
       </span>
     )

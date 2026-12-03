@@ -65,10 +65,6 @@ export const projects = deepFreeze([
         year: 2026,
         month: 9,
       },
-      end: {
-        year: 2026,
-        month: 9,
-      },
     },
     status: 'complete',
     madeFor: 'SteelHacks 2026',
@@ -194,6 +190,8 @@ export const projects = deepFreeze([
       'github-actions',
     ],
     imagePath: '/assets/projects/images/456code.webp',
+    imageWidth: 768,
+    imageHeight: 768,
     imageAlt: '456code ocean app icon',
     repoUrl: 'https://github.com/ggfincke/456code',
   },
@@ -366,7 +364,9 @@ export const projects = deepFreeze([
       'eslint',
       'prettier',
     ],
-    imagePath: '/assets/projects/images/coral.png',
+    imagePath: '/assets/projects/images/coral.webp',
+    imageWidth: 1017,
+    imageHeight: 560,
     imageAlt: 'Coral TUI screenshot',
     repoUrl: 'https://github.com/ggfincke/coral',
   },
@@ -422,8 +422,12 @@ export const projects = deepFreeze([
       'convex',
       'cloudflare-workers',
       'playwright',
+      'vitest',
+      'python',
     ],
-    imagePath: '/assets/projects/images/tierlistbuilder.png',
+    imagePath: '/assets/projects/images/tierlistbuilder.webp',
+    imageWidth: 1600,
+    imageHeight: 924,
     imageAlt: 'Tier List Builder app screenshot',
     liveUrl: 'https://tierlistbuilder.app',
   },
@@ -476,7 +480,9 @@ export const projects = deepFreeze([
       'plantuml',
       'graphviz',
     ],
-    imagePath: '/assets/projects/images/vsc-mdx.png',
+    imagePath: '/assets/projects/images/vsc-mdx.webp',
+    imageWidth: 250,
+    imageHeight: 251,
     imageAlt: 'MDX Preview for VS Code extension logo',
     repoUrl: 'https://github.com/ggfincke/vsc-mdx-preview',
     liveUrl:
@@ -537,6 +543,8 @@ export const projects = deepFreeze([
       'plantuml',
       'graphviz',
       'vitest',
+      'mcp',
+      'claude-code',
     ],
     repoUrl: 'https://github.com/ggfincke/mdx-forge',
     additionalLinks: [
@@ -667,10 +675,6 @@ export const projects = deepFreeze([
         year: 2025,
         month: 11,
       },
-      end: {
-        year: 2025,
-        month: 11,
-      },
     },
     status: 'complete',
     madeFor: 'Personal',
@@ -725,7 +729,7 @@ export const projects = deepFreeze([
     },
     bulletPoints: [
       'Built a Django 5.2/DRF 3.16 API with rotating JWT auth, OpenAPI docs, request-ID tracing, a dedicated generation throttle, and Docker Compose deployment on PostgreSQL 16 + pgvector',
-      'Engineered a hybrid RAG pipeline — dense (pgvector, text-embedding-3-large) + Postgres full-text fused w/ reciprocal-rank fusion — w/ source grounding, a versioned prompt registry (sha256 prompt hashes), a generation replay/diff endpoint, & provider-neutral generation behind a client factory',
+      'Engineered a hybrid RAG pipeline, dense (pgvector, text-embedding-3-large) + Postgres full-text fused w/ reciprocal-rank fusion, w/ source grounding, a versioned prompt registry (sha256 prompt hashes), a generation replay/diff endpoint, & provider-neutral generation behind a client factory',
       'Built durable, owner-scoped asynchronous AI jobs with idempotent enqueue and replay, leased workers, bounded retries, cancellation, provider checkpoints, stale-write protection, and terminal result commits',
       'Added an offline eval harness w/ schema-versioned corpora & deterministic constraint validation (stroke/intensity/distance/difficulty), supporting dense and hybrid retrieval modes across a 48-case corpus w/ JSON + markdown reports (pass rates, p50/p95 latency, token usage, run-over-run diffs)',
       'Re-architected around one complete-workout flow (author -> schedule -> Watch execute -> review) with revisioned workout, schedule, and weekly-goal resources using client mutation IDs, expected-revision conflict detection, and tombstones, plus schema-validated complete-workout generation with a checkpointed repair step',
@@ -755,8 +759,11 @@ export const projects = deepFreeze([
       'openapi',
       'docker-compose',
       'pytest',
+      'ios',
     ],
-    imagePath: '/assets/projects/images/swimmatev2.png',
+    imagePath: '/assets/projects/images/swimmatev2.webp',
+    imageWidth: 1600,
+    imageHeight: 1780,
     imageAlt: 'SwimMate v2 full-stack platform screenshot',
   },
   {
@@ -764,7 +771,7 @@ export const projects = deepFreeze([
     title: 'Portfolio Website v2',
     tagline:
       "The site you're on: a minimalist, section-based, content-driven portfolio with tag-to-production Cloudflare Pages delivery.",
-    version: 'v2.10.4',
+    version: 'v2.13.0',
     period: {
       start: {
         year: 2025,
@@ -780,10 +787,10 @@ export const projects = deepFreeze([
     },
     bulletPoints: [
       'Built a client-side portfolio with Vite 8, React 19, TypeScript 6 strict mode, Tailwind CSS 4, and React Router 7',
-      'Section‑based organization: each feature isolated with its own components, content, and utilities for maximum modularity',
-      'Content‑driven development: strict separation of data from presentation; content lives in dedicated files, components focus on rendering',
-      'Material Theme Ocean HC color system with semantic technology categorization (140+ techs across 6 categories)',
-      'Staggered slide‑in animations with full prefers‑reduced‑motion accessibility support',
+      'Section-based organization: each feature isolated with its own components and utilities for maximum modularity',
+      'Content-driven development: strict separation of data from presentation; content lives in dedicated files, components focus on rendering',
+      'Material Theme Ocean HC color system with semantic technology categorization (170+ techs across 6 categories)',
+      'Staggered slide-in animations with full prefers-reduced-motion accessibility support',
       'Configured ESLint 10, Prettier 3, TypeScript project references, verbatim module syntax, and shared path aliases across Vite and TypeScript',
       'Built a Bun-based verification pipeline with Vitest, axe accessibility audits, Lighthouse, Playwright screenshot smoke tests, content-health and link checks, and tag-to-production Cloudflare Pages deployment',
     ],
@@ -799,7 +806,9 @@ export const projects = deepFreeze([
       'eslint',
       'prettier',
     ],
-    imagePath: '/assets/projects/images/portfoliov2.png',
+    imagePath: '/assets/projects/images/portfoliov2.webp',
+    imageWidth: 1600,
+    imageHeight: 1034,
     imageAlt: 'Portfolio website v2 screenshot',
     repoUrl: 'https://github.com/ggfincke/fincke.dev-v2',
     liveUrl: 'https://fincke.dev',
@@ -858,7 +867,9 @@ export const projects = deepFreeze([
       's3',
       'discord-js',
     ],
-    imagePath: '/assets/projects/images/minecart.png',
+    imagePath: '/assets/projects/images/minecart.webp',
+    imageWidth: 986,
+    imageHeight: 792,
     imageAlt: 'Minecart Discord bot screenshot',
   },
   {
@@ -888,9 +899,9 @@ export const projects = deepFreeze([
     bulletPoints: [
       'Architected a hybrid microservices system with a Java/Spring Boot orchestration layer and an OpenAPI-defined Go contract boundary for future marketplace integrations',
       'Built JWT authentication with access/refresh renewal, role-based authorization (ADMIN, USER, API_CLIENT), and Spring Security guards',
-      'AES‑GCM‑256 credential encryption with PBKDF2 key derivation and versioned encryption metadata for rotation',
+      'AES-GCM-256 credential encryption with PBKDF2 key derivation and versioned encryption metadata for rotation',
       'Normalized PostgreSQL schema (13 Flyway migrations), foreign keys, composite uniques, and performance indexes',
-      'Order state machine (pending→confirmed→paid→processing→shipped→delivered) with business rules and stock management',
+      'Order state machine (pending → confirmed → paid → processing → shipped → delivered) with business rules and stock management',
       'Spring Batch order-import job (reader/processor/writer) pulling external orders via MarketplaceClient abstraction',
       'Developed an OpenAPI 3.1-backed Go marketplace contract stub with listing and order endpoints, idempotency support, an error taxonomy, and sample fixtures',
       'Built a React 19 / TypeScript dashboard with authentication pages, routing guards, theme persistence, and committed authentication/session integration; products, metrics, charts, and orders remain mock-backed while their APIs are in development',
@@ -922,7 +933,7 @@ export const projects = deepFreeze([
     id: 'ff7-decomp',
     title: 'FF7 Decompilation',
     tagline:
-      'Matching decompilation of Final Fantasy VII (PS1) to byte-identical C — MIPS function promotion w/ binary-exact CI.',
+      'Matching decompilation of Final Fantasy VII (PS1) to byte-identical C; MIPS function promotion w/ binary-exact CI.',
     period: {
       start: {
         year: 2025,
@@ -945,7 +956,7 @@ export const projects = deepFreeze([
       'Read GCC 2.7.2 internals (sched.c, emit-rtl.c) to disprove a translation-unit optimization hypothesis and isolate real blockers (aspsx version mismatch, stabs sizing, dead-code frame inflation, cross-overlay cascades)',
       'Fixed vendored maspsx load-delay bugs (unaligned stores, mtlo/mthi, write-after-write NOPs) and added per-function assembler and compiler recipes',
       "Built a fail-closed Python promotion pipeline with a Docker-isolated SHA-1 attestor and hash-bound receipts, register-allocation diff and batch scanner tooling, and extensions to the project's Go build commands, backed by 297 tooling tests",
-      'Enforced binary-identical correctness via 17 SHA-1 checksums — the exact binary match is the test — wired through GitHub Actions CI, w/ a Docker image for reproducible local builds',
+      'Enforced binary-identical correctness via 17 SHA-1 checksums (the exact binary match is the test) wired through GitHub Actions CI, w/ a Docker image for reproducible local builds',
       'Named 1,665 of 3,059 functions and classified and fixed thousands of type bugs and raw pointer casts',
     ],
     technologies: [
@@ -959,6 +970,8 @@ export const projects = deepFreeze([
       'reverse-engineering',
     ],
     imagePath: '/assets/projects/images/ff7-decomp.webp',
+    imageWidth: 706,
+    imageHeight: 630,
     imageAlt:
       'Side-by-side MIPS assembly diff used during Final Fantasy VII decompilation',
   },
@@ -969,10 +982,6 @@ export const projects = deepFreeze([
       'Local-LLM coding-evaluation research fork with concurrent Ollama generation, unbiased pass@k, coverage@k, and structured experiment artifacts.',
     period: {
       start: {
-        year: 2025,
-        month: 9,
-      },
-      end: {
         year: 2025,
         month: 9,
       },
@@ -997,6 +1006,8 @@ export const projects = deepFreeze([
       'matplotlib',
     ],
     imagePath: '/assets/projects/images/humaneval-pass-at-k.webp',
+    imageWidth: 640,
+    imageHeight: 480,
     imageAlt:
       'Line chart comparing unbiased HumanEval pass at k for gpt-oss:20b and gemma3:latest',
     repoUrl: 'https://github.com/ggfincke/pass-k-deeper-dive',
@@ -1031,7 +1042,7 @@ export const projects = deepFreeze([
     bulletPoints: [
       'Built Typer command suite (sectionize, tailor, generate, apply) w/ configurable defaults & a themed help UI (29 selectable color themes)',
       'Implemented a deterministic structured-JSON edit pipeline (replace/insert/delete/modify/prompt ops) w/ interactive diff resolution, risk/on-error policies, & format-preserving DOCX/LaTeX/Typst handling',
-      'Built a provider-neutral AI layer routing 6 backends (OpenAI, Anthropic, Gemini, Mistral, Ollama, LM Studio) via factory/registry — one OpenAI-compatible client shared by Mistral & LM Studio — w/ TTL+LRU response caching',
+      'Built a provider-neutral AI layer routing 6 backends (OpenAI, Anthropic, Gemini, Mistral, Ollama, LM Studio) via factory/registry (one OpenAI-compatible client shared by Mistral & LM Studio) w/ TTL+LRU response caching',
       'Added snapshot version management w/ content hashing & stored diff patches for restore, comparison & reproducible iteration',
       'Shipped ATS compatibility checks, bulk job processing w/ fit-scoring & keyword-coverage matrices, --watch auto-rerun, and exports to txt/pdf/html',
     ],
@@ -1051,8 +1062,10 @@ export const projects = deepFreeze([
       'json',
       'cli',
     ],
-    imagePath: '/assets/projects/images/loom.png',
-    imageAlt: 'Loom app screenshot',
+    imagePath: '/assets/projects/images/loom.webp',
+    imageWidth: 954,
+    imageHeight: 774,
+    imageAlt: 'Loom CLI terminal screenshot',
     repoUrl: 'https://github.com/ggfincke/loom',
   },
   {
@@ -1065,14 +1078,17 @@ export const projects = deepFreeze([
         year: 2025,
         month: 5,
       },
-      isCurrent: true,
+      end: {
+        year: 2026,
+        month: 1,
+      },
     },
-    status: 'in-development',
+    status: 'paused',
     madeFor: 'Personal',
     contentStatus: {
       links: {
         availability: 'private',
-        note: 'Repository is private while the account-connection and playlist-transfer workflows remain in development.',
+        note: 'Repository is private while the account-connection and playlist-transfer workflows are paused.',
       },
       media: {
         availability: 'pending',
@@ -1098,7 +1114,7 @@ export const projects = deepFreeze([
     id: 'trackbasket',
     title: 'TrackBasket',
     tagline:
-      'AI‑assisted price tracking across a 30k+ product catalog from multiple retailers.',
+      'AI-assisted price tracking across a 30k+ product catalog from multiple retailers.',
     period: {
       start: {
         year: 2025,
@@ -1116,10 +1132,10 @@ export const projects = deepFreeze([
       media: { availability: 'available' },
     },
     bulletPoints: [
-      'Chat‑to‑basket turns natural language into structured baskets using Supabase and OpenAI',
-      'Advanced crawling w/ CV-based CAPTCHA solving (EasyOCR/OpenCV) & stealth automation (undetected-chromedriver, playwright-stealth), normalization, and real‑time updates',
-      'Backend: 3 Supabase Edge Functions (chat-to-basket, ai-alternatives, notifications), pg_trgm trigram search, UPC matching, and event‑driven email alerts',
-      'AI‑powered matching with intelligent alternatives and cross‑retailer price correlation via UPC',
+      'Chat-to-basket turns natural language into structured baskets using Supabase and OpenAI',
+      'Advanced crawling w/ CV-based CAPTCHA solving (EasyOCR/OpenCV) & stealth automation (undetected-chromedriver, playwright-stealth), normalization, and real-time updates',
+      'Backend: 3 Supabase Edge Functions (chat-to-basket, ai-alternatives, notifications), pg_trgm trigram search, UPC matching, and event-driven email alerts',
+      'AI-powered matching with intelligent alternatives and cross-retailer price correlation via UPC',
       'Granular alerts for price drops, availability changes, and product updates; collaborative basket management',
       'Responsive UI with price history charts and recommendations',
     ],
@@ -1134,7 +1150,9 @@ export const projects = deepFreeze([
       'opencv',
       'easyocr',
     ],
-    imagePath: '/assets/projects/images/trackbasket.png',
+    imagePath: '/assets/projects/images/trackbasket.webp',
+    imageWidth: 1600,
+    imageHeight: 921,
     imageAlt: 'TrackBasket app screenshot',
     repoUrl: 'https://github.com/ggfincke/BoltHackathon',
   },
@@ -1161,7 +1179,7 @@ export const projects = deepFreeze([
     },
     bulletPoints: [
       'Next.js + TypeScript + Tailwind; responsive UI with subtle motion',
-      'Custom component system, accessibility and performance‑first design',
+      'Custom component system, accessibility and performance-first design',
       'Build-time theme system: 6 color themes via a CSS-var generator (themes/config.ts -> themes.css) w/ next-themes selector',
       'CI/CD with Vercel deploys, Lighthouse CI checks, and automated prereleases/tags',
       "Retired in favor of v2's simpler, client-side architecture",
@@ -1175,7 +1193,9 @@ export const projects = deepFreeze([
       'ci-cd',
       'figma',
     ],
-    imagePath: '/assets/projects/images/portfolio.png',
+    imagePath: '/assets/projects/images/portfolio.webp',
+    imageWidth: 1600,
+    imageHeight: 923,
     imageAlt: 'Portfolio website v1 screenshot',
     repoUrl: 'https://github.com/ggfincke/fincke.dev',
   },
@@ -1218,13 +1238,14 @@ export const projects = deepFreeze([
       'celery',
       'docker-compose',
       'web-scraping',
+      'postgresql',
     ],
   },
   {
     id: 'instock',
     title: 'InStock',
     tagline:
-      'Multi‑retailer stock & price tracker w/ Discord alerts; precursor to TrackBasket.',
+      'Multi-retailer stock & price tracker w/ Discord alerts; precursor to TrackBasket.',
     period: {
       start: {
         year: 2024,
@@ -1269,7 +1290,7 @@ export const projects = deepFreeze([
   {
     id: 'deep-learning-architecture-comparison-and-analysis-for-cifar-10',
     title: 'Deep Learning Architecture Comparison & Analysis for CIFAR-10',
-    tagline: 'DenseNet121 vs CNN/ResNet50/RFM on CIFAR‑10.',
+    tagline: 'DenseNet121 vs CNN/ResNet50/RFM on CIFAR-10.',
     period: {
       start: {
         year: 2024,
@@ -1306,7 +1327,9 @@ export const projects = deepFreeze([
       'latex',
       'random-fourier-features',
     ],
-    imagePath: '/assets/projects/images/452final.png',
+    imagePath: '/assets/projects/images/452final.webp',
+    imageWidth: 1270,
+    imageHeight: 1138,
     imageAlt: 'MATH 452 Final Report screenshot',
     repoUrl: 'https://github.com/ggfincke/MATH452_projects',
     liveUrl: '/assets/projects/documents/MATH_452_-_Final_Report.pdf',
@@ -1332,7 +1355,7 @@ export const projects = deepFreeze([
     id: 'computer-architecture-projects',
     title: 'Computer Architecture Projects',
     tagline:
-      'Cache/memory exploration and branch‑prediction analysis on SimpleScalar.',
+      'Cache/memory exploration and branch-prediction analysis on SimpleScalar.',
     period: {
       start: {
         year: 2024,
@@ -1356,9 +1379,9 @@ export const projects = deepFreeze([
       },
     },
     bulletPoints: [
-      'Framework to explore multi‑dimensional cache/memory configs with automated validation and evaluation across benchmarks',
-      'Branch predictors: static, 1‑bit/2‑bit, bimodal, gshare, and hybrid with chooser; accuracy and misprediction analysis',
-      'Detailed reports with quantitative trade‑offs and recommendations',
+      'Framework to explore multi-dimensional cache/memory configs with automated validation and evaluation across benchmarks',
+      'Branch predictors: static, 1-bit/2-bit, bimodal, gshare, and hybrid with chooser; accuracy and misprediction analysis',
+      'Detailed reports with quantitative trade-offs and recommendations',
     ],
     technologies: [
       'c-cpp',
@@ -1372,7 +1395,7 @@ export const projects = deepFreeze([
   {
     id: 'tcghub',
     title: 'TCGhub',
-    tagline: 'TCGplayer‑style marketplace clone with hand‑rolled SQL.',
+    tagline: 'TCGplayer-style marketplace clone with hand-rolled SQL.',
     period: {
       start: {
         year: 2024,
@@ -1392,10 +1415,19 @@ export const projects = deepFreeze([
     bulletPoints: [
       'React + Express marketplace over a custom SQLite schema (14 tables, FKs, composite keys, indexes) in BCNF',
       'Express REST API (30+ routes) w/ bcrypt auth, cart -> checkout transaction flow & Chart.js price-history tracking',
-      'Hand‑written SQL w/ rarity/expansion filtering & search, responsive Tailwind UI (scored >100%)',
+      'Hand-written SQL w/ rarity/expansion filtering & search, responsive Tailwind UI (scored >100%)',
     ],
-    technologies: ['react', 'node-js', 'sql', 'sqlite', 'tailwind-css'],
-    imagePath: '/assets/projects/images/tcghub2.png',
+    technologies: [
+      'react',
+      'node-js',
+      'sql',
+      'sqlite',
+      'tailwind-css',
+      'express',
+    ],
+    imagePath: '/assets/projects/images/tcghub2.webp',
+    imageWidth: 1600,
+    imageHeight: 856,
     imageAlt: 'TCGhub app screenshot',
     repoUrl: 'https://github.com/ggfincke/TCGhub',
     collaborators: [
@@ -1425,8 +1457,8 @@ export const projects = deepFreeze([
       media: { availability: 'available' },
     },
     bulletPoints: [
-      'KNN 94.4%, Logistic Regression 91.1%, SVM (RBF) 95.3% on a 10k‑image subset; precision/recall/F1 with confusion matrices',
-      'Preprocessing: normalization to [0,1], 784‑D flattening, stratified train/test; K‑Means + PCA for unsupervised analysis (100% grade)',
+      'KNN 94.4%, Logistic Regression 91.1%, SVM (RBF) 95.3% on a 10k-image subset; precision/recall/F1 with confusion matrices',
+      'Preprocessing: normalization to [0,1], 784-D flattening, stratified train/test; K-Means + PCA for unsupervised analysis (100% grade)',
     ],
     technologies: [
       'python',
@@ -1438,7 +1470,9 @@ export const projects = deepFreeze([
       'machine-learning',
       'latex',
     ],
-    imagePath: '/assets/projects/images/452midterm.png',
+    imagePath: '/assets/projects/images/452midterm.webp',
+    imageWidth: 1248,
+    imageHeight: 666,
     imageAlt: 'MATH 452 Midterm Report screenshot',
     repoUrl: 'https://github.com/ggfincke/MATH452_projects',
     liveUrl: '/assets/projects/documents/MATH_452_Midterm_Report.pdf',
@@ -1446,7 +1480,7 @@ export const projects = deepFreeze([
   {
     id: 'covid-19-case-surveillance-analysis',
     title: 'COVID-19 Case Surveillance Analysis',
-    tagline: 'Large‑scale public health data exploration in Python.',
+    tagline: 'Large-scale public health data exploration in Python.',
     period: {
       start: {
         year: 2024,
@@ -1470,7 +1504,7 @@ export const projects = deepFreeze([
       },
     },
     bulletPoints: [
-      'End‑to‑end data science with pandas/NumPy/sklearn; multiple ML models (linear/logistic regression, SVM, KNN, trees)',
+      'End-to-end data science with pandas/NumPy/sklearn; multiple ML models (linear/logistic regression, SVM, KNN, trees)',
       'Final surveillance analysis project with comprehensive preprocessing, visualization, and 100% score',
     ],
     technologies: [
@@ -1520,7 +1554,7 @@ export const projects = deepFreeze([
     },
     bulletPoints: [
       'Solidity smart contracts with automated payouts and odds; MetaMask wallet integration',
-      'Modern Next.js/React front‑end with real‑time betting UX',
+      'Modern Next.js/React front-end with real-time betting UX',
     ],
     technologies: [
       'solidity',
@@ -1555,7 +1589,7 @@ export const projects = deepFreeze([
       'Comprehensive swimming app to track, plan, and save workouts with history and progress visualization',
       'HealthKit + SwiftUI for workout entry & lap timing, w/ post-workout stats (pace, SWOLF, distance, calories) & Swift Charts analytics',
       'Apple Watch companion: live metrics (distance, laps, calories, elapsed time) w/ Water Lock; receives swim sets from iOS via WatchConnectivity',
-      'Goal‑based workouts (distance, time, calories) with real‑time feedback; pool & open‑water with GPS',
+      'Goal-based workouts (distance, time, calories) with real-time feedback; pool & open-water with GPS',
       'Achieved 100% on original submission for CMPSC 475',
     ],
     technologies: [
@@ -1566,15 +1600,18 @@ export const projects = deepFreeze([
       'watchos',
       'swift-charts',
       'watchconnectivity',
+      'ios',
     ],
-    imagePath: '/assets/projects/images/swimmate.png',
+    imagePath: '/assets/projects/images/swimmate.webp',
+    imageWidth: 1600,
+    imageHeight: 1700,
     imageAlt: 'SwimMate app screenshot',
     repoUrl: 'https://github.com/ggfincke/SwimMate-v1',
   },
   {
     id: 'optimus',
     title: 'OPTIMUS',
-    tagline: 'Fine‑tuned Discord chatbot based on Microsoft GODEL‑v1.1.',
+    tagline: 'Fine-tuned Discord chatbot based on Microsoft GODEL-v1.1.',
     period: {
       start: {
         year: 2024,
@@ -1598,7 +1635,7 @@ export const projects = deepFreeze([
       },
     },
     bulletPoints: [
-      'Local inference with a custom‑trained seq2seq model (HuggingFace Transformers)',
+      'Local inference with a custom-trained seq2seq model (HuggingFace Transformers)',
       'Rich Discord interactions, emote reactions, user triggers, and mode controls',
     ],
     technologies: [
@@ -1614,7 +1651,7 @@ export const projects = deepFreeze([
     id: 'ios-application-development-projects',
     title: 'iOS Application Development Projects',
     tagline:
-      'Five Swift/SwiftUI projects spanning maps, puzzles, and data‑driven apps.',
+      'Five Swift/SwiftUI projects spanning maps, puzzles, and data-driven apps.',
     period: {
       start: {
         year: 2024,
@@ -1652,6 +1689,7 @@ export const projects = deepFreeze([
       'gesture-handling',
       'mvc-mvvm',
       'xcode',
+      'ios',
     ],
     collaborators: [
       {
@@ -1750,7 +1788,7 @@ export const projects = deepFreeze([
   {
     id: 'mips-processor',
     title: 'MIPS Processor',
-    tagline: 'Single‑cycle 32‑bit MIPS in Verilog with modular design.',
+    tagline: 'Single-cycle 32-bit MIPS in Verilog with modular design.',
     period: {
       start: {
         year: 2023,
@@ -1785,7 +1823,7 @@ export const projects = deepFreeze([
   {
     id: 'jbod-storage-system-with-caching-and-network-communication',
     title: 'JBOD Storage System with Caching & Network Communication',
-    tagline: 'Block‑level JBOD with LFU cache and TCP client/server.',
+    tagline: 'Block-level JBOD with LFU cache and TCP client/server.',
     period: {
       start: {
         year: 2022,
@@ -1807,7 +1845,7 @@ export const projects = deepFreeze([
     },
     bulletPoints: [
       'Complete JBOD storage across multiple disks with LFU caching',
-      'TCP/IP client‑server architecture and robust protocol handling',
+      'TCP/IP client-server architecture and robust protocol handling',
       'Full testing and integration verification (100% scores)',
     ],
     technologies: [

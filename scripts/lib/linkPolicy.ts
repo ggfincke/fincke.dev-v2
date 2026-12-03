@@ -15,7 +15,7 @@ export interface LinkCheckOutcome
 }
 
 // hostnames that 405/403 on HEAD; skip straight to GET
-const HOST_REQUIRES_GET = (hostname: string): boolean =>
+const hostRequiresGet = (hostname: string): boolean =>
   hostname === 'medium.com' ||
   hostname.endsWith('.medium.com') ||
   hostname === 'linkedin.com' ||
@@ -28,11 +28,6 @@ const HOST_REQUIRES_GET = (hostname: string): boolean =>
 // but not HEAD, or return a false 404 for HEAD). Other non-2xx statuses are not
 // worth a second request.
 const GET_RETRY_STATUSES = new Set([403, 404, 405, 501])
-
-// repos kept private on purpose while the project stays listed w/ a live deploy
-const KNOWN_PRIVATE_REPOS = new Set([
-  'https://github.com/ggfincke/tierlistbuilder',
-])
 
 function isAntiBotHost(hostname: string): boolean
 {
@@ -71,14 +66,6 @@ export function getLinkPolicy(url: string): LinkPolicy
     }
   }
 
-  if (KNOWN_PRIVATE_REPOS.has(url))
-  {
-    return {
-      expectation: 'warn',
-      reason: 'known-private repo',
-    }
-  }
-
   return { expectation: 'fail', reason: 'default policy' }
 }
 
@@ -87,7 +74,7 @@ export function preferGetForHost(url: string): boolean
 {
   try
   {
-    return HOST_REQUIRES_GET(new URL(url).hostname.toLowerCase())
+    return hostRequiresGet(new URL(url).hostname.toLowerCase())
   }
   catch
   {

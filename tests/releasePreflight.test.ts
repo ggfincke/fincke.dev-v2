@@ -46,11 +46,9 @@ describe('release preflight', () =>
   it('returns exactly the notes under a stable or prerelease heading', () =>
   {
     expect(preflight('v2.10.0', '2.10.0')).toEqual({
-      tag: { tag: 'v2.10.0', version: '2.10.0', prerelease: false },
       notes: '### Fixed\n\n- First fix\n- Second fix',
     })
     expect(preflight('v3.0.0-rc.1', '3.0.0-rc.1')).toEqual({
-      tag: { tag: 'v3.0.0-rc.1', version: '3.0.0-rc.1', prerelease: true },
       notes: '### Added\n\n- Release candidate note',
     })
     expect(readChangelogSection(CHANGELOG, '2.0.0')).toBe(
@@ -73,6 +71,49 @@ describe('release preflight', () =>
     expect(() => preflight('v2.1.0', '2.1.0')).toThrow(/has no notes/)
   })
 
+  it('reads past a `## ` line inside a fenced code block', () =>
+  {
+    const notes = [
+      '- Before the sample',
+      '',
+      '```md',
+      '## Heading in a sample',
+      '## [1.0.0] - 2026-01-01',
+      '```',
+      '',
+      '- After the sample',
+    ]
+    const changelog = [
+      '## [1.1.0]',
+      '',
+      ...notes,
+      '',
+      '## [1.0.0]',
+      '',
+      '- Old',
+    ]
+
+    expect(readChangelogSection(changelog.join('\n'), '1.1.0')).toBe(
+      notes.join('\n')
+    )
+    expect(readChangelogSection(changelog.join('\n'), '1.0.0')).toBe('- Old')
+    // w/o its closing fence the sample would swallow every later section
+    const unclosed = changelog.filter((line) => line !== '```')
+    expect(() => readChangelogSection(unclosed.join('\n'), '1.1.0')).toThrow(
+      /unclosed code fence/
+    )
+  })
+
+  it('rejects a section holding only headings or html comments', () =>
+  {
+    for (const body of ['### Changed', '<!-- todo: write notes -->'])
+    {
+      expect(() =>
+        readChangelogSection(`## [1.1.0]\n\n${body}\n\n## [1.0.0]`, '1.1.0')
+      ).toThrow(/has no notes/)
+    }
+  })
+
   it('rejects a tag that does not match package.json', () =>
   {
     expect(() => preflight('v2.10.0', '2.11.0')).toThrow(/does not match/)
@@ -84,5 +125,15 @@ describe('release preflight', () =>
     {
       expect(() => preflight(tag, '2.10.0')).toThrow(/not a release tag/)
     }
+  })
+
+  it('holds tags to strict semver', () =>
+  {
+    // leading zeros & empty prerelease identifiers are not semver
+    for (const tag of ['v02.10.0', 'v2.10.0-rc.', 'v2.10.0-rc..1'])
+    {
+      expect(() => preflight(tag, tag.slice(1))).toThrow(/not a release tag/)
+    }
+    expect(preflight('v3.0.0-rc.1', '3.0.0-rc.1').notes).toContain('note')
   })
 })
