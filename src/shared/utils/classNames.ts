@@ -8,7 +8,7 @@ export function cn(...parts: Array<string | false | null | undefined>): string
 }
 
 export const FOCUS_RING_CLASSES =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
+  'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[var(--ring)]'
 
 export const SKIP_LINK_CLASSES =
   'sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:text-[var(--bg)] focus:font-medium'
@@ -29,8 +29,10 @@ const buttonSizes = {
 const buttonColors = {
   secondary:
     'bg-[var(--card)] text-[var(--muted)] hover:bg-[var(--border)] hover:shadow-md',
+  // print-color-adjust keeps the fill on paper, where browsers drop backgrounds
+  // & the --bg-colored label would otherwise print white on white
   primary:
-    'bg-[var(--accent)] !text-[var(--accent-contrast,var(--bg))] hover:bg-opacity-90 hover:shadow-md',
+    'bg-[var(--accent)] !text-[var(--accent-contrast,var(--bg))] [print-color-adjust:exact] hover:bg-[var(--accent)]/90 hover:shadow-md',
 } as const
 
 // hover backdrop for interactive cards (job, education, featured project)

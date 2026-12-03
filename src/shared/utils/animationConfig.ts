@@ -52,7 +52,7 @@ export const MOTION_CLASSES = {
   emphasizedGridRows:
     'transition-[grid-template-rows] duration-300 ease-emphasized-out motion-reduce:transition-none',
   emphasizedTransformShadow:
-    'transition-[box-shadow,transform] duration-300 ease-emphasized-out motion-reduce:transition-none',
+    'transition-[box-shadow,translate] duration-300 ease-emphasized-out motion-reduce:transition-none',
 } as const
 
 // compute staggered animation delay for list items, optionally clamped

@@ -10,12 +10,13 @@ interface DecorativeWaveProps
 
 // anchored to the page bottom; height in rem so it scales w/ the home fit
 // (--wave-height is set on the HomePage wrapper, which also reserves the space)
+// decorative-wave is the hook the print styles in globals.css hide it by
 export function DecorativeWave({ ref }: DecorativeWaveProps)
 {
   return (
     <div
       ref={ref}
-      className="pointer-events-none absolute bottom-0 left-0 hidden w-full lg:block short-landscape:block"
+      className="decorative-wave pointer-events-none absolute bottom-0 left-0 hidden w-full lg:block short-landscape:block"
       aria-hidden="true"
     >
       <svg
