@@ -144,7 +144,10 @@ jobs:
               return 0
             fi
 
+            # prod is ahead w/ a different tree, so this tag is not what it
+            # serves & must not take the Latest label
             if git merge-base --is-ancestor "$VERIFIED_SHA" origin/prod; then
+              make_latest=false
               echo "prod already contains ${TAG}; no promotion needed."
               return 0
             fi

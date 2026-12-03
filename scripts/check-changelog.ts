@@ -1,17 +1,74 @@
 // scripts/check-changelog.ts
-// version hook gate: CHANGELOG.md must have notes for the bumped package version
+// version hook gate: the bumped package version must be releasable & have notes
 
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { readChangelogSection } from '~/scripts/lib/changelog'
+import { parseReleaseTag, readChangelogSection } from '~/scripts/lib/changelog'
 import { REPO_ROOT } from '~/scripts/lib/paths'
+
+const PACKAGE_JSON = join(REPO_ROOT, 'package.json')
 
 // runs as the Bun "version" lifecycle hook, after package.json is bumped &
 // before the commit & tag are created
-const { version } = JSON.parse(
-  readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')
-) as { version: string }
+const manifest = readFileSync(PACKAGE_JSON, 'utf8')
+const { version } = JSON.parse(manifest) as { version: string }
+
+// puts the committed version back so a failed bump leaves nothing to undo;
+// only that field is rewritten, so other uncommitted manifest edits survive
+function restoreCommittedVersion(): string
+{
+  const committedManifest = execFileSync('git', ['show', 'HEAD:package.json'], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  })
+  const committed = (JSON.parse(committedManifest) as { version: string })
+    .version
+  const bumpedField = `"version": "${version}"`
+  if (!manifest.includes(bumpedField))
+  {
+    throw new Error('bumped version field not found in package.json')
+  }
+
+  writeFileSync(
+    PACKAGE_JSON,
+    manifest.replace(bumpedField, `"version": "${committed}"`)
+  )
+  return committed
+}
+
+// reports why the bump was refused & undoes it, so the next run starts clean
+function refuseBump(error: unknown, hint?: string): never
+{
+  const reason = error instanceof Error ? error.message : String(error)
+  let restored: string
+  try
+  {
+    restored = `package.json is back at ${restoreCommittedVersion()}.`
+  }
+  catch
+  {
+    restored = 'Could not restore package.json; set its version back by hand.'
+  }
+
+  console.error(
+    [`\n  ${reason}`, restored, ...(hint ? [hint] : [])].join('\n  ') + '\n'
+  )
+  process.exit(1)
+}
+
+// same tag grammar the release workflow enforces, so a version CI would
+// reject (leading zeros, `+build`) stops before a commit & tag exist
+try
+{
+  parseReleaseTag(`v${version}`)
+}
+catch (error)
+{
+  refuseBump(error)
+}
 
 try
 {
@@ -22,12 +79,10 @@ try
 }
 catch (error)
 {
-  const reason = error instanceof Error ? error.message : String(error)
-  console.error(
-    `\n  ${reason}\n` +
-      `  Add a "## [${version}]" section with notes to CHANGELOG.md before running bun pm version.\n`
+  refuseBump(
+    error,
+    `Add a "## [${version}]" section with notes to CHANGELOG.md, commit it, then run bun pm version again.`
   )
-  process.exit(1)
 }
 
 console.log(`  Changelog entry found for v${version}`)
