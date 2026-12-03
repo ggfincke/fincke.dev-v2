@@ -154,7 +154,7 @@ Project, work, and education IDs are contract-tested against their authored arra
 
 `main` is the integration branch. `prod` is the production branch and should be the Cloudflare production deployment source. The latest stable `v*` tag moves `prod` to the tagged tree with no review step: a fast-forward when `prod` is an ancestor of the tag, otherwise a promotion merge commit when `prod`'s tree matches an ancestor of the tag. Any other `prod` history is refused. Older stable tags publish a release without moving `prod` or taking the Latest label, and prerelease tags create GitHub prereleases without moving production. Generate a static bundle with `bun run build` and deploy the `dist/` output to the static host of your choice.
 
-Cloudflare Pages must use `bun install --frozen-lockfile && bun run build` as the build command. The v3 build image installs Bun from `BUN_VERSION` / `packageManager`, but it does not automatically install dependencies from `bun.lock`, so the explicit install keeps devDependencies available for the TypeScript build.
+Cloudflare Pages must use `bun install --frozen-lockfile && bun run build` as the build command. The v3 build image installs Bun from the `BUN_VERSION` variable in the Pages dashboard, not from `packageManager`, so the two must be kept in step. It does not automatically install dependencies from `bun.lock`, so the explicit install keeps devDependencies available for the TypeScript build.
 
 ## Contributing
 
