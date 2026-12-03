@@ -1,6 +1,8 @@
 // src/sections/projects-archive/components/SortableHeader.tsx
 // table header cell w/ click-to-sort button & direction indicator
 
+import { useId } from 'react'
+
 import { ChevronIcon } from '~/shared/components/ui/icons'
 import { FOCUS_RING_CLASSES, cn } from '~/shared/utils/classNames'
 import type {
@@ -31,6 +33,7 @@ export function SortableHeader({
   className = '',
 }: SortableHeaderProps)
 {
+  const hintId = useId()
   const directionLabel = direction === 'asc' ? 'ascending' : 'descending'
   const ariaSort = active ? directionLabel : 'none'
   const justifyClass = align === 'center' ? 'justify-center' : 'justify-start'
@@ -48,15 +51,16 @@ export function SortableHeader({
         type="button"
         onClick={() => onSort(sortKey)}
         className={`group/sort inline-flex w-full items-center gap-1.5 ${justifyClass} ${activeTextClass} uppercase tracking-wider transition-colors hover:text-[var(--accent)] ${FOCUS_RING_CLASSES}`}
-        aria-label={
-          active
-            ? `Sort by ${label} (currently ${directionLabel})`
-            : `Sort by ${label}`
-        }
+        aria-describedby={hintId}
       >
         <span>{label}</span>
         <SortIndicator active={active} direction={direction} />
       </button>
+      {/* the visible label stays the button & column name; state rides along
+          as a description, hidden so it stays out of the header's own name */}
+      <span id={hintId} hidden>
+        {active ? `Sorted ${directionLabel}` : 'Sortable'}
+      </span>
     </th>
   )
 }

@@ -13,6 +13,9 @@ const TOOLTIP_SPACING = 6
 // minimum gap from viewport edge
 const VIEWPORT_PADDING = 8
 const MAX_VISIBLE_PROJECTS = 6
+// w-max sizes the box from its content, not from the room right of a stale
+// left; the cap keeps VIEWPORT_PADDING on both sides so long titles truncate
+const TOOLTIP_WIDTH_CLASSES = 'w-max max-w-[min(24rem,calc(100vw-1rem))]'
 
 interface SkillTooltipProps
 {
@@ -149,7 +152,7 @@ export function SkillTooltip({
       ref={tooltipRef}
       id={id}
       role="tooltip"
-      className="fixed z-50 max-w-sm rounded-lg border border-[var(--border)] bg-[var(--bg)] shadow-xl animate-fadeIn"
+      className={`fixed z-50 ${TOOLTIP_WIDTH_CLASSES} rounded-lg border border-[var(--border)] bg-[var(--bg)] shadow-xl animate-fadeIn`}
       style={{ top: `${position.top}px`, left: `${position.left}px` }}
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
@@ -166,7 +169,10 @@ export function SkillTooltip({
         <div className="space-y-2">
           {projects.slice(0, MAX_VISIBLE_PROJECTS).map((project) => (
             <div key={project.id} className="flex items-center gap-2">
-              <StatusCircle status={project.status} size={18} />
+              {/* keeps the circle round beside a truncated title */}
+              <span className="flex shrink-0">
+                <StatusCircle status={project.status} size={18} />
+              </span>
               <span className="text-sm text-[var(--muted)] truncate">
                 {project.title}
               </span>

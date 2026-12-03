@@ -1,41 +1,28 @@
 // src/shared/utils/interaction.ts
 // shared helpers for nested interactive elements
 
-import type { HTMLAttributes } from 'react'
+import type { MouseEvent } from 'react'
 
-// stop only the keys parents care about; let Tab/Esc/arrows bubble naturally
-const ACTIVATION_KEYS = new Set(['Enter', ' '])
+// controls that own their clicks; a portaled tooltip still bubbles its
+// events through the react tree to the row or card that rendered it
+const NESTED_CONTROL_SELECTOR = 'a, button, [role="tooltip"]'
 
-function stopProp(event: { stopPropagation(): void }): void
+// true when a click on a row or card is the container's own: no nested
+// control was pressed & no text selection ended inside it
+export function isBareContainerClick(event: MouseEvent<HTMLElement>): boolean
 {
-  event.stopPropagation()
-}
+  const { target, currentTarget } = event
 
-function stopActivationKeys(event: {
-  key: string
-  stopPropagation(): void
-}): void
-{
-  if (ACTIVATION_KEYS.has(event.key))
+  if (target instanceof Element && target.closest(NESTED_CONTROL_SELECTOR))
   {
-    event.stopPropagation()
+    return false
   }
-}
 
-// frozen, identity-stable handler bag (same reference across renders)
-const NESTED_INTERACTION_PROPS = Object.freeze({
-  onClick: stopProp,
-  onKeyDown: stopActivationKeys,
-})
+  const selection = window.getSelection()
+  const endsSelection =
+    selection !== null &&
+    selection.toString() !== '' &&
+    selection.containsNode(currentTarget, true)
 
-// stop nested controls from triggering parent row/card interactions
-export function getNestedInteractionProps<T extends HTMLElement>(): Pick<
-  HTMLAttributes<T>,
-  'onClick' | 'onKeyDown'
->
-{
-  return NESTED_INTERACTION_PROPS as Pick<
-    HTMLAttributes<T>,
-    'onClick' | 'onKeyDown'
-  >
+  return !endsSelection
 }

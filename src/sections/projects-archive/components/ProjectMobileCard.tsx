@@ -1,14 +1,14 @@
 // src/sections/projects-archive/components/ProjectMobileCard.tsx
 // mobile card view for project row
 
-import { memo } from 'react'
+import { memo, type MouseEvent } from 'react'
 
 import { ProjectLinks } from '~/shared/components/layout/ProjectLinks'
 import { ProjectCollaborators } from '~/shared/components/projects/ProjectCollaborators'
 import { ProjectTechnologies } from '~/shared/components/projects/ProjectTechnologies'
 import { StatusCircle } from '~/shared/components/ui/StatusCircle'
 import type { Project, ProjectId } from '~/shared/types'
-import { getNestedInteractionProps } from '~/shared/utils/interaction'
+import { isBareContainerClick } from '~/shared/utils/interaction'
 import type { ProjectViewModel } from '~/shared/utils/projectViewModel'
 import { ExpandToggle } from '~/sections/projects-archive/components/ExpandToggle'
 
@@ -30,6 +30,13 @@ function ProjectMobileCardImpl({
 }: ProjectMobileCardProps)
 {
   const onToggle = () => toggleRow(project.id)
+  const onCardClick = (event: MouseEvent<HTMLElement>) =>
+  {
+    if (isBareContainerClick(event))
+    {
+      onToggle()
+    }
+  }
   const titleId = `${viewModel.detailsId}-summary-title`
 
   return (
@@ -38,7 +45,7 @@ function ProjectMobileCardImpl({
     <article
       className={`group cursor-pointer rounded-lg px-4 py-3 transition-[border-color,background-color] duration-200 hover:bg-[var(--card)]/50 ${expanded ? 'border border-[var(--accent)]/30 bg-[var(--card)]/50' : 'border border-[var(--border)] bg-[var(--card)]/30'}`}
       aria-labelledby={titleId}
-      onClick={onToggle}
+      onClick={onCardClick}
     >
       <div className="flex items-start justify-between gap-4">
         <span className="min-w-[3rem] text-sm font-medium font-mono text-[var(--muted)]">
@@ -50,10 +57,7 @@ function ProjectMobileCardImpl({
         >
           {project.title}
         </h3>
-        <span
-          className="flex shrink-0"
-          {...getNestedInteractionProps<HTMLSpanElement>()}
-        >
+        <span className="flex shrink-0">
           <ExpandToggle
             expanded={expanded}
             onToggle={onToggle}
@@ -72,10 +76,7 @@ function ProjectMobileCardImpl({
       )}
 
       {/* links drop to their own line when status + pills + links don't fit */}
-      <div
-        className="mt-2 ml-[3rem] flex flex-wrap items-center gap-2 pl-4"
-        {...getNestedInteractionProps<HTMLDivElement>()}
-      >
+      <div className="mt-2 ml-[3rem] flex flex-wrap items-center gap-2 pl-4">
         <div className="flex min-w-0 flex-auto items-center gap-2">
           <StatusCircle status={project.status} size={22} />
           <ProjectTechnologies
