@@ -7,14 +7,21 @@ import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath } from 'url'
 import { dirname, resolve } from 'path'
 import { resolveProjectReleases } from './scripts/lib/githubReleases.ts'
-import { applyRouteHead } from './scripts/lib/routeHtml.ts'
+import { addModulePreload, applyRouteHead } from './scripts/lib/routeHtml.ts'
 import {
   PUBLIC_ROUTES,
   getPublicRouteUrl,
+  type PublicRouteSlug,
 } from './src/shared/routing/publicRoutes.ts'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
+
+// page module behind each lazily loaded route (appRoutes in
+// src/app/router/index.tsx); its built chunk is preloaded from that route's html
+const LAZY_ROUTE_MODULES: Partial<Record<PublicRouteSlug, string>> = {
+  projects: 'src/sections/projects-archive/pages/ProjectsArchivePage.tsx',
+}
 
 // write each route's <head> meta: home into index.html itself, every other
 // route into `${slug}.html` so hosts serve it at the bare path (Cloudflare &
@@ -36,10 +43,31 @@ function routeHeadPages(): Plugin
       const template = index.source
       for (const route of PUBLIC_ROUTES)
       {
-        const source = applyRouteHead(template, {
+        let source = applyRouteHead(template, {
           ...route.head,
           url: getPublicRouteUrl(route),
         })
+
+        // resolved from the bundle so the hashed name is always the built one
+        const lazyModule = LAZY_ROUTE_MODULES[route.slug]
+        if (lazyModule)
+        {
+          const moduleId = resolve(__dirname, lazyModule)
+          const chunk = Object.values(bundle).find(
+            (output) =>
+              output.type === 'chunk' &&
+              output.isDynamicEntry &&
+              output.facadeModuleId === moduleId
+          )
+          if (!chunk)
+          {
+            this.error(
+              `route-head-pages: no lazy chunk built for ${lazyModule}`
+            )
+          }
+          source = addModulePreload(source, `/${chunk.fileName}`)
+        }
+
         if (route.path === '/')
         {
           index.source = source
@@ -78,6 +106,9 @@ export default defineConfig({
     },
   },
   build: {
+    // * hashed output gets its own dir, apart from the unhashed public/assets
+    // files: public/_headers caches everything under /static as immutable
+    assetsDir: 'static',
     rollupOptions: {
       output: {
         // keep core runtime packages in one stable vendor chunk
