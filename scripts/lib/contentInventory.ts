@@ -310,11 +310,44 @@ function extractIndexHtmlTagReferences(indexHtml: string): {
   return { externalUrls, localFiles }
 }
 
+// drops comment bodies, incl. an unclosed one (it swallows the rest of the
+// file), so commented-out markup never counts as live
+function stripMarkupComments(markup: string): string
+{
+  return markup.replace(/<!--[\s\S]*?(?:-->|$)/g, '')
+}
+
+// every string in a JSON-LD tree, paired w/ the property that holds it
+function* walkJsonLdStrings(
+  value: unknown,
+  key = ''
+): Generator<[key: string, value: string]>
+{
+  if (typeof value === 'string')
+  {
+    yield [key, value]
+  }
+  else if (Array.isArray(value))
+  {
+    for (const item of value)
+    {
+      yield* walkJsonLdStrings(item, key)
+    }
+  }
+  else if (value && typeof value === 'object')
+  {
+    for (const [childKey, child] of Object.entries(value))
+    {
+      yield* walkJsonLdStrings(child, childKey)
+    }
+  }
+}
+
 export function extractJsonLdMetadataUrls(
   indexHtml: string
 ): RawExternalUrlReference[]
 {
-  const scriptMatch = indexHtml.match(
+  const scriptMatch = stripMarkupComments(indexHtml).match(
     /<script type="application\/ld\+json">([\s\S]*?)<\/script>/i
   )
 
@@ -362,6 +395,18 @@ export function extractJsonLdMetadataUrls(
     }
   }
 
+  // site-local values anywhere in the tree (Person.image etc.) publish links
+  // to this site's own files, so they join link health & the asset check
+  for (const [key, value] of walkJsonLdStrings(parsed))
+  {
+    const isSiteLocal =
+      URL.canParse(value) && new URL(value).origin === SITE_ORIGIN
+    if (isSiteLocal && !urls.some((reference) => reference.url === value))
+    {
+      urls.push({ url: value, source: `index.html json-ld ${key}` })
+    }
+  }
+
   return urls
 }
 
@@ -403,7 +448,7 @@ export function extractRobotsSitemapUrls(robotsTxt: string): string[]
 // comments are stripped first so a commented-out <loc> doesn't count as live
 export function extractSitemapUrls(sitemapXml: string): string[]
 {
-  const liveXml = sitemapXml.replace(/<!--[\s\S]*?-->/g, '')
+  const liveXml = stripMarkupComments(sitemapXml)
   return [...liveXml.matchAll(/<loc>([^<]+)<\/loc>/gim)].map(
     (match) => match[1]
   )
@@ -555,7 +600,9 @@ function computeContentInventory(): ContentInventory
     addLocalReference(localReferences, reference)
   }
 
-  const indexHtml = readTextFileIfExists('index.html')
+  // read plainly: a missing index.html must fail naming the file, not as a
+  // missing JSON-LD block
+  const indexHtml = readFileSync(join(REPO_ROOT, 'index.html'), 'utf8')
   const { externalUrls, localFiles } = extractIndexHtmlReferences(indexHtml)
 
   for (const reference of externalUrls)

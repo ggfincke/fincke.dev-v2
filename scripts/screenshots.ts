@@ -24,6 +24,7 @@ import { requireRunningServer } from '~/scripts/lib/devServer'
 import { getRouteIdentityFailures } from '~/scripts/lib/routeIdentity'
 import { PUBLIC_ROUTES } from '~/scripts/lib/siteManifest'
 import { MAX_ANIMATION_DURATION_MS } from '~/shared/utils/animationConfig'
+import { BREAKPOINTS } from '~/shared/utils/breakpoints'
 
 const SCREENSHOT_MODE = process.argv.includes('--smoke') ? 'smoke' : 'full'
 const DEFAULT_SCREENSHOT_PORT =
@@ -35,6 +36,9 @@ const OUT_DIR = join(
 )
 // derived from runtime stagger config so this stays correct when delays change
 const ANIMATION_WAIT = MAX_ANIMATION_DURATION_MS + 200
+// both entrance classes; each starts at opacity 0 & only its own keyframes
+// reveal it, so a check on one class can't vouch for the other
+const ENTRANCE_SELECTOR = '.animate-slide-in-up, .animate-slide-in-left'
 // longest a route's images may take to load & decode before the capture fails
 const IMAGE_DECODE_TIMEOUT_MS = 10_000
 // concurrent browser contexts during capture; tune up if your machine has the cores
@@ -162,7 +166,9 @@ async function captureViewport(
   const context = await browser.newContext({
     viewport: { width: vp.width, height: pageHeight },
     deviceScaleFactor: vp.dpr,
-    reducedMotion: SCREENSHOT_MODE === 'smoke' ? 'reduce' : 'no-preference',
+    // normal motion in smoke too: reduced motion pins entrance elements
+    // visible, which would hide a broken animation from the settle check
+    reducedMotion: 'no-preference',
   })
 
   try
@@ -203,11 +209,11 @@ async function captureViewport(
       // wait for the staggered fade-in to settle. networkidle resolves before
       // lazy route chunks mount, & `useMediaQuery` can briefly toggle the
       // mobile/desktop branch — both push real animation start past any fixed
-      // timer. instead, wait for at least one row, then drain every finite
-      // animation, polling across frames so late mounts get caught too.
-      // reduced-motion mode finishes immediately since CSS pins opacity to 1.
+      // timer. instead, wait for at least one entrance element, then drain
+      // every finite animation, polling across frames so late mounts get
+      // caught too.
       await page
-        .locator('.animate-slide-in-up')
+        .locator(ENTRANCE_SELECTOR)
         .first()
         .waitFor({ state: 'attached', timeout: 5_000 })
       const unsettled = await page.evaluate<
@@ -216,7 +222,7 @@ async function captureViewport(
         const cap = ${ANIMATION_WAIT * 2}
         const start = performance.now()
         const settled = () => {
-          const els = document.querySelectorAll('.animate-slide-in-up')
+          const els = document.querySelectorAll('${ENTRANCE_SELECTOR}')
           if (els.length === 0) return false
           for (const el of els) {
             if (parseFloat(getComputedStyle(el).opacity) < 0.99) return false
@@ -234,7 +240,7 @@ async function captureViewport(
           const left = cap - (performance.now() - start)
           if (left <= 0) {
             const names = running().map((a) => a.animationName || a.transitionProperty || 'animation')
-            return resolve(names.length > 0 ? [...new Set(names)] : ['staggered rows never became visible'])
+            return resolve(names.length > 0 ? [...new Set(names)] : ['entrance elements never became visible'])
           }
           // a paused animation never finishes, so the drain races the time left
           await Promise.race([
@@ -315,6 +321,22 @@ async function captureViewport(
       })
 
       console.log(`  ${filename} (${formatSize(size)})`)
+
+      // thrown after the save so the capture shows what overflowed; the full
+      // sweep only reports it, since its shortest windows scroll by design
+      if (
+        SCREENSHOT_MODE === 'smoke' &&
+        route.slug === 'home' &&
+        scrolls &&
+        (await page.evaluate<boolean>(
+          `matchMedia('${BREAKPOINTS.twoColumnQuery}').matches`
+        ))
+      )
+      {
+        throw new Error(
+          `${route.path} @ ${vp.name}: two-column home page scrolls instead of fitting the window`
+        )
+      }
     }
 
     return captures
