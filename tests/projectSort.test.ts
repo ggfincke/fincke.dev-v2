@@ -8,6 +8,8 @@ import {
   compareProjects,
   DEFAULT_PROJECT_SORT,
   nextSortState,
+  parseSortParams,
+  serializeSortParams,
 } from '~/sections/projects-archive/utils/projectSort'
 
 function minimalProject(
@@ -97,6 +99,39 @@ describe('nextSortState', () =>
     expect(DEFAULT_PROJECT_SORT).toEqual({
       key: 'year',
       direction: 'desc',
+    })
+  })
+})
+
+describe('sort URL params', () =>
+{
+  it('round-trips a non-default sort & keeps unrelated params', () =>
+  {
+    const state = { key: 'madeFor' as const, direction: 'desc' as const }
+    const params = serializeSortParams(new URLSearchParams('ref=resume'), state)
+
+    expect(params.toString()).toBe('ref=resume&sort=madeFor&dir=desc')
+    expect(parseSortParams(params)).toEqual(state)
+  })
+
+  it('drops both params at the default sort & keeps the rest', () =>
+  {
+    const params = serializeSortParams(
+      new URLSearchParams('ref=resume&sort=madeFor&dir=desc'),
+      DEFAULT_PROJECT_SORT
+    )
+
+    expect(params.toString()).toBe('ref=resume')
+  })
+
+  it('falls back on an unknown key or direction', () =>
+  {
+    expect(
+      parseSortParams(new URLSearchParams('sort=__proto__&dir=up'))
+    ).toEqual(DEFAULT_PROJECT_SORT)
+    expect(parseSortParams(new URLSearchParams('sort=status&dir=up'))).toEqual({
+      key: 'status',
+      direction: 'asc',
     })
   })
 })

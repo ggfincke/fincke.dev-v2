@@ -44,6 +44,14 @@ describe('project view model', () =>
     expect(viewModel.hasLinks).toBe(false)
     expect(viewModel.hasMedia).toBe(false)
   })
+
+  it('falls back to the authored version when no release was resolved', () =>
+  {
+    const viewModel = getProjectViewModel(getProjectFixture('minecart-v2'))
+
+    expect(viewModel.version).toBe('v0.1.0')
+    expect(viewModel.tagline).toMatch(/\(v0\.1\.0\)\.$/)
+  })
 })
 
 describe('project live labels', () =>

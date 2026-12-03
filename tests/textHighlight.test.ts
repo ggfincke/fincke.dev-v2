@@ -28,9 +28,10 @@ describe('textHighlight utilities', () =>
 {
   it('prioritizes longer terms before substring terms', () =>
   {
+    // short term is inserted first so only the longest-first sort can pass
     const colorMap = new Map([
-      ['AI infrastructure', 'var(--yellow)'],
       ['AI', 'var(--blue)'],
+      ['AI infrastructure', 'var(--yellow)'],
     ])
     const pattern = buildTermPattern(colorMap.keys())
     const highlights = getHighlightElements(
