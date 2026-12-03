@@ -6,7 +6,6 @@ import { chromium, type Browser } from 'playwright'
 
 import { REPO_ROOT } from '~/scripts/lib/paths'
 
-export const DEFAULT_DEV_PORT = '5173'
 export const DEFAULT_PREVIEW_PORT = '4173'
 // vite's own default host; on machines where it resolves to ::1 first, vite
 // binds only that, so a 127.0.0.1 default can't reach a plain `bun run preview`

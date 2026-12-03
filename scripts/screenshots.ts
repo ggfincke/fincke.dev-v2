@@ -1,18 +1,18 @@
 // scripts/screenshots.ts
 // full-page screenshots at various viewports inside a fake chrome frame; --smoke = CI route subset
 
-// usage: bun run screenshots [--smoke] (port: dev 5173 / smoke 4173; override w/ BASE_URL or PORT)
+// usage: bun run screenshots [--smoke] (preview server on port 4173; override w/ BASE_URL or PORT)
 
 import type { Browser } from 'playwright'
 import { mkdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { mapWithConcurrency } from '~/scripts/lib/async'
 import {
-  DEFAULT_DEV_PORT,
   DEFAULT_PREVIEW_PORT,
   getLocalBaseUrl,
   getRouteUrl,
   launchBrowser,
+  PREVIEW_SERVER_HINT,
   SCREENSHOTS_DIR,
 } from '~/scripts/lib/browserAudit'
 import {
@@ -28,9 +28,9 @@ import { MAX_ANIMATION_DURATION_MS } from '~/shared/utils/animationConfig'
 import { BREAKPOINTS } from '~/shared/utils/breakpoints'
 
 const SCREENSHOT_MODE = process.argv.includes('--smoke') ? 'smoke' : 'full'
-const DEFAULT_SCREENSHOT_PORT =
-  SCREENSHOT_MODE === 'smoke' ? DEFAULT_PREVIEW_PORT : DEFAULT_DEV_PORT
-const BASE_URL = getLocalBaseUrl(DEFAULT_SCREENSHOT_PORT)
+// both modes need the build: the route check reads the per-route <head> that
+// only the build writes, so the dev server fails it
+const BASE_URL = getLocalBaseUrl(DEFAULT_PREVIEW_PORT)
 const OUT_DIR = join(
   SCREENSHOTS_DIR,
   SCREENSHOT_MODE === 'smoke' ? 'smoke' : ''
@@ -350,10 +350,7 @@ async function captureViewport(
 
 async function main()
 {
-  await requireRunningServer(
-    BASE_URL,
-    'Run a Vite dev or preview server first.'
-  )
+  await requireRunningServer(BASE_URL, PREVIEW_SERVER_HINT)
 
   mkdirSync(OUT_DIR, { recursive: true })
 

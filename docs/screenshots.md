@@ -19,18 +19,16 @@ This repo uses the built-in Playwright screenshot script in `scripts/screenshots
 3. Run the screenshot sweep in another terminal:
 
    ```bash
-   PORT=4173 bun run screenshots
+   bun run screenshots
    ```
 
-The preview server listens on `http://localhost:4173`. The full sweep defaults to port 5173, the dev server's port, so it needs `PORT=4173` (or a full `BASE_URL`). The dev server cannot be used: every capture checks the per-route `<title>` and canonical URL that only the build writes, so `/projects` fails there.
+The script expects the preview server at `http://localhost:4173`; set `PORT` or a full `BASE_URL` to point it elsewhere. The dev server cannot be used: every capture checks the per-route `<title>` and canonical URL that only the build writes, so `/projects` fails there.
 
 For a lightweight route smoke pass against the same preview server, run:
 
 ```bash
 bun run screenshots:smoke
 ```
-
-Smoke mode defaults to `http://localhost:4173` and needs no variables.
 
 Smoke mode captures two viewports, one phone and one laptop, so CI can verify each public route without the full visual review sweep. It fails when a route does not pass the identity check, renders an empty `main`, does not finish its entrance animations, or has an image that does not load, and when the two-column home page scrolls instead of fitting the window.
 
