@@ -105,7 +105,7 @@ notes, so do not depend on it for repository source-of-truth documentation.
 - `bun run audit:accessibility` - Axe accessibility audit for every public route
   Requires `bun run build && bun run preview` on `http://localhost:4173`
 - `bun run screenshots` - Playwright screenshot sweep
-  Requires `bun run build && bun run preview`; run it as `PORT=4173 bun run screenshots`, because it defaults to the dev port 5173 and its route check does not pass on the dev server
+  Requires `bun run build && bun run preview` on `http://localhost:4173`
 - `bun run screenshots:smoke` - CI-friendly route smoke screenshots
   Requires `bun run build && bun run preview` on `http://localhost:4173`
 - `bun run lighthouse` - Desktop Lighthouse audits for public routes

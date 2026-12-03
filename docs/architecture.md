@@ -333,7 +333,7 @@ browser before each audit and also confirms the audited load ended on the route.
 - `bun run audit:accessibility`
   Axe accessibility audit against every public route
 - `bun run screenshots`
-  Full Playwright route/viewport capture against the preview server, run as `PORT=4173 bun run screenshots` (see `docs/screenshots.md`)
+  Full Playwright route/viewport capture against the preview server (see `docs/screenshots.md`)
 - `bun run screenshots:smoke`
   Lightweight Playwright route/viewport capture for CI browser smoke coverage, against the preview server
 - `bun run lighthouse`
