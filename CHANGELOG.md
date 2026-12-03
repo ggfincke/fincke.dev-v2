@@ -5,6 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.0] - 2026-12-02
+
+### Added
+
+- Added security headers on every static response, including a strict Content-Security-Policy, and cached content-hashed build files for a year
+- Served a real `/favicon.ico` and preloaded the projects archive chunk on `/projects`
+
+### Changed
+
+- Rewrote the About and Westinghouse copy in past tense, marked Conduit paused, and fixed tag and copy drift across projects
+- Served archive detail images and school logos as WebP (7.07 MB down to 0.79 MB)
+- Moved to Bun 1.4.5
+- Skipped analytics for bots and automated browsers, grouped www and bare referrers as one source, and answered non-POST requests to the analytics endpoint with 405
+
+### Fixed
+
+- Kept the right document title across routes and errors, started fresh visits at the top, and showed friendly error copy in production
+- Kept archive tooltips inside the window on phones, wrapped long bullet text, reserved space for detail images, and stopped sorting from re-fading rows and open panels
+- Centered the year on archive cards and showed more technology pills on wider cards
+- Kept the revealed phone number above the wave and stopped education rows from clipping on small screens
+- Made layout breakpoints follow the browser's default font size
+- Restored button hover and transition styling, kept focus outlines in forced-colors mode, raised focus ring contrast, and added print styles
+
+### Security
+
+- Bumped react-router past its advisories and added a weekly `bun audit --prod` check
+
 ## [2.12.5] - 2026-11-27
 
 ### Added

@@ -771,7 +771,7 @@ export const projects = deepFreeze([
     title: 'Portfolio Website v2',
     tagline:
       "The site you're on: a minimalist, section-based, content-driven portfolio with tag-to-production Cloudflare Pages delivery.",
-    version: 'v2.12.5',
+    version: 'v2.13.0',
     period: {
       start: {
         year: 2025,
