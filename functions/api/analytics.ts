@@ -5,6 +5,7 @@ import {
   ANALYTICS_DEVICE_TYPES,
   ANALYTICS_EVENT_TYPES,
   PROJECT_LINK_DESTINATIONS,
+  readAnalyticsQuery,
 } from '../../src/shared/analytics/events'
 import { normalizeAnalyticsSource } from '../../src/shared/analytics/source'
 import {
@@ -28,6 +29,44 @@ type AnalyticsContext = {
   }
 }
 
+// one stored row by meaning; unset fields are written as empty blobs
+interface AnalyticsRow
+{
+  path: string
+  country?: string | null
+  regionCode?: string | null
+  city?: string | null
+  event: string
+  project?: string | null
+  destination?: string | null
+  source?: string | null
+  device?: string | null
+}
+
+// * array order is the stored layout (blob1 to blob9) that existing rows &
+// queries read by position, so never reorder; new fields go on the end
+function buildAnalyticsBlobs(row: AnalyticsRow): string[]
+{
+  return [
+    row.path,
+    row.country ?? '',
+    row.regionCode ?? '',
+    row.city ?? '',
+    row.event,
+    row.project ?? '',
+    row.destination ?? '',
+    row.source ?? '',
+    row.device ?? '',
+  ]
+}
+
+// pages calls onRequest only for methods w/o their own handler, so this
+// answers everything except POST instead of falling through to the spa shell
+export function onRequest(): Response
+{
+  return new Response(null, { status: 405, headers: { Allow: 'POST' } })
+}
+
 export function onRequestPost({ request, env }: AnalyticsContext): Response
 {
   const url = new URL(request.url)
@@ -39,8 +78,8 @@ export function onRequestPost({ request, env }: AnalyticsContext): Response
     return new Response(null, { status: 403 })
   }
 
-  const path = url.searchParams.get('path')
-  const event = url.searchParams.get('event')
+  const query = readAnalyticsQuery(url.searchParams)
+  const { path, event, project, destination } = query
   if (
     !path ||
     !PUBLIC_ROUTES.some((route) => route.path === path) ||
@@ -51,8 +90,6 @@ export function onRequestPost({ request, env }: AnalyticsContext): Response
     return new Response(null, { status: 400 })
   }
 
-  const project = url.searchParams.get('project')
-  const destination = url.searchParams.get('destination')
   if (event === 'project_click')
   {
     if (
@@ -75,24 +112,22 @@ export function onRequestPost({ request, env }: AnalyticsContext): Response
 
   const isPageView = event === 'page_view'
   const geo = isPageView ? request.cf : undefined
-  const source = isPageView
-    ? normalizeAnalyticsSource(url.searchParams.get('source'))
-    : undefined
-  const device = isPageView ? url.searchParams.get('device') : null
+  const source = isPageView ? normalizeAnalyticsSource(query.source) : undefined
+  const device = isPageView ? query.device : null
   const deviceType = ANALYTICS_DEVICE_TYPES.find((type) => type === device)
 
   env.PAGE_VIEWS.writeDataPoint({
-    blobs: [
+    blobs: buildAnalyticsBlobs({
       path,
-      geo?.country ?? '',
-      geo?.regionCode ?? '',
-      geo?.city ?? '',
+      country: geo?.country,
+      regionCode: geo?.regionCode,
+      city: geo?.city,
       event,
-      project ?? '',
-      destination ?? '',
-      source ?? '',
-      deviceType ?? '',
-    ],
+      project,
+      destination,
+      source,
+      device: deviceType,
+    }),
   })
 
   return new Response(null, { status: 204 })
