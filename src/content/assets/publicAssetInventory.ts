@@ -48,12 +48,6 @@ export const PUBLIC_RUNTIME_ASSETS = deepFreeze([
 
 export const RETAINED_PUBLIC_ASSETS = deepFreeze([
   {
-    path: '/documents/resume-master.pdf',
-    category: 'retained',
-    storage: 'public',
-    source: 'retained manual resume source',
-  },
-  {
     path: '/assets/logos/brand/fincke-logo.svg',
     category: 'retained',
     storage: 'public',
