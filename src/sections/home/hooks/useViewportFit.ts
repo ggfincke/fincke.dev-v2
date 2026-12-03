@@ -9,6 +9,8 @@ import { BREAKPOINTS } from '~/shared/utils/breakpoints'
 const MIN_SCALE = 0.6
 // layout is rem-based, so one pass is near exact; extra passes absorb rewrapping
 const MAX_PASSES = 3
+// how far past the viewport a fitted page may measure before it counts as overflow
+const OVERFLOW_TOLERANCE_PX = 1
 
 // * Fits the home page into the viewport on two-column layouts
 // content & wave are sized in rem, so scaling the root font scales the whole
@@ -53,10 +55,14 @@ export function useViewportFit(
         root.style.fontSize = `${scale * 100}%`
       }
 
-      // still too tall at the floor: HomePage reserves the wave's height
-      // under this flag so the page scrolls w/ the wave below the content
-      if (scale === MIN_SCALE && neededHeight() > window.innerHeight)
+      // overflow is measured, not read off the scale: a forced minimum font
+      // size stalls the fit above the floor. off the floor the estimate's
+      // sub-pixel residue is allowed, so a fitted page never flips to scrolling
+      const tolerance = scale === MIN_SCALE ? 0 : OVERFLOW_TOLERANCE_PX
+      if (neededHeight() - window.innerHeight > tolerance)
       {
+        // HomePage reserves the wave's height under this flag so the page
+        // scrolls w/ the wave below the content
         root.dataset.homeOverflow = ''
       }
     }
