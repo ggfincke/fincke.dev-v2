@@ -20,8 +20,8 @@ export const EDUCATION = deepFreeze([
         month: 8,
       },
       end: {
-        year: 2028,
-        month: 5,
+        year: 2027,
+        month: 12,
       },
     },
     isExpected: true,
