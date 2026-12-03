@@ -21,3 +21,7 @@ jobs:
       - run: bun ci
       - run: bun run typecheck
       - run: bun run content:health
+      # fails on advisories in shipped deps; still runs after a failed
+      # step so a dead link can't hide one
+      - if: ${{ !cancelled() }}
+        run: bun audit --prod
