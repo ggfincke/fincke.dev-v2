@@ -83,7 +83,7 @@ function PhoneRevealButton()
   }, [revealed])
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef}>
       <button
         ref={buttonRef}
         type="button"
@@ -104,6 +104,8 @@ function PhoneRevealButton()
 }
 
 // only mounts once the user clicks reveal — keeps the digits out of the static JSX
+// top-full hangs it below the whole nav so it clears a wrapped icon row; left
+// stays auto to keep its static x & ml-3 (half an icon) centers it on the phone
 function RevealedPhoneLink()
 {
   const digits = ['+1', '724', '777', '7186'].join('')
@@ -111,7 +113,7 @@ function RevealedPhoneLink()
   return (
     <a
       href={`tel:${digits}`}
-      className="absolute left-1/2 top-full z-20 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs text-[var(--white)] shadow-md transition hover:text-[var(--accent)]"
+      className="absolute top-full z-20 ml-3 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs text-[var(--white)] shadow-md transition hover:text-[var(--accent)]"
     >
       {formatted}
     </a>
@@ -119,12 +121,14 @@ function RevealedPhoneLink()
 }
 
 // social media links w/ icons
+// relative z-10 lifts the nav over DecorativeWave: the entrance animation's
+// leftover transform would otherwise trap the phone popup's z-index under it
 export function SocialLinks()
 {
   return (
     <nav
       aria-label={SOCIAL_LINKS_CONTENT.ariaLabel}
-      className="animate-slide-in-left flex flex-wrap gap-4 opacity-0"
+      className="animate-slide-in-left relative z-10 flex flex-wrap gap-4 opacity-0"
       style={{ animationDelay: ANIMATION_DELAYS.socialLinks }}
     >
       {SOCIAL_LINKS.map((link: SocialLink) =>

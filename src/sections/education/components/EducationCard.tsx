@@ -39,14 +39,14 @@ export function EducationCard({ education }: EducationCardProps)
           </span>
         </div>
 
-        <p className="truncate text-xs text-[var(--muted)]">
+        <p className="text-xs text-[var(--muted)] sm:truncate">
           <span className="text-[var(--yellow)]">{education.degree}</span>
           <span className="px-1.5">·</span>
           {education.location}
         </p>
 
         {education.honors && (
-          <p className="truncate text-[0.6875rem] text-[var(--muted)]/80">
+          <p className="text-[0.6875rem] text-[var(--muted)]/80 sm:truncate">
             {education.honors}
           </p>
         )}
