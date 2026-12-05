@@ -3,6 +3,7 @@
 
 import {
   ANALYTICS_ENDPOINT,
+  CRAWLER_USER_AGENT,
   buildAnalyticsQuery,
   type AnalyticsDeviceType,
   type AnalyticsEvent,
@@ -23,13 +24,16 @@ import {
 // send android-app://<package>/
 const REFERRER_PROTOCOLS = ['https:', 'http:', 'android-app:']
 
-// automation & js-rendering crawlers aren't visitors; short on purpose, this
-// is not a bot database
-const CRAWLER_USER_AGENT = /bot|crawl|spider|headless|lighthouse/i
+// opening any page w/ ?notrack stops this browser sending; ?notrack=0 undoes it
+const OPT_OUT_KEY = 'analytics-opt-out'
+
+// one id per tab, so a visit's reloads, route changes & clicks group together
+const VISIT_KEY = 'analytics-visit'
 
 // capture the original landing source before the router can change the url
 const landingSource =
   typeof window === 'undefined' ? undefined : getLandingSource()
+const isOptedOut = typeof window === 'undefined' ? false : getOptOut()
 
 // * runs at import on every origin, so a throw here would blank the page
 function getLandingSource()
@@ -70,6 +74,53 @@ function resolveLandingSource()
   }
 
   return source === window.location.hostname ? INTERNAL_SOURCE : source
+}
+
+// storage can be missing or throw (privacy modes), so ?notrack still covers
+// this load when the write fails
+function getOptOut()
+{
+  let turnedOn = false
+  try
+  {
+    const notrack = new URLSearchParams(window.location.search).get('notrack')
+    turnedOn = notrack !== null && notrack !== '0'
+    if (notrack === '0')
+    {
+      window.localStorage.removeItem(OPT_OUT_KEY)
+    }
+    else if (turnedOn)
+    {
+      window.localStorage.setItem(OPT_OUT_KEY, '1')
+    }
+
+    return turnedOn || window.localStorage.getItem(OPT_OUT_KEY) !== null
+  }
+  catch
+  {
+    return turnedOn
+  }
+}
+
+// get-or-create at send time; undefined when storage or crypto is missing or
+// throws, & the event goes out w/o a visit
+function getVisitId()
+{
+  try
+  {
+    let visit = window.sessionStorage.getItem(VISIT_KEY)
+    if (!visit)
+    {
+      visit = crypto.randomUUID()
+      window.sessionStorage.setItem(VISIT_KEY, visit)
+    }
+
+    return visit
+  }
+  catch
+  {
+    return undefined
+  }
 }
 
 function isAutomatedVisit()
@@ -143,6 +194,7 @@ function sendAnalyticsEvent(
 {
   if (
     !import.meta.env.PROD ||
+    isOptedOut ||
     window.location.origin !== SITE_ORIGIN ||
     !pagePath ||
     isAutomatedVisit()
@@ -163,7 +215,11 @@ function sendAnalyticsEvent(
     return
   }
 
-  const query: AnalyticsQuery = { path: pagePath, event: event.type }
+  const query: AnalyticsQuery = {
+    path: pagePath,
+    event: event.type,
+    visit: getVisitId(),
+  }
   if (event.type === 'page_view')
   {
     query.source = landingSource
@@ -172,6 +228,10 @@ function sendAnalyticsEvent(
   else if (event.type === 'project_click')
   {
     query.project = event.projectId
+    query.destination = event.destination
+  }
+  else if (event.type === 'contact_click')
+  {
     query.destination = event.destination
   }
 

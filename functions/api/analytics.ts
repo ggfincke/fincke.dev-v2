@@ -4,8 +4,11 @@
 import {
   ANALYTICS_DEVICE_TYPES,
   ANALYTICS_EVENT_TYPES,
+  CONTACT_LINK_DESTINATIONS,
+  CRAWLER_USER_AGENT,
   PROJECT_LINK_DESTINATIONS,
   readAnalyticsQuery,
+  type AnalyticsQueryKey,
 } from '../../src/shared/analytics/events'
 import { normalizeAnalyticsSource } from '../../src/shared/analytics/source'
 import {
@@ -20,6 +23,7 @@ type AnalyticsContext = {
       country?: string | null
       regionCode?: string | null
       city?: string | null
+      asOrganization?: string | null
     }
   }
   env: {
@@ -41,9 +45,16 @@ interface AnalyticsRow
   destination?: string | null
   source?: string | null
   device?: string | null
+  visit?: string | null
+  network?: string | null
+  flag?: string
 }
 
-// * array order is the stored layout (blob1 to blob9) that existing rows &
+// crypto.randomUUID output; anything else is stored as an empty visit
+const VISIT_ID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+
+// * array order is the stored layout (blob1 to blob12) that existing rows &
 // queries read by position, so never reorder; new fields go on the end
 function buildAnalyticsBlobs(row: AnalyticsRow): string[]
 {
@@ -57,7 +68,46 @@ function buildAnalyticsBlobs(row: AnalyticsRow): string[]
     row.destination ?? '',
     row.source ?? '',
     row.device ?? '',
+    row.visit ?? '',
+    row.network ?? '',
+    row.flag ?? '',
   ]
+}
+
+// the client's crawler filter is easy to skip by posting here directly, so a
+// request that doesn't look like a browser is still stored but marked
+function getRequestFlag(userAgent: string | null)
+{
+  const isBrowser =
+    userAgent?.startsWith('Mozilla/') && !CRAWLER_USER_AGENT.test(userAgent)
+
+  return isBrowser ? '' : 'suspect'
+}
+
+// whether the event carries exactly the project & destination it takes
+function hasValidTarget({
+  event,
+  project,
+  destination,
+}: Record<AnalyticsQueryKey, string | null>)
+{
+  if (event === 'project_click')
+  {
+    return (
+      PROJECT_IDS.some((id) => id === project) &&
+      PROJECT_LINK_DESTINATIONS.some((kind) => kind === destination)
+    )
+  }
+
+  if (event === 'contact_click')
+  {
+    return (
+      project === null &&
+      CONTACT_LINK_DESTINATIONS.some((kind) => kind === destination)
+    )
+  }
+
+  return project === null && destination === null
 }
 
 // pages calls onRequest only for methods w/o their own handler, so this
@@ -84,23 +134,9 @@ export function onRequestPost({ request, env }: AnalyticsContext): Response
     !path ||
     !PUBLIC_ROUTES.some((route) => route.path === path) ||
     !event ||
-    !ANALYTICS_EVENT_TYPES.some((type) => type === event)
+    !ANALYTICS_EVENT_TYPES.some((type) => type === event) ||
+    !hasValidTarget(query)
   )
-  {
-    return new Response(null, { status: 400 })
-  }
-
-  if (event === 'project_click')
-  {
-    if (
-      !PROJECT_IDS.some((id) => id === project) ||
-      !PROJECT_LINK_DESTINATIONS.some((kind) => kind === destination)
-    )
-    {
-      return new Response(null, { status: 400 })
-    }
-  }
-  else if (project !== null || destination !== null)
   {
     return new Response(null, { status: 400 })
   }
@@ -115,6 +151,7 @@ export function onRequestPost({ request, env }: AnalyticsContext): Response
   const source = isPageView ? normalizeAnalyticsSource(query.source) : undefined
   const device = isPageView ? query.device : null
   const deviceType = ANALYTICS_DEVICE_TYPES.find((type) => type === device)
+  const visit = query.visit && VISIT_ID.test(query.visit) ? query.visit : null
 
   env.PAGE_VIEWS.writeDataPoint({
     blobs: buildAnalyticsBlobs({
@@ -127,6 +164,9 @@ export function onRequestPost({ request, env }: AnalyticsContext): Response
       destination,
       source,
       device: deviceType,
+      visit,
+      network: geo?.asOrganization,
+      flag: getRequestFlag(request.headers.get('User-Agent')),
     }),
   })
 
