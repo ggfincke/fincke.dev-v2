@@ -1,0 +1,8 @@
+# public/_redirects
+# cloudflare pages redirects: old resume urls -> the current resume pdf
+
+# the target is RESUME_PATH in src/content/assets/publicAssets.ts; rename both
+# together. 302 so browsers don't cache the hop forever if the file moves again
+/documents/resume.pdf           /documents/garrett_fincke_resume.pdf 302
+/documents/resume-master.pdf    /documents/garrett_fincke_resume.pdf 302
+/documents/resume-selected.pdf  /documents/garrett_fincke_resume.pdf 302

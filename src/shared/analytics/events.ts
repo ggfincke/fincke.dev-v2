@@ -11,9 +11,23 @@ export const ANALYTICS_EVENT_TYPES = [
   'page_view',
   'resume_click',
   'project_click',
+  'contact_click',
 ] as const
 
 export const PROJECT_LINK_DESTINATIONS = ['repo', 'live', 'extra'] as const
+
+// same strings as SocialLinkIcon in ~/shared/types/home, so a social link can
+// pass its icon straight through
+export const CONTACT_LINK_DESTINATIONS = [
+  'email',
+  'phone',
+  'github',
+  'linkedin',
+  'medium',
+  'instagram',
+  'twitter',
+  'youtube',
+] as const
 
 export const ANALYTICS_DEVICE_TYPES = [
   'desktop',
@@ -23,6 +37,7 @@ export const ANALYTICS_DEVICE_TYPES = [
 ] as const
 
 export type ProjectLinkDestination = (typeof PROJECT_LINK_DESTINATIONS)[number]
+export type ContactLinkDestination = (typeof CONTACT_LINK_DESTINATIONS)[number]
 export type AnalyticsDeviceType = (typeof ANALYTICS_DEVICE_TYPES)[number]
 
 export type AnalyticsEvent =
@@ -32,6 +47,11 @@ export type AnalyticsEvent =
       projectId: ProjectId
       destination: ProjectLinkDestination
     }
+  | { type: 'contact_click'; destination: ContactLinkDestination }
+
+// automation & js-rendering crawlers aren't visitors; the browser skips them &
+// the pages function flags them. short on purpose, this is not a bot database
+export const CRAWLER_USER_AGENT = /bot|crawl|spider|headless|lighthouse/i
 
 // one request's query fields; the property names are the wire keys
 export interface AnalyticsQuery
@@ -40,10 +60,13 @@ export interface AnalyticsQuery
   event: AnalyticsEvent['type']
   // project_click only
   project?: ProjectId
-  destination?: ProjectLinkDestination
+  // project_click & contact_click
+  destination?: ProjectLinkDestination | ContactLinkDestination
   // page_view only
   source?: string
   device?: AnalyticsDeviceType
+  // every event; the tab's visit id, left off when the browser can't keep one
+  visit?: string
 }
 
 export type AnalyticsQueryKey = keyof AnalyticsQuery
@@ -57,6 +80,7 @@ export const ANALYTICS_QUERY_KEYS = [
   'destination',
   'source',
   'device',
+  'visit',
 ] as const satisfies readonly AnalyticsQueryKey[]
 
 // serializes the fields an event carries; unset fields are left off the url
