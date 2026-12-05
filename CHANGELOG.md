@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.4] - 2026-12-05
+
+### Added
+
+- Tracked contact clicks from the social links, the phone reveal and the About email link
+- Grouped each visit's analytics events with a per-tab visit id, and added `?notrack` to stop counting a browser
+- Recorded the visitor's network on page views and flagged requests that don't come from a browser
+- Added `scripts/analytics_report.py` for analytics reports and monthly exports past the three-month retention
+
+### Changed
+
+- Pointed the resume PDF's fincke.dev link at `?utm_source=resume` so visits from it get a source
+
+### Fixed
+
+- Redirected old resume URLs (`resume.pdf`, `resume-master.pdf`, `resume-selected.pdf`) to the current resume
+
 ## [2.13.3] - 2026-12-03
 
 ### Changed
