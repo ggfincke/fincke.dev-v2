@@ -63,6 +63,12 @@ export const DEPLOYMENT_PUBLIC_ASSETS = deepFreeze([
     source: 'Cloudflare Pages response headers',
   },
   {
+    path: '/_redirects',
+    category: 'deployment',
+    storage: 'public',
+    source: 'Cloudflare Pages redirects',
+  },
+  {
     path: '/_routes.json',
     category: 'deployment',
     storage: 'public',

@@ -14,8 +14,14 @@ import * as analyticsFunction from '../functions/api/analytics'
 type AnalyticsContext = Parameters<typeof analyticsFunction.onRequestPost>[0]
 type AnalyticsHandler = (context: AnalyticsContext) => Response
 
-const GEO = { country: 'US', regionCode: 'PA', city: 'Pittsburgh' }
+const GEO = {
+  country: 'US',
+  regionCode: 'PA',
+  city: 'Pittsburgh',
+  asOrganization: 'Comcast Cable',
+}
 const PROJECT_ID = PROJECT_IDS[0]
+const VISIT_ID = '3f2b8c1e-5d4a-4e7b-9c6f-0a1b2c3d4e5f'
 const QUERY_PAGE_VIEW = 'path=/projects&event=page_view&source=x&device=mobile'
 
 const DESKTOP_USER_AGENT =
@@ -73,6 +79,8 @@ interface Visit
   userAgent?: string
   webdriver?: boolean
   prerendering?: boolean
+  // the tab already holds this visit id; w/o it there is no sessionStorage
+  visitId?: string
 }
 
 // loads the real client as a production page would: fresh module state,
@@ -83,6 +91,7 @@ async function visit({
   userAgent = DESKTOP_USER_AGENT,
   webdriver = false,
   prerendering = false,
+  visitId,
 }: Visit)
 {
   const location = new URL(href)
@@ -97,16 +106,17 @@ async function visit({
 
   vi.resetModules()
   vi.stubEnv('PROD', true)
-  vi.stubGlobal('window', { location })
+  const storage = visitId ? { sessionStorage: { getItem: () => visitId } } : {}
+  vi.stubGlobal('window', { location, ...storage })
   vi.stubGlobal('document', page)
   vi.stubGlobal('navigator', { userAgent, webdriver, maxTouchPoints: 0 })
   vi.stubGlobal('fetch', (input: string, init: RequestInit) =>
   {
-    // a browser resolves the relative url & adds the Origin header itself
+    // a browser resolves the relative url & adds Origin & User-Agent itself
     sent.push(
       new Request(new URL(input, location.origin), {
         ...init,
-        headers: { Origin: location.origin },
+        headers: { Origin: location.origin, 'User-Agent': userAgent },
       })
     )
     return Promise.resolve(new Response(null, { status: 204 }))
@@ -129,7 +139,8 @@ afterEach(() =>
 })
 
 // blob order below is the stored layout: path, country, region, city, event,
-// project, destination, source, device (blob1 to blob9)
+// project, destination, source, device, visit, network, flag (blob1 to blob12).
+// requests built here carry no user agent, so the function flags them suspect
 describe('analytics function', () =>
 {
   it('stores a page view w/ geo, source & device', () =>
@@ -152,6 +163,9 @@ describe('analytics function', () =>
         '',
         'linkedin.com',
         'mobile',
+        '',
+        'Comcast Cable',
+        'suspect',
       ],
     ])
   })
@@ -166,7 +180,20 @@ describe('analytics function', () =>
 
     expect(response.status).toBe(204)
     expect(blobs).toEqual([
-      ['/', '', '', '', 'project_click', PROJECT_ID, 'repo', '', ''],
+      [
+        '/',
+        '',
+        '',
+        '',
+        'project_click',
+        PROJECT_ID,
+        'repo',
+        '',
+        '',
+        '',
+        '',
+        'suspect',
+      ],
     ])
   })
 
@@ -226,6 +253,7 @@ describe('analytics client -> function contract', () =>
       href: `${SITE_ORIGIN}/Projects/`,
       referrer: 'https://www.linkedin.com/feed/',
       userAgent: IPHONE_USER_AGENT,
+      visitId: VISIT_ID,
     })
     // keyed by type so a new event type can't ship w/o a sample here
     const events: Record<AnalyticsEvent['type'], AnalyticsEvent> = {
@@ -236,13 +264,14 @@ describe('analytics client -> function contract', () =>
         projectId: PROJECT_ID,
         destination: 'live',
       },
+      contact_click: { type: 'contact_click', destination: 'linkedin' },
     }
 
     Object.values(events).forEach((event) => trackAnalyticsEvent(event))
     const stored = sent.map((clientRequest) => send(clientRequest))
 
     expect(stored.map(({ response }) => response.status)).toEqual([
-      204, 204, 204,
+      204, 204, 204, 204,
     ])
     expect(stored.flatMap(({ blobs }) => blobs)).toEqual([
       [
@@ -255,9 +284,52 @@ describe('analytics client -> function contract', () =>
         '',
         'linkedin.com',
         'mobile',
+        VISIT_ID,
+        'Comcast Cable',
+        '',
       ],
-      ['/projects', '', '', '', 'resume_click', '', '', '', ''],
-      ['/projects', '', '', '', 'project_click', PROJECT_ID, 'live', '', ''],
+      [
+        '/projects',
+        '',
+        '',
+        '',
+        'resume_click',
+        '',
+        '',
+        '',
+        '',
+        VISIT_ID,
+        '',
+        '',
+      ],
+      [
+        '/projects',
+        '',
+        '',
+        '',
+        'project_click',
+        PROJECT_ID,
+        'live',
+        '',
+        '',
+        VISIT_ID,
+        '',
+        '',
+      ],
+      [
+        '/projects',
+        '',
+        '',
+        '',
+        'contact_click',
+        '',
+        'linkedin',
+        '',
+        '',
+        VISIT_ID,
+        '',
+        '',
+      ],
     ])
   })
 
@@ -298,7 +370,20 @@ describe('analytics client -> function contract', () =>
     expect(sent).toHaveLength(1)
     expect(sent[0].url).not.toContain('private')
     expect(send(sent[0]).blobs).toEqual([
-      ['/', 'US', 'PA', 'Pittsburgh', 'page_view', '', '', source, 'desktop'],
+      [
+        '/',
+        'US',
+        'PA',
+        'Pittsburgh',
+        'page_view',
+        '',
+        '',
+        source,
+        'desktop',
+        '',
+        'Comcast Cable',
+        '',
+      ],
     ])
   })
 
@@ -343,6 +428,9 @@ describe('analytics client -> function contract', () =>
           '',
           'direct/unknown',
           'desktop',
+          '',
+          'Comcast Cable',
+          '',
         ],
       ],
     ])

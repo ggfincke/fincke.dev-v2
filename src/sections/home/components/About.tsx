@@ -3,6 +3,7 @@
 
 import { getTechnologyColor, getTechnologyTerms } from '~/content/technologies'
 import { ABOUT_CONTENT, ABOUT_HIGHLIGHTS } from '~/content/home'
+import { trackAnalyticsEvent } from '~/shared/analytics/track-event'
 import { InlineLink } from '~/shared/components/ui/InlineLink'
 import { ANIMATION_DELAYS } from '~/shared/utils/animationConfig'
 import { buildTermPattern, highlightText } from '~/shared/utils/textHighlight'
@@ -47,7 +48,12 @@ export function About()
       ))}
       <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] short-landscape:hidden">
         {ABOUT_CONTENT.contact.prefix}
-        <InlineLink href={`mailto:${ABOUT_CONTENT.email}`}>
+        <InlineLink
+          href={`mailto:${ABOUT_CONTENT.email}`}
+          onClick={() =>
+            trackAnalyticsEvent({ type: 'contact_click', destination: 'email' })
+          }
+        >
           {ABOUT_CONTENT.email}
         </InlineLink>
         {ABOUT_CONTENT.contact.suffix}

@@ -43,6 +43,7 @@ fincke.dev-v2/
 │   ├── assets/                  # Runtime images
 │   ├── documents/               # Resume PDFs and retained docs
 │   ├── _headers                 # Cloudflare Pages response headers
+│   ├── _redirects               # Old resume URLs -> current resume PDF
 │   ├── _routes.json             # Paths that invoke the Pages Function
 │   ├── favicon.ico
 │   ├── robots.txt
@@ -162,7 +163,7 @@ Project, work, and education IDs are contract-tested against their authored arra
 
 `main` is the integration branch. `prod` is the production branch and should be the Cloudflare production deployment source. The latest stable `v*` tag moves `prod` to the tagged tree with no review step: a fast-forward when `prod` is an ancestor of the tag, otherwise a promotion merge commit when `prod`'s tree matches an ancestor of the tag. Any other `prod` history is refused. Older stable tags publish a release without moving `prod` or taking the Latest label, and prerelease tags create GitHub prereleases without moving production.
 
-`bun run build` writes a static bundle to `dist/`. The site is hosted on Cloudflare Pages, and two parts of it depend on that host. `functions/api/analytics.ts` is a Pages Function that records page views and clicks, reached only through the `/api/analytics` path listed in `public/_routes.json`. `public/_headers` sets the security headers and the long-lived caching for hashed files under `/static`. Any other static host can serve `dist/`, but it records no analytics and sends none of those headers. The Hosting and Analytics sections of `docs/architecture.md` cover both.
+`bun run build` writes a static bundle to `dist/`. The site is hosted on Cloudflare Pages, and three parts of it depend on that host. `functions/api/analytics.ts` is a Pages Function that records page views and clicks, reached only through the `/api/analytics` path listed in `public/_routes.json`. `public/_headers` sets the security headers and the long-lived caching for hashed files under `/static`. `public/_redirects` sends old resume URLs to the current resume PDF. Any other static host can serve `dist/`, but it records no analytics and applies none of those headers or redirects. The Hosting and Analytics sections of `docs/architecture.md` cover them.
 
 The Cloudflare zone has one custom WAF rule, `Only USA`, that challenges every request from outside the United States on every path, so visitors and automated checkers outside the US get a challenge page before the site.
 

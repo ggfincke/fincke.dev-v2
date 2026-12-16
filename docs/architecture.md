@@ -27,7 +27,7 @@ React, React DOM, and React Router DOM at runtime; TypeScript, Vite, Tailwind CS
 
 ### Hosting
 
-Cloudflare Pages builds `prod` and serves `dist/`. Two files in `public/` configure it: `_routes.json` sends only `/api/analytics` to the Pages Function (see Analytics below), and `_headers` sets response headers for the static files.
+Cloudflare Pages builds `prod` and serves `dist/`. Three files in `public/` configure it: `_routes.json` sends only `/api/analytics` to the Pages Function (see Analytics below), `_headers` sets response headers for the static files, and `_redirects` sends old resume URLs (`/documents/resume.pdf`, `resume-master.pdf`, and `resume-selected.pdf`) to the current resume with a 302. The redirect target is `RESUME_PATH` in `src/content/assets/publicAssets.ts`, so a rename changes both.
 
 `_headers` puts a Content Security Policy, `X-Content-Type-Options: nosniff`, a referrer policy, and a permissions policy on every static response, and one-year immutable caching on `/static/*` only. `/static` is Vite's `build.assetsDir`, so every file in it has a content hash in its name; never put an unhashed file in `public/static`, and note that a missing path under `/static` returns the SPA shell with the immutable header. The policy allows only same-origin scripts, styles, images, and fetches, so a new third-party origin or an inline script needs a `_headers` change first. The rules do not apply to the Pages Function response, and `vite preview` ignores the file, so check header changes on a Pages preview deploy.
 
@@ -234,7 +234,7 @@ The site records first-party page views and clicks in a Cloudflare Analytics Eng
 ### Modules
 
 - `src/shared/analytics/events.ts`
-  The wire contract: `ANALYTICS_ENDPOINT` (`/api/analytics`), the event types, the allowed project link destinations and device types, and `ANALYTICS_QUERY_KEYS` with the `buildAnalyticsQuery` / `readAnalyticsQuery` pair that the browser and the function both go through
+  The wire contract: `ANALYTICS_ENDPOINT` (`/api/analytics`), the event types, the allowed project link and contact destinations and device types, `CRAWLER_USER_AGENT`, and `ANALYTICS_QUERY_KEYS` with the `buildAnalyticsQuery` / `readAnalyticsQuery` pair that the browser and the function both go through
 - `src/shared/analytics/source.ts`
   `normalizeAnalyticsSource`, the source-label validation shared by both sides
 - `src/shared/analytics/track-event.ts`
@@ -252,16 +252,36 @@ The site records first-party page views and clicks in a Cloudflare Analytics Eng
   Sent by the resume link in `JobHistory.tsx`
 - `project_click`
   Sent by `ProjectLinks.tsx` and `FeaturedProjectCard.tsx` with the project id and a destination of `repo`, `live`, or `extra`
+- `contact_click`
+  Sent by `SocialLinks.tsx` for each URL-backed social link, with the link's icon as the destination (`email`, `github`, `linkedin`, `medium`, `instagram`, `twitter`, or `youtube`), and by its phone button with `phone` when it reveals the number (hiding it sends nothing). The email link in the `About.tsx` paragraph sends `email`.
+
+Every event also carries the visit id described below.
 
 ### Client
 
-`trackAnalyticsEvent` sends only from a production build running on `SITE_ORIGIN`, for a path that matches a public route. It sends nothing when `navigator.webdriver` is set or the user agent looks like a crawler or headless browser, and a prerendered page holds its event until `prerenderingchange`. The request is a `POST` with the fields in the query string and no body, credentials, or referrer.
+`trackAnalyticsEvent` sends only from a production build running on `SITE_ORIGIN`, for a path that matches a public route. It sends nothing when `navigator.webdriver` is set, the user agent looks like a crawler or headless browser, or the browser has opted out, and a prerendered page holds its event until `prerenderingchange`. The request is a `POST` with the fields in the query string and no body, credentials, or referrer.
+
+The visit id is a random UUID from `crypto.randomUUID()`, created on the first send and kept in `sessionStorage` under `analytics-visit`, so it lasts as long as the tab and is not a cookie. Only the `page_view` carries location and source, so the visit id is what joins a click to the page view that brought the visitor in. When storage or `crypto` is unavailable, the event goes out without one.
+
+To stop counting a browser (the owner's own visits, for example), open any page with `?notrack`. That stores `analytics-opt-out` in `localStorage`, and the browser sends nothing from then on; `?notrack=0` removes it and resumes counting. If the storage write fails, `?notrack` still applies to that page load.
 
 The source is fixed at page load: a valid `utm_source` wins, then the referrer hostname (`http`, `https`, or `android-app` referrers, with a leading `www.` dropped), with `internal` for a referrer on this site and `direct/unknown` otherwise. The device type is `desktop`, `mobile`, `tablet`, or `unknown`, read from the user agent. Anything thrown while resolving the source or sending is swallowed, and the response is never read, so analytics cannot break rendering.
 
+### Source Tags
+
+Almost every view recorded so far is `direct/unknown`, because a link opened from the resume PDF, an email, or a mobile app arrives with no referrer. Links handed out on purpose should carry a `utm_source` so those visits get a source:
+
+- `resume` for the resume PDF, `cover-letter` for cover letters
+- `github` and `linkedin` for the profile links
+- `resume-<company>` for a resume tailored to one company, e.g. `resume-acme`
+
+A tag has to match `SOURCE_TAG` in `src/shared/analytics/source.ts` (lowercase letters, digits, `-` and `_`, up to 64 characters); anything else is ignored and the referrer is used instead.
+
 ### Function
 
-The function answers anything other than `POST` with 405 and `Allow: POST`. A `POST` gets 403 unless both the request URL origin and the `Origin` header equal `SITE_ORIGIN`, then 400 for an unknown path, event, project id, or destination (or a project or destination on an event that takes none), then 503 when the `PAGE_VIEWS` binding is missing. Otherwise it writes one data point and returns 204.
+The function answers anything other than `POST` with 405 and `Allow: POST`. A `POST` gets 403 unless both the request URL origin and the `Origin` header equal `SITE_ORIGIN`, then 400 for an unknown path or event. Each event then gets its own check, also 400 on failure: `project_click` needs a known project id and a `repo`, `live`, or `extra` destination; `contact_click` needs a destination from `CONTACT_LINK_DESTINATIONS` and no project; any other event must carry neither a project nor a destination. Then it returns 503 when the `PAGE_VIEWS` binding is missing. Otherwise it writes one data point and returns 204.
+
+An invalid `source` or `visit` is stored as empty rather than rejected. A `page_view` also records the network it came from, `request.cf.asOrganization` (an ISP, a company, or a hosting provider). Any event is flagged `suspect` when its `User-Agent` header is missing, does not start with `Mozilla/`, or matches `CRAWLER_USER_AGENT`, the same pattern the client uses to skip crawlers. The client's check is easy to bypass by posting to the endpoint directly, so this is the server-side half. Suspect requests are still stored and still get 204, so filter on the flag when counting.
 
 `PAGE_VIEWS` is an Analytics Engine binding set in the Pages dashboard for the production environment only; the repo has no Wrangler config. Preview deploys and local servers record nothing, because the client does not send off the production origin and the function rejects other origins.
 
@@ -269,30 +289,37 @@ The endpoint is public and unauthenticated, and the `Origin` check only stops br
 
 ### Stored Layout
 
-Each data point is nine blobs, built in one place by `buildAnalyticsBlobs`. Queries read them by position, so the order never changes and new fields go on the end. Unset fields are stored as empty strings.
+Each data point is twelve blobs, built in one place by `buildAnalyticsBlobs`. Queries read them by position, so the order never changes and new fields go on the end. Unset fields are stored as empty strings. Rows written before `blob10` to `blob12` existed read back with those three empty.
 
-| Column  | Field       | Set on          | Value                                           |
-| ------- | ----------- | --------------- | ----------------------------------------------- |
-| `blob1` | path        | every event     | Public route path, `/` or `/projects`           |
-| `blob2` | country     | `page_view`     | `request.cf.country`                            |
-| `blob3` | region code | `page_view`     | `request.cf.regionCode`                         |
-| `blob4` | city        | `page_view`     | `request.cf.city`                               |
-| `blob5` | event       | every event     | `page_view`, `resume_click`, or `project_click` |
-| `blob6` | project     | `project_click` | Project id from `PROJECT_IDS`                   |
-| `blob7` | destination | `project_click` | `repo`, `live`, or `extra`                      |
-| `blob8` | source      | `page_view`     | Normalized source label                         |
-| `blob9` | device      | `page_view`     | `desktop`, `mobile`, `tablet`, or `unknown`     |
+| Column   | Field       | Set on                           | Value                                                                                                        |
+| -------- | ----------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `blob1`  | path        | every event                      | Public route path, `/` or `/projects`                                                                        |
+| `blob2`  | country     | `page_view`                      | `request.cf.country`                                                                                         |
+| `blob3`  | region code | `page_view`                      | `request.cf.regionCode`                                                                                      |
+| `blob4`  | city        | `page_view`                      | `request.cf.city`                                                                                            |
+| `blob5`  | event       | every event                      | `page_view`, `resume_click`, `project_click`, or `contact_click`                                             |
+| `blob6`  | project     | `project_click`                  | Project id from `PROJECT_IDS`                                                                                |
+| `blob7`  | destination | `project_click`, `contact_click` | `repo`, `live`, or `extra` for a project click; a value from `CONTACT_LINK_DESTINATIONS` for a contact click |
+| `blob8`  | source      | `page_view`                      | Normalized source label                                                                                      |
+| `blob9`  | device      | `page_view`                      | `desktop`, `mobile`, `tablet`, or `unknown`                                                                  |
+| `blob10` | visit       | every event                      | The visit id when it is a lowercase UUID, else empty                                                         |
+| `blob11` | network     | `page_view`                      | `request.cf.asOrganization`, else empty                                                                      |
+| `blob12` | flag        | every event                      | `suspect` when the request does not look like a browser, else empty                                          |
 
 ### Retention and Export
 
-Analytics Engine keeps data for three months, and nothing in this repo exports or rolls it up. To keep history, run a manual export through the [Analytics Engine SQL API](https://developers.cloudflare.com/analytics/analytics-engine/sql-api/) about once a month and store the file outside the repo. It needs an API token with the Account Analytics Read permission. `SHOW TABLES` as the query lists the dataset name.
+Analytics Engine keeps data for three months. `scripts/analytics_report.py` (Python standard library only, run with uv) reads the `fincke_page_views` dataset through the [Analytics Engine SQL API](https://developers.cloudflare.com/analytics/analytics-engine/sql-api/) for both the report and the monthly export:
 
 ```bash
-curl "https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/analytics_engine/sql" \
-  --header "Authorization: Bearer <API_TOKEN>" \
-  --data "SELECT timestamp, blob1, blob2, blob3, blob4, blob5, blob6, blob7, blob8, blob9, _sample_interval FROM <DATASET> WHERE timestamp > NOW() - INTERVAL '31' DAY ORDER BY timestamp FORMAT JSONEachRow" \
-  > page-views.jsonl
+uv run scripts/analytics_report.py                 # same as: report --days 30
+uv run scripts/analytics_report.py report --days 7
+uv run scripts/analytics_report.py export          # ~/.local/share/fincke-dev-analytics
+uv run scripts/analytics_report.py export --dir <dir>
 ```
+
+The report covers views and visits by location, source, device, and network; clicks; direct hits on the resume PDF from Cloudflare zone analytics for `fincke.dev`, which never reach the Function because `_routes.json` only routes `/api/analytics`; and a cross-check of the counts against Cloudflare Web Analytics. Suspect rows are left out of the totals and breakdowns and listed in their own section. The export writes one file per calendar month, `page-views-YYYY-MM.jsonl`, outside the repo. A finished month's file is written once and never overwritten, and the current month's file is rewritten on every run, so it is safe to run on a timer. Run it at least once a month to keep history past three months.
+
+The script reads `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` from the environment, falling back to `KEY=VALUE` lines in `~/.config/cloudflare/credentials`. A read-only token is enough: Account Analytics Read for the dataset and Web Analytics, plus Zone Read and Zone Analytics Read for the PDF hits.
 
 Rows can be sampled, so count events with `SUM(_sample_interval)`, not `COUNT()`.
 

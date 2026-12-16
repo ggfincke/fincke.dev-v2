@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import type { SocialLink } from '~/shared/types'
 import { SOCIAL_LINKS, SOCIAL_LINKS_CONTENT } from '~/content/home'
+import { trackAnalyticsEvent } from '~/shared/analytics/track-event'
 import { IconLink } from '~/shared/components/ui/IconLink'
 import {
   EmailIcon,
@@ -82,12 +83,22 @@ function PhoneRevealButton()
     }
   }, [revealed])
 
+  // only a reveal counts as a contact click; hiding the number again doesn't
+  function handleToggle()
+  {
+    if (!revealed)
+    {
+      trackAnalyticsEvent({ type: 'contact_click', destination: 'phone' })
+    }
+    setRevealed((current) => !current)
+  }
+
   return (
     <div ref={containerRef}>
       <button
         ref={buttonRef}
         type="button"
-        onClick={() => setRevealed((current) => !current)}
+        onClick={handleToggle}
         aria-label={
           revealed
             ? SOCIAL_LINKS_CONTENT.hidePhoneLabel
@@ -146,6 +157,12 @@ export function SocialLinks()
             href={link.url}
             label={link.label}
             openInNewTab={link.openInNewTab}
+            onClick={() =>
+              trackAnalyticsEvent({
+                type: 'contact_click',
+                destination: link.icon,
+              })
+            }
             className={`${TOUCH_TARGET_CLASSES} text-[var(--muted)] transition hover:text-[var(--accent)]`}
           >
             <Icon />
