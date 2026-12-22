@@ -19,7 +19,7 @@ React, React DOM, and React Router DOM at runtime; TypeScript, Vite, Tailwind CS
 - `src/shared/routing/publicRoutes.ts`
   Canonical site origin, public route paths, slugs, and per-route `<head>` copy consumed by the React router, the Vite build, and script manifest helpers
 - `vite.config.ts` (`githubReleases`)
-  On production builds, resolves each GitHub-linked project's newest release via `scripts/lib/githubReleases.ts` (set `GITHUB_TOKEN` to raise API limits) and injects it as `__GITHUB_RELEASES__`; `src/shared/utils/githubReleases.ts` reads it for tagline versions and the archive's version badge, falling back to each project's authored `version`
+  On production builds, resolves each GitHub-linked project's newest release via `scripts/lib/githubReleases.ts` (set `GITHUB_TOKEN` to raise API limits) and injects it as `__GITHUB_RELEASES__`; `src/shared/utils/githubReleases.ts` reads it for tagline versions and the archive's version badge, falling back to each project's authored `version`. In a build, this repo's own version comes from `package.json`.
 - `vite.config.ts` (`routeHeadPages`)
   Writes each route's `head` metadata into the built HTML via `scripts/lib/routeHtml.ts`: home into `index.html` itself and every other route into `<slug>.html` (e.g. `projects.html`), so link previews and crawlers see route-specific title/description/canonical tags. Cloudflare and `vite preview` serve it at the bare path. A route listed in `LAZY_ROUTE_MODULES` also gets a `modulepreload` link for its page chunk, so a direct visit to `/projects` fetches the archive chunk alongside the entry script.
 - `src/shared/hooks/useRouteHead.ts`
@@ -27,9 +27,9 @@ React, React DOM, and React Router DOM at runtime; TypeScript, Vite, Tailwind CS
 
 ### Hosting
 
-Cloudflare Pages builds `prod` and serves `dist/`. Three files at the root of `public/` configure it: `_routes.json` sends only `/api/analytics` to the Pages Function (see Analytics below), `_headers` sets response headers for the static files, and `_redirects` sends old resume URLs (`/documents/resume.pdf`, `resume-master.pdf`, and `resume-selected.pdf`) to the current resume with a 302. The redirect target is `RESUME_PATH` in `src/content/assets/publicAssets.ts`, so a rename changes both.
+Cloudflare Pages builds `prod` and serves `dist/`. Three files at the root of `public/` configure it: `_routes.json` sends only `/api/analytics` to the Pages Function (see Analytics below), `_headers` sets response headers for the static files, and `_redirects` sends old resume URLs (`/documents/resume.pdf`, `resume-master.pdf`, and `resume-selected.pdf`) to the current resume with a 302. The redirect target is `RESUME_PATH` in `src/content/assets/publicAssets.ts`; a rename also changes `_headers` and the resume link in `index.html`.
 
-`_headers` puts a Content Security Policy, `X-Content-Type-Options: nosniff`, a referrer policy, and a permissions policy on every static response, and one-year immutable caching on `/static/*` only. `/static` is Vite's `build.assetsDir`, so every file in it has a content hash in its name except `404.html`, which makes Pages answer a missing `/static` file with an uncached 404 instead of the SPA shell; never put another unhashed file in `public/static`. The policy allows only same-origin scripts, styles, images, and fetches, so a new third-party origin or an inline script needs a `_headers` change first. The rules do not apply to the Pages Function response. `vite preview` sends the `/*` block on every path and refuses to start if that block has no Content Security Policy, so check the other rules on a Pages preview deploy.
+`_headers` puts a Content Security Policy, `X-Content-Type-Options: nosniff`, a referrer policy, and a permissions policy on every static response, and one-year immutable caching on `/static/*` only. `/static` is Vite's `build.assetsDir`, so every file in it has a content hash in its name except `404.html`, which makes Pages answer a missing `/static` file with an uncached 404 instead of the SPA shell; never put another unhashed file in `public/static`. The policy allows only same-origin scripts, styles, images, and fetches, plus the Cloudflare Web Analytics beacon that Pages injects (scripts from `static.cloudflareinsights.com`, connections to `cloudflareinsights.com`), so any other third-party origin or an inline script needs a `_headers` change first. The rules do not apply to the Pages Function response. `vite preview` sends the `/*` block on every path and refuses to start if that block has no Content Security Policy, so check the other rules on a Pages preview deploy.
 
 The three PDFs get only the policy's `frame-ancestors` part, because Safari before 17.6 applies the rest to its own PDF viewer. Each is listed by exact path below the `/*` block, so a new or renamed PDF needs its own entry, and a test fails without it. A `/*.pdf` wildcard would also match missing PDFs, which get the app's HTML and need the full policy.
 
@@ -170,7 +170,7 @@ Typed contracts live under `src/shared/types/`.
 - `src/shared/utils/projectLinks.ts`
   Shared link-label logic for project actions
 - `src/shared/utils/interaction.ts`
-  Nested click/key handling helpers for desktop archive row interactions
+  Tells a click on an archive row or card itself from one on a nested control or tooltip, or one that ends a text selection
 - `src/shared/utils/breakpoints.ts`
   Shared breakpoint media queries, written in rem so they follow the visitor's default font size. The `short-desktop` and `short-landscape` queries are mirrored by custom variants in `src/styles/globals.css`.
 - `src/shared/utils/animationConfig.ts`
@@ -273,13 +273,13 @@ The source is fixed at page load: a valid `utm_source` wins, then the referrer h
 
 ### Source Tags
 
-Almost every view recorded so far is `direct/unknown`, because a link opened from the resume PDF, an email, or a mobile app arrives with no referrer. Links handed out on purpose should carry a `utm_source` so those visits get a source:
+A link opened from a PDF, an email, or a mobile app usually arrives with no referrer and is recorded as `direct/unknown`. Links handed out on purpose should carry a `utm_source` so those visits get a source, as the site link in the resume PDF already does:
 
 - `resume` for the resume PDF, `cover-letter` for cover letters
 - `github` and `linkedin` for the profile links
 - `resume-<company>` for a resume tailored to one company, e.g. `resume-acme`
 
-A tag has to match `SOURCE_TAG` in `src/shared/analytics/source.ts` (lowercase letters, digits, `-` and `_`, up to 64 characters); anything else is ignored and the referrer is used instead.
+A tag has to match `SOURCE_TAG` in `src/shared/analytics/source.ts` (lowercase letters, digits, `-` and `_`, starting with a letter or digit, up to 64 characters) once it is trimmed, lowercased, and stripped of a leading `www.`; a hostname is accepted too. Anything else is ignored and the referrer is used instead.
 
 ### Function
 
@@ -289,7 +289,7 @@ An invalid `source` or `visit` is stored as empty rather than rejected. A `page_
 
 `PAGE_VIEWS` is an Analytics Engine binding set in the Pages dashboard for the production environment only; the repo has no Wrangler config. Preview deploys and local servers record nothing, because the client does not send off the production origin and the function rejects other origins.
 
-The endpoint is public and unauthenticated, and the `Origin` check only stops browsers on other sites, so counts can be forged. Treat them as directional.
+The endpoint is public and unauthenticated, and the `Origin` check only stops browsers on other sites, so counts can be forged. Treat them as directional. Cloudflare also rate-limits `POST /api/analytics`; that rule is set in the Cloudflare dashboard, not in this repo.
 
 ### Stored Layout
 
@@ -337,13 +337,14 @@ Rows can be sampled, so count events with `SUM(_sample_interval)`, not `COUNT()`
 - `bun run lint`
 - `bun run typecheck`
 - `bun run test`
+- `bun run test:report`
 - `bun run validate-assets`
 - `bun run bundle`
 - `bun run build`
 - `bun run ci:check`
 - `bun run browser:check`
 
-`ci:check` is the primary CI/release gate. It runs each expensive concern once: formatting, linting, type checking, tests, asset validation, and production bundling.
+`ci:check` is the primary CI/release gate. It runs each expensive concern once: formatting, linting, type checking, tests, asset validation, and production bundling. CI runs `test:report` as its own step before it, because Bun does not bring uv; the release workflow does not run it.
 
 `typecheck` builds four project references: `tsconfig.app.json` (`src/`), `tsconfig.node.json` (`scripts/` and `vite.config.ts`), `tsconfig.functions.json` (`functions/`), and `tsconfig.test.json` (`tests/` and `vitest.config.ts`). ESLint covers the same files plus `eslint.config.js` and `packages/**/*.js`. The local lint rules and the Prettier config live in `packages/eslint-config` and `packages/prettier-config` and are imported by path, from `eslint.config.js` and the `prettier` key in `package.json`.
 
@@ -428,6 +429,13 @@ Internal audits may reference public docs, but the maintained copy belongs in
 - `v*` tags
   Release intent; the release workflow validates the tag and moves `prod` directly for the latest stable tag
 
+To cut a release:
+
+1. On a branch, add a `## [X.Y.Z]` section with notes to `CHANGELOG.md`, then run `bun pm version patch --no-git-tag-version` (or `minor`, `major`). The `version` hook refuses the bump without that section. Without the flag, Bun also commits and tags on the branch; the squash merge leaves that commit off `main`, so the release workflow rejects the tag.
+2. If the site's look changed, recapture the portfolio screenshot, `public/assets/projects/images/portfoliov2.webp`.
+3. Open a pull request and squash-merge it into `main`.
+4. Put an annotated tag on the squash commit (`git tag -a vX.Y.Z -m vX.Y.Z <commit>`) and push the tag.
+
 The release workflow has two jobs. `verify` holds a read-only token: it checks that the tag is reachable from `main`, runs the release preflight (strict semver `vX.Y.Z` or `vX.Y.Z-<prerelease>` syntax, tag equal to the `package.json` version, a `## [version]` changelog section with notes), then installs and runs `ci:check`. `publish` holds the write token and runs no installs or project scripts: it confirms the tag still resolves to the verified commit, promotes, and creates the GitHub release from the verified notes.
 
 Promotion applies only to the newest stable tag on `main`, read from the remote at decision time. If `prod` is an ancestor of the tag it fast-forwards. If `prod` has different history but its tree equals the tree of an ancestor of the tag, the workflow pushes a two-parent promotion commit carrying the tag's tree. Any other `prod` history is refused, and nothing is force-pushed. A rejected push is re-evaluated against the updated remote once. If `prod` already contains the tag but has a different tree, nothing moves and the release does not take the Latest label. Older stable tags publish without moving `prod` or taking the Latest label; prerelease tags create GitHub prereleases without moving `prod`.
@@ -438,14 +446,16 @@ Tests live under `tests/` and intentionally stay small for a portfolio site.
 The Vitest suite runs in Node and covers only high-signal contracts:
 
 - authored content IDs, featured ordering, date ranges, and explicit project link/media availability
-- canonical technology registry coverage and aliases
+- unique technology ids, labels, and aliases, and alias lookup
 - project selectors and view-model derivation
 - structured date and static-prose highlighting helpers
-- asset validation and external-link policy helpers
+- asset validation, the redirects for old resume URLs, the header rule for each PDF, and external-link policy helpers
 - release preflight: literal changelog heading match, fenced code blocks, tag syntax, and tag/manifest agreement
-- archive sort comparators and sort-state transitions
+- archive sort comparators, sort-state transitions, and sort URL parameters
 - the analytics function's responses and the client-to-function contract, including the stored blob layout
 - reports and autofixes of the local lint rules
+
+`tests/test_analytics_report.py` covers the analytics export with Python's `unittest`, with the clock, folders, and network faked. `bun run test:report` runs it.
 
 ## Current Directory Map
 
