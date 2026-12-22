@@ -725,7 +725,7 @@ export const projects = deepFreeze([
       order: 1,
       shortTagline: 'Swim training for iOS',
       thumbnailPath: '/assets/projects/thumbs/swimmatev2.webp',
-      thumbnailFocus: '30% 22%',
+      thumbnailFocus: '30% 34%',
     },
     contentStatus: {
       links: {
@@ -769,7 +769,8 @@ export const projects = deepFreeze([
     imagePath: '/assets/projects/images/swimmatev2.webp',
     imageWidth: 1600,
     imageHeight: 1780,
-    imageAlt: 'SwimMate v2 full-stack platform screenshot',
+    imageAlt:
+      'SwimMate on an iPhone and an Apple Watch with sample data. The phone shows the Threshold 100s workout, 2,400 yards, with a lane line colored by effort. The watch shows swim metrics: 46:24 elapsed, 2,400 yards, 96 laps, 148 bpm, 412 calories and a 1:56 pace per 100 yards.',
   },
   {
     id: 'portfolio-website-v2',
@@ -814,7 +815,7 @@ export const projects = deepFreeze([
     ],
     imagePath: '/assets/projects/images/portfoliov2.webp',
     imageWidth: 1600,
-    imageHeight: 1034,
+    imageHeight: 1033,
     imageAlt: 'Portfolio website v2 screenshot',
     repoUrl: 'https://github.com/ggfincke/fincke.dev-v2',
     liveUrl: 'https://fincke.dev',
@@ -979,10 +980,10 @@ export const projects = deepFreeze([
       'reverse-engineering',
     ],
     imagePath: '/assets/projects/images/ff7-decomp.webp',
-    imageWidth: 706,
-    imageHeight: 630,
+    imageWidth: 1400,
+    imageHeight: 1256,
     imageAlt:
-      'Sample output from asm-differ, the side-by-side MIPS diff tool used on this project',
+      'Side-by-side asm-differ output for a Final Fantasy VII world map function, with the original MIPS assembly on the left, a not-yet-matching C version on the right, and the differences in color.',
   },
   {
     id: 'humaneval-extensions-pass-k-study',

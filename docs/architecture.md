@@ -216,6 +216,7 @@ Typed contracts live under `src/shared/types/`.
   Owns sort and expansion state and picks the layout for the viewport
 - `components/ProjectsDesktopTable.tsx`
 - `components/ProjectsMobileList.tsx`
+- `components/ProjectsCardSort.tsx`
 - `components/ProjectTableRow.tsx`
 - `components/SortableHeader.tsx`
 - `components/StatusLegend.tsx`
@@ -228,7 +229,7 @@ Typed contracts live under `src/shared/types/`.
 - `components/ExpandToggle.tsx`
 - `hooks/useExpandableRows.ts`
 - `utils/projectSort.ts`
-  Sortable columns, default sort, and comparators for the archive table
+  Sort keys and labels, default sort, and comparators for the archive
 - `pages/ProjectsArchivePage.tsx`
 
 ## Analytics

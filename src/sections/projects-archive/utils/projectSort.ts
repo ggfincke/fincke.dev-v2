@@ -1,15 +1,23 @@
 // src/sections/projects-archive/utils/projectSort.ts
-// sort state, defaults, & comparators for the projects archive table
+// sort state, defaults, & comparators for the projects archive
 
 import type { Project } from '~/shared/types'
 import { getYearMonthValue } from '~/shared/utils/dateSpan'
 import { statusConfig } from '~/shared/utils/statusConfig'
 
 // single list of sortable columns; the key union & the URL allowlist derive from it
-const SORT_KEYS = ['year', 'project', 'status', 'madeFor'] as const
+export const SORT_KEYS = ['year', 'project', 'status', 'madeFor'] as const
 
 export type ProjectSortKey = (typeof SORT_KEYS)[number]
 export type ProjectSortDirection = 'asc' | 'desc'
+
+// names on the table headers & the card sort buttons
+export const SORT_LABELS: Record<ProjectSortKey, string> = {
+  year: 'Year',
+  project: 'Project',
+  status: 'Status',
+  madeFor: 'Made for',
+}
 
 export interface ProjectSortState
 {
@@ -66,7 +74,7 @@ export function compareProjects(
   return a.title.localeCompare(b.title)
 }
 
-// determine the next sort state when a column header is clicked
+// determine the next sort state when a sort button is pressed
 export function nextSortState(
   current: ProjectSortState,
   key: ProjectSortKey

@@ -2,9 +2,10 @@
 // sortable table layout of the projects archive for wide screens
 
 import type { Project, ProjectId } from '~/shared/types'
-import type {
-  ProjectSortKey,
-  ProjectSortState,
+import {
+  SORT_LABELS,
+  type ProjectSortKey,
+  type ProjectSortState,
 } from '~/sections/projects-archive/utils/projectSort'
 import { ProjectExpansionPanel } from '~/sections/projects-archive/components/ProjectExpansionPanel'
 import { ProjectTableRow } from '~/sections/projects-archive/components/ProjectTableRow'
@@ -14,7 +15,6 @@ import { getProjectViewModel } from '~/shared/utils/projectViewModel'
 
 interface SortableColumn
 {
-  label: string
   sortKey: ProjectSortKey
   className: string
   align?: 'center'
@@ -22,20 +22,17 @@ interface SortableColumn
 
 // sortable header cells in column order, between the toggle & built-with cells
 const SORTABLE_COLUMNS: readonly SortableColumn[] = [
-  { label: 'Year', sortKey: 'year', className: 'text-left pl-4 pr-4 w-[8%]' },
+  { sortKey: 'year', className: 'text-left pl-4 pr-4 w-[8%]' },
   {
-    label: 'Project',
     sortKey: 'project',
     className: 'text-left pl-4 pr-2 w-[24%]',
   },
   {
-    label: 'Status',
     sortKey: 'status',
     align: 'center',
     className: 'text-center px-4 w-[7%]',
   },
   {
-    label: 'Made for',
     sortKey: 'madeFor',
     className: 'text-left pl-4 pr-4 w-[12%]',
   },
@@ -75,7 +72,7 @@ export function ProjectsDesktopTable({
           {SORTABLE_COLUMNS.map((column) => (
             <SortableHeader
               key={column.sortKey}
-              label={column.label}
+              label={SORT_LABELS[column.sortKey]}
               sortKey={column.sortKey}
               active={sortState.key === column.sortKey}
               direction={sortState.direction}
