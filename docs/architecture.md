@@ -229,7 +229,7 @@ Typed contracts live under `src/shared/types/`.
 - `components/ExpandToggle.tsx`
 - `hooks/useExpandableRows.ts`
 - `utils/projectSort.ts`
-  Sortable columns, default sort, and comparators for the archive table
+  Sort keys and labels, default sort, and comparators for the archive
 - `pages/ProjectsArchivePage.tsx`
 
 ## Analytics

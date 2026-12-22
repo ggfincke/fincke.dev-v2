@@ -8,7 +8,7 @@ import { SKIP_LINK_CLASSES } from '~/shared/utils/classNames'
 
 // move focus to main by hand: a native hash jump adds a keyless history entry
 // that loses the scroll position on reload. main stays focusable only until
-// blur; a lasting tabindex would send Tab to the top after any click in it
+// blur or a press in it; a lasting tabindex would make the next Tab jump up
 function skipToMain(event: MouseEvent<HTMLAnchorElement>)
 {
   const main = document.getElementById(MAIN_CONTENT_ID)
@@ -16,9 +16,9 @@ function skipToMain(event: MouseEvent<HTMLAnchorElement>)
 
   event.preventDefault()
   main.tabIndex = -1
-  main.addEventListener('blur', () => main.removeAttribute('tabindex'), {
-    once: true,
-  })
+  const release = () => main.removeAttribute('tabindex')
+  main.addEventListener('blur', release, { once: true })
+  main.addEventListener('pointerdown', release, { once: true })
   main.focus({ preventScroll: true })
   main.scrollIntoView()
 }

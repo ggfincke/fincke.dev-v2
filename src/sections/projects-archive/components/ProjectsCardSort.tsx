@@ -23,11 +23,12 @@ export function ProjectsCardSort({ sortState, onSort }: ProjectsCardSortProps)
 {
   const labelId = useId()
 
+  // the left padding keeps the focus ring of a wrapped button inside the clip
   return (
     <div
       role="group"
       aria-labelledby={labelId}
-      className="mb-4 flex flex-wrap items-center gap-1 text-xs print:hidden"
+      className="mb-4 flex flex-wrap items-center gap-1 pl-0.5 text-xs print:hidden"
     >
       <span id={labelId} className="mr-1 text-[var(--muted)]">
         Sort by
