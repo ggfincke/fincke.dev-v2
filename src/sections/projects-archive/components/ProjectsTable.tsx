@@ -16,6 +16,7 @@ import {
   serializeSortParams,
   type ProjectSortKey,
 } from '~/sections/projects-archive/utils/projectSort'
+import { ProjectsCardSort } from '~/sections/projects-archive/components/ProjectsCardSort'
 import { ProjectsDesktopTable } from '~/sections/projects-archive/components/ProjectsDesktopTable'
 import { ProjectsMobileList } from '~/sections/projects-archive/components/ProjectsMobileList'
 
@@ -69,13 +70,16 @@ export function ProjectsTable()
           entranceRetired={entranceRetired}
         />
       ) : (
-        <ProjectsMobileList
-          projects={sortedProjects}
-          isExpanded={isExpanded}
-          hasOpened={hasOpened}
-          toggleRow={toggleRow}
-          entranceRetired={entranceRetired}
-        />
+        <>
+          <ProjectsCardSort sortState={sortState} onSort={handleSort} />
+          <ProjectsMobileList
+            projects={sortedProjects}
+            isExpanded={isExpanded}
+            hasOpened={hasOpened}
+            toggleRow={toggleRow}
+            entranceRetired={entranceRetired}
+          />
+        </>
       )}
     </div>
   )

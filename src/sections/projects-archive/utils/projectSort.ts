@@ -6,10 +6,18 @@ import { getYearMonthValue } from '~/shared/utils/dateSpan'
 import { statusConfig } from '~/shared/utils/statusConfig'
 
 // single list of sortable columns; the key union & the URL allowlist derive from it
-const SORT_KEYS = ['year', 'project', 'status', 'madeFor'] as const
+export const SORT_KEYS = ['year', 'project', 'status', 'madeFor'] as const
 
 export type ProjectSortKey = (typeof SORT_KEYS)[number]
 export type ProjectSortDirection = 'asc' | 'desc'
+
+// names on the table headers & the card sort buttons
+export const SORT_LABELS: Record<ProjectSortKey, string> = {
+  year: 'Year',
+  project: 'Project',
+  status: 'Status',
+  madeFor: 'Made for',
+}
 
 export interface ProjectSortState
 {

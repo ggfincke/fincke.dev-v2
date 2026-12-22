@@ -13,8 +13,8 @@ import { StatusLegend } from '~/sections/projects-archive/components/StatusLegen
 export function ProjectsArchivePage()
 {
   return (
-    <PageShell className="pt-12 pb-24">
-      <header className="space-y-4">
+    <PageShell className="pt-12 pb-24 [@media(height<40rem)]:pt-5">
+      <header className="space-y-4 [@media(height<40rem)]:space-y-2">
         <ActionLink
           to={PUBLIC_ROUTE_PATHS.home}
           icon={<ChevronIcon size={16} direction="left" />}
@@ -26,7 +26,7 @@ export function ProjectsArchivePage()
           <h1 className="text-4xl font-bold text-[var(--cyan)] md:text-5xl">
             {PROJECTS_CONTENT.archiveTitle}
           </h1>
-          <p className="mt-3 text-lg text-[var(--muted)]">
+          <p className="mt-3 [@media(height<40rem)]:mt-1 text-lg text-[var(--muted)]">
             {PROJECTS_CONTENT.archiveDescription}
           </p>
         </div>
@@ -34,7 +34,7 @@ export function ProjectsArchivePage()
 
       <section
         aria-labelledby="projects-archive-list-heading"
-        className="mt-12"
+        className="mt-12 [@media(height<40rem)]:mt-5"
       >
         <h2 id="projects-archive-list-heading" className="sr-only">
           {PROJECTS_CONTENT.archiveListHeading}

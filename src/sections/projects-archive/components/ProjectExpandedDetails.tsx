@@ -218,6 +218,11 @@ function MobileProjectDetailsImpl({ project, viewModel }: ProjectDetailsProps)
     <div className="mt-2 border border-[var(--border)] rounded-lg p-4 bg-[var(--card)]/50">
       <div className="space-y-4">
         <ProjectDetailsSummary project={project} viewModel={viewModel} />
+        {/* the table has a column for this; cards have nowhere else to say it */}
+        <p className="text-sm text-[var(--muted)]">
+          <span className="font-semibold text-[var(--accent)]">Made for</span>{' '}
+          {project.madeFor}
+        </p>
         <ProjectDescription
           project={project}
           headingClassName="mb-2"
