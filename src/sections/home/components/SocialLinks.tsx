@@ -122,10 +122,11 @@ function RevealedPhoneLink()
   const formatted = '+1 (724) 777-7186'
   // the dialed number is the displayed one w/o its punctuation
   const digits = formatted.replace(/[^+\d]/g, '')
+  // the min height is px since the home fit scales rem below a 24px target
   return (
     <a
       href={`tel:${digits}`}
-      className="absolute top-full z-20 ml-3 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs text-[var(--white)] shadow-md transition hover:text-[var(--accent)]"
+      className="absolute top-full z-20 ml-3 mt-2 flex min-h-[24px] -translate-x-1/2 items-center whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs text-[var(--white)] shadow-md transition hover:text-[var(--accent)]"
     >
       {formatted}
     </a>
