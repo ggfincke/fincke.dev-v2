@@ -21,6 +21,13 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun ci
+      # its own step & not part of ci:check, since bun alone does not bring uv.
+      # latest-known is the newest uv this pinned action has a checksum for
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: latest-known
+          enable-cache: false
+      - run: bun run test:report
       - run: bun run ci:check
       - run: bunx playwright install --with-deps chromium
       # previews the dist that ci:check just built, so the browser checks

@@ -8,6 +8,7 @@
     "dev": "vite",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:report": "uv run --no-project --python 3.14 python -B -m unittest discover -s tests -p 'test_*.py'",
     "build": "bun run typecheck && bun run bundle",
     "bundle": "vite build",
     "typecheck": "tsc -b --noEmit",
