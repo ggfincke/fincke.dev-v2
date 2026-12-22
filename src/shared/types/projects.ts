@@ -54,8 +54,8 @@ export type ProjectId = (typeof PROJECT_IDS)[number]
 export type ProjectStatus =
   'live' | 'in-development' | 'paused' | 'complete' | 'experimental' | 'planned'
 
-// featured project presentation tier: default always shows; tall needs a
-// viewport tall enough to fit it on the home page; wide shows on ultrawide
+// featured project presentation tier: default always shows; tall & wide need
+// more room, & FeaturedProjects picks the layouts that have it
 export type ProjectFeatureTier = 'default' | 'tall' | 'wide'
 
 // explicit availability state for project links/media

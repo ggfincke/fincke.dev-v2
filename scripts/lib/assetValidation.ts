@@ -26,12 +26,11 @@ export interface ClassifiedPublicFile
   path: string
   category: PublicFileCategory
   sizeBytes: number
-  sources: string[]
 }
 
 export type MissingLocalFile = Pick<
   LocalFileReference,
-  'path' | 'category' | 'storage' | 'sources'
+  'path' | 'category' | 'sources'
 >
 
 export interface AssetValidationResult
@@ -42,7 +41,6 @@ export interface AssetValidationResult
   ignored: ClassifiedPublicFile[]
   classifiedPublicFiles: ClassifiedPublicFile[]
   robots: {
-    sitemapUrls: string[]
     expectedSitemapUrl: string
     hasExpectedSitemapUrl: boolean
   }
@@ -145,7 +143,6 @@ export function validateAssetInventory(
     missing.push({
       path: reference.path,
       category: reference.category,
-      storage: reference.storage,
       sources: reference.sources,
     })
   }
@@ -159,7 +156,6 @@ export function validateAssetInventory(
         path: entry.path,
         category,
         sizeBytes: entry.sizeBytes,
-        sources: referenceMap.get(entry.path)?.sources ?? [],
       }
     })
 
@@ -184,7 +180,6 @@ export function validateAssetInventory(
     ),
     classifiedPublicFiles,
     robots: {
-      sitemapUrls: inventory.robotsSitemapUrls,
       expectedSitemapUrl: SITEMAP_URL,
       hasExpectedSitemapUrl: normalizedRobotsSitemapUrls.includes(
         normalizedExpectedSitemapUrl

@@ -10,21 +10,15 @@ interface InlineLinkProps
 {
   href: string
   children: ReactNode
-  className?: string
   onClick?: MouseEventHandler<HTMLAnchorElement>
 }
 
 // styled inline link for text content
-export function InlineLink({
-  href,
-  children,
-  className = '',
-  onClick,
-}: InlineLinkProps)
+export function InlineLink({ href, children, onClick }: InlineLinkProps)
 {
   return (
     <a
-      className={`rounded-sm text-[var(--red)] underline decoration-[var(--red)]/40 underline-offset-4 transition hover:text-[var(--white)] hover:decoration-[var(--white)]/40 ${FOCUS_RING_CLASSES} ${className}`}
+      className={`rounded-sm text-[var(--red)] underline decoration-[var(--red)]/40 underline-offset-4 transition hover:text-[var(--white)] hover:decoration-[var(--white)]/40 ${FOCUS_RING_CLASSES}`}
       href={href}
       onClick={onClick}
     >

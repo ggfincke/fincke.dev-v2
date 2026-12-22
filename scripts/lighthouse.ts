@@ -1,5 +1,5 @@
 // scripts/lighthouse.ts
-// runs Lighthouse audits on both routes & outputs scores + HTML reports
+// runs Lighthouse audits on every public route & outputs scores + HTML reports
 
 // usage: bun run lighthouse (requires "bun run preview" on localhost:4173)
 
@@ -21,7 +21,6 @@ import {
 } from '~/scripts/lib/routeIdentity'
 import { PUBLIC_ROUTES, type PublicRoute } from '~/scripts/lib/siteManifest'
 import {
-  DEFAULT_PREVIEW_PORT,
   getLocalBaseUrl,
   getRouteUrl,
   launchBrowser,
@@ -30,7 +29,7 @@ import {
   REPORTS_DIR,
 } from '~/scripts/lib/browserAudit'
 
-const BASE_URL = getLocalBaseUrl(DEFAULT_PREVIEW_PORT)
+const BASE_URL = getLocalBaseUrl()
 
 const CATEGORIES = [
   'performance',

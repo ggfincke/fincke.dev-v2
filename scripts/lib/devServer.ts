@@ -1,31 +1,21 @@
 // scripts/lib/devServer.ts
 // shared probe + early-exit for scripts that depend on a local dev/preview server
 
-const DEFAULT_TIMEOUT_MS = 15_000
-const DEFAULT_INTERVAL_MS = 250
-
-interface RequireRunningServerOptions
-{
-  timeoutMs?: number
-  intervalMs?: number
-}
+const TIMEOUT_MS = 15_000
+const INTERVAL_MS = 250
 
 // probe a base URL; logs the hint & exits 1 if it never answers
 export async function requireRunningServer(
   baseUrl: string,
-  hint: string,
-  {
-    timeoutMs = DEFAULT_TIMEOUT_MS,
-    intervalMs = DEFAULT_INTERVAL_MS,
-  }: RequireRunningServerOptions = {}
+  hint: string
 ): Promise<void>
 {
-  const deadline = Date.now() + timeoutMs
+  const deadline = Date.now() + TIMEOUT_MS
 
   // every probe & pause is cut to the time left, so a server that accepts
   // the connection but never answers can't outlast the timeout
   for (
-    let remaining = timeoutMs;
+    let remaining = TIMEOUT_MS;
     remaining > 0;
     remaining = deadline - Date.now()
   )
@@ -35,7 +25,7 @@ export async function requireRunningServer(
       return
     }
 
-    await sleep(Math.min(intervalMs, Math.max(deadline - Date.now(), 0)))
+    await sleep(Math.min(INTERVAL_MS, Math.max(deadline - Date.now(), 0)))
   }
 
   console.error(`\nServer not reachable at ${baseUrl}\n${hint}\n`)

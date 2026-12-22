@@ -2,14 +2,12 @@
 // content-owned public asset metadata types
 
 export type PublicAssetCategory = 'runtime' | 'deployment' | 'retained'
-export type PublicAssetStorage = 'public'
 
 // inventory-side record consumed by repo automation only
 export interface PublicAssetReference
 {
   readonly path: string
   readonly category: PublicAssetCategory
-  readonly storage: PublicAssetStorage
   readonly source: string
 }
 

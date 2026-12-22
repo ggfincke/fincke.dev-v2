@@ -9,8 +9,8 @@ import { useTooltipTrigger } from '~/shared/hooks/useTooltipTrigger'
 import type { Project } from '~/shared/types'
 import { FOCUS_RING_CLASSES } from '~/shared/utils/classNames'
 
-// default hover delay in ms
-const DEFAULT_HOVER_DELAY = 150
+// ms a hover or press must stay before the tooltip shows; focus opens at once
+const TOOLTIP_SHOW_DELAY = 150
 
 const EMPTY_PROJECTS: readonly Project[] = []
 
@@ -25,20 +25,16 @@ interface SkillPillProps
 {
   technologyId: TechnologyId
   size?: 'xs' | 'sm' | 'md'
-  className?: string
   showProjectsOnHover?: boolean
   getRelatedProjects?: (technologyId: TechnologyId) => readonly Project[]
-  hoverDelay?: number
 }
 
 // skill badge w/ optional tooltip
 export function SkillPill({
   technologyId,
   size = 'sm',
-  className = '',
   showProjectsOnHover = false,
   getRelatedProjects,
-  hoverDelay = DEFAULT_HOVER_DELAY,
 }: SkillPillProps)
 {
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -53,7 +49,7 @@ export function SkillPill({
     tooltipProps,
   } = useTooltipTrigger({
     enabled: hasTooltip,
-    showDelay: hoverDelay,
+    showDelay: TOOLTIP_SHOW_DELAY,
     triggerRef,
   })
   const relatedProjects =
@@ -66,7 +62,7 @@ export function SkillPill({
     : 'hover:brightness-125'
   const pillStyle = { color: textColor, backgroundColor: bgColor }
   // max-w-full + the truncating label keep a long name inside a narrow container
-  const pillClasses = `inline-flex max-w-full items-center justify-center whitespace-nowrap rounded-full transition-[background-color,color,filter,text-decoration-color] duration-200 ${interactiveClasses} ${SIZE_CLASSES[size]} ${className}`
+  const pillClasses = `inline-flex max-w-full items-center justify-center whitespace-nowrap rounded-full transition-[background-color,color,filter,text-decoration-color] duration-200 ${interactiveClasses} ${SIZE_CLASSES[size]}`
 
   if (!hasTooltip)
   {

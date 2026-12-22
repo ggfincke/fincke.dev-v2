@@ -1,7 +1,7 @@
 // src/sections/projects-archive/components/ProjectsTable.tsx
 // comprehensive projects table w/ responsive card & table layouts
 
-import { useCallback, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import { getAllProjects } from '~/content/projects'
@@ -42,22 +42,19 @@ export function ProjectsTable()
     )
   }, [sortState])
 
-  const handleSort = useCallback(
-    (key: ProjectSortKey) =>
-    {
-      setEntranceRetired(true)
-      setSearchParams(
-        (current) =>
-          serializeSortParams(
-            current,
-            nextSortState(parseSortParams(current), key)
-          ),
-        // sorting stays in place; only real route changes reset scroll
-        { replace: true, preventScrollReset: true }
-      )
-    },
-    [setSearchParams]
-  )
+  function handleSort(key: ProjectSortKey)
+  {
+    setEntranceRetired(true)
+    setSearchParams(
+      (current) =>
+        serializeSortParams(
+          current,
+          nextSortState(parseSortParams(current), key)
+        ),
+      // sorting stays in place; only real route changes reset scroll
+      { replace: true, preventScrollReset: true }
+    )
+  }
 
   return (
     <div className="overflow-x-clip">

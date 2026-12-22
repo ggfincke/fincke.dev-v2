@@ -10,6 +10,7 @@ export const BREAKPOINTS = {
   // tailwind lg; home page splits into two columns w/ the wave. same range
   // syntax tailwind emits, so a browser w/o it skips the columns & the fit
   twoColumnQuery: '(width >= 64rem)',
+  // wide featured tier; keep in sync w/ the min-[160rem] container in HomePage
   ultraWide: '(min-width: 160rem)',
   // single-column home layout (below tailwind lg); no wave to clear, so every
   // featured tier fits

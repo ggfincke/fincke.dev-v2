@@ -15,7 +15,6 @@ interface ExternalLinkProps extends Omit<
   href: string
   children: ReactNode
   className?: string
-  openInNewTab?: boolean
 }
 
 // shared anchor that centralizes new-tab semantics & focus treatment
@@ -23,7 +22,6 @@ export function ExternalLink({
   href,
   children,
   className,
-  openInNewTab = true,
   ...props
 }: ExternalLinkProps)
 {
@@ -32,7 +30,7 @@ export function ExternalLink({
       href={href}
       className={cn(FOCUS_RING_CLASSES, className)}
       {...props}
-      {...getNewTabLinkProps(openInNewTab)}
+      {...getNewTabLinkProps()}
     >
       {children}
     </a>

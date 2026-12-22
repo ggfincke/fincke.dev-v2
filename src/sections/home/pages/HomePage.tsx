@@ -23,9 +23,9 @@ export function HomePage()
 
   return (
     <div className="relative min-h-screen overflow-hidden [--wave-height:10.75rem] short-landscape:min-h-dvh in-data-home-overflow:pb-[var(--wave-height)]">
-      {/* short desktops center content in the space above the wave;
-          --wave-height (set on the wrapper) also sizes DecorativeWave. paper has
-          its own margins, & the extra padding cost a4 landscape a blank page */}
+      {/* short desktops center in the space above the wave, which --wave-height
+          also sizes. keep min-[160rem] in sync w/ BREAKPOINTS.ultraWide. paper
+          drops the padding, which cost a4 landscape a blank page */}
       <PageShell className="relative py-12 short-desktop:flex short-desktop:min-h-[calc(100vh-var(--wave-height))] short-desktop:flex-col short-desktop:justify-center short-desktop:py-5 short-landscape:px-6 short-landscape:pt-4 short-landscape:pb-14 min-[160rem]:max-w-[87.5rem] print:py-0!">
         <div
           ref={contentRef}

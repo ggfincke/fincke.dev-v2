@@ -7,10 +7,7 @@ import { HomePage } from '~/sections/home/pages/HomePage'
 import { ErrorFallback } from '~/shared/components/feedback/ErrorFallback'
 import { NotFoundPage } from '~/shared/components/feedback/NotFoundPage'
 import { RouteLoadingFallback } from '~/shared/components/feedback/RouteLoadingFallback'
-import {
-  PUBLIC_ROUTE_CHILD_PATHS,
-  PUBLIC_ROUTE_PATHS,
-} from '~/shared/routing/publicRoutes'
+import { PUBLIC_ROUTE_PATHS } from '~/shared/routing/publicRoutes'
 
 // app route tree; the archive page loads lazily
 const appRoutes: RouteObject[] = [
@@ -26,7 +23,7 @@ const appRoutes: RouteObject[] = [
         element: <HomePage />,
       },
       {
-        path: PUBLIC_ROUTE_CHILD_PATHS.projects,
+        path: PUBLIC_ROUTE_PATHS.projects,
         lazy: async () =>
         {
           const { ProjectsArchivePage } =
