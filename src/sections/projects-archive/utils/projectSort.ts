@@ -5,13 +5,13 @@ import type { Project } from '~/shared/types'
 import { getYearMonthValue } from '~/shared/utils/dateSpan'
 import { statusConfig } from '~/shared/utils/statusConfig'
 
-// single list of sortable columns; the key union & the URL allowlist derive from it
+// single list of sort keys; the key union & the URL allowlist derive from it
 export const SORT_KEYS = ['year', 'project', 'status', 'madeFor'] as const
 
 export type ProjectSortKey = (typeof SORT_KEYS)[number]
 export type ProjectSortDirection = 'asc' | 'desc'
 
-// names on the table headers & the card sort buttons
+// names on the sort buttons
 export const SORT_LABELS: Record<ProjectSortKey, string> = {
   year: 'Year',
   project: 'Project',
@@ -31,7 +31,7 @@ export const DEFAULT_PROJECT_SORT: ProjectSortState = {
   direction: 'desc',
 }
 
-// direction a column activates w/ on first click
+// direction a key starts w/ on first click
 const DEFAULT_DIRECTIONS: Record<ProjectSortKey, ProjectSortDirection> = {
   year: 'desc',
   project: 'asc',

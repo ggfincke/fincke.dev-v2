@@ -1,5 +1,5 @@
 // src/shared/components/ui/TechPills.tsx
-// reusable technology pills w/ optional overflow count
+// reusable technology pills
 
 import type { TechnologyId } from '~/content/technologies'
 import type { Project } from '~/shared/types'
@@ -9,18 +9,16 @@ import { SkillPill } from '~/shared/components/ui/SkillPill'
 interface TechPillsProps
 {
   technologies: readonly TechnologyId[]
-  maxVisible?: number
-  size?: 'xs' | 'sm' | 'md'
+  size?: 'xs' | 'sm'
   showProjectsOnHover?: boolean
   getRelatedProjects?: (technologyId: TechnologyId) => readonly Project[]
   className?: string
   as?: 'div' | 'ul'
 }
 
-// reusable technology pills w/ optional overflow count
+// one pill per technology, as a plain row or a list
 export function TechPills({
   technologies,
-  maxVisible,
   size = 'sm',
   showProjectsOnHover,
   getRelatedProjects,
@@ -29,25 +27,10 @@ export function TechPills({
 }: TechPillsProps)
 {
   const rendersList = Wrapper === 'ul'
-  const visibleCount =
-    maxVisible !== undefined ? Math.max(maxVisible, 0) : undefined
-  const visible =
-    visibleCount !== undefined
-      ? technologies.slice(0, visibleCount)
-      : technologies
-  const overflowCount =
-    visibleCount !== undefined
-      ? Math.max(technologies.length - visibleCount, 0)
-      : 0
-  const overflowLabel = (
-    <span className="inline-flex shrink-0 items-center whitespace-nowrap text-xs text-[var(--muted)]">
-      +{overflowCount} more
-    </span>
-  )
 
   return (
     <Wrapper className={className}>
-      {visible.map((technologyId) =>
+      {technologies.map((technologyId) =>
         rendersList ? (
           <li key={technologyId}>
             <SkillPill
@@ -67,8 +50,6 @@ export function TechPills({
           />
         )
       )}
-      {overflowCount > 0 &&
-        (rendersList ? <li>{overflowLabel}</li> : overflowLabel)}
     </Wrapper>
   )
 }

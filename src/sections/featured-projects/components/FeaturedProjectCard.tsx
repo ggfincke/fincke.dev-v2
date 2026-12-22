@@ -1,10 +1,11 @@
 // src/sections/featured-projects/components/FeaturedProjectCard.tsx
-// featured project card w/ image & technologies
+// featured project card w/ thumbnail, title & short tagline
 
 import { trackAnalyticsEvent } from '~/shared/analytics/track-event'
 import { InteractiveCard } from '~/shared/components/layout/InteractiveCard'
-import { ProjectIdentity } from '~/shared/components/projects/ProjectIdentity'
 import { ProjectTechnologies } from '~/shared/components/projects/ProjectTechnologies'
+import { ArrowIcon, ExternalLinkIcon } from '~/shared/components/ui/icons'
+import { getProjectPath } from '~/shared/routing/projectPath'
 import type { Project } from '~/shared/types'
 import { getProjectViewModel } from '~/shared/utils/projectViewModel'
 import { FeaturedProjectImage } from '~/sections/featured-projects/components/FeaturedProjectImage'
@@ -15,54 +16,49 @@ interface FeaturedProjectCardProps
   project: Project
 }
 
-// featured project card w/ image, header & technologies; short desktops
-// stack the image on top & swap the tagline + pills for one short line
+// a row w/ the thumbnail on the left when the home page is stacked, a column w/
+// it on top when the cards sit side by side
 export function FeaturedProjectCard({ project }: FeaturedProjectCardProps)
 {
-  const viewModel = getProjectViewModel(project)
+  const { primaryHref } = getProjectViewModel(project)
+  // w/o a public link the card opens the project's own entry on /projects
+  const linkProps = primaryHref
+    ? {
+        href: primaryHref,
+        onClick: () =>
+          trackAnalyticsEvent({
+            type: 'project_click',
+            projectId: project.id,
+            destination: primaryHref === project.liveUrl ? 'live' : 'repo',
+          }),
+      }
+    : { to: getProjectPath(project.id) }
 
   return (
     <InteractiveCard
-      href={viewModel.primaryHref}
-      onClick={() =>
-        trackAnalyticsEvent({
-          type: 'project_click',
-          projectId: project.id,
-          destination:
-            viewModel.primaryHref === project.liveUrl ? 'live' : 'repo',
-        })
-      }
-      contentClassName="flex flex-col gap-4 sm:flex-row compact-projects:flex-col short-desktop:gap-2 short-landscape:gap-1.5"
+      {...linkProps}
+      contentClassName="flex items-center gap-3 lg:flex-col lg:items-stretch lg:gap-2 tight-desktop:gap-1.5 short-landscape:flex-col short-landscape:items-stretch short-landscape:gap-1"
     >
-      {viewModel.imagePath && (
-        <FeaturedProjectImage
-          imagePath={project.feature?.thumbnailPath ?? viewModel.imagePath}
-          imageAlt={viewModel.imageAlt}
-          focus={project.feature?.thumbnailFocus}
-        />
-      )}
+      <FeaturedProjectImage project={project} />
 
-      {/* a slight inset wherever the text sits under the image frame */}
-      <div className="min-w-0 flex-1 px-1 sm:px-0 compact-projects:px-1">
-        <ProjectIdentity
-          title={project.title}
-          variant="featured"
-          hasExternalLink={!!viewModel.primaryHref}
-          titleClassName="text-sm font-medium text-[var(--white)] short-landscape:text-[0.8125rem]"
-        />
+      <div className="min-w-0 flex-1">
+        <h3 className="text-sm font-medium text-[var(--white)]">
+          {project.title}
+          {primaryHref ? (
+            <ExternalLinkIcon size={12} className="ml-1 inline-block" />
+          ) : (
+            <ArrowIcon size={14} className="ml-1 inline-block" />
+          )}
+        </h3>
 
-        <p className="mt-1 text-sm leading-relaxed text-[var(--muted)] compact-projects:hidden">
-          {viewModel.tagline}
-        </p>
-        <p className="mt-0.5 hidden truncate text-sm text-[var(--muted)] compact-projects:block short-landscape:text-xs">
+        <p className="mt-0.5 text-sm leading-snug text-[var(--muted)] lg:leading-relaxed tight-desktop:leading-snug short-landscape:line-clamp-2">
           {project.feature?.shortTagline}
         </p>
 
         <ProjectTechnologies
-          technologies={project.technologies}
-          maxVisible={4}
-          size="sm"
-          className="mt-2 flex flex-wrap gap-2 xl:flex-nowrap compact-projects:hidden"
+          technologies={project.technologies.slice(0, 2)}
+          size="xs"
+          className="mt-2 hidden flex-wrap gap-1.5 lg:flex short-desktop:hidden"
         />
       </div>
     </InteractiveCard>

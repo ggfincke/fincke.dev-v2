@@ -37,7 +37,7 @@ interface Scan
 }
 
 const DESKTOP_VIEWPORT = { width: 1280, height: 720 }
-// narrow enough that the archive renders cards instead of its table
+// narrow enough that the archive stacks & opens projects in a dialog
 const PHONE_VIEWPORT = { width: 390, height: 844 }
 // a short laptop window, where the home page shrinks its text to fit
 const SHORT_VIEWPORT = { width: 1366, height: 650 }

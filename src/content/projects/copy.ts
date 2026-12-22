@@ -5,6 +5,7 @@ import type { ProjectsContent } from '~/shared/types'
 import { deepFreeze } from '~/shared/utils/deepFreeze'
 
 export const PROJECTS_CONTENT = deepFreeze({
+  homeHeading: 'Projects',
   featuredHeading: 'Featured Projects',
   archiveCtaLabel: 'View All Projects',
   archiveBackLabel: 'Back',

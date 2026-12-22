@@ -339,8 +339,10 @@ export const projects = deepFreeze([
     feature: {
       tier: 'default',
       order: 2,
-      shortTagline: 'Local-first coding agent',
+      shortTagline:
+        'Local-first coding agent on Ollama with research subagents and MCP support.',
       thumbnailPath: '/assets/projects/thumbs/coral.webp',
+      thumbnailFocus: '7% 50%',
     },
     contentStatus: {
       links: { availability: 'available' },
@@ -393,11 +395,13 @@ export const projects = deepFreeze([
     status: 'live',
     madeFor: 'Personal',
     feature: {
-      tier: 'tall',
+      tier: 'default',
       order: 3,
-      shortTagline: 'Tier list maker with sync',
+      shortTagline:
+        'Tier list maker with cloud sync, templates and 8-format export.',
       thumbnailPath: '/assets/projects/thumbs/tierlistbuilder.webp',
-      thumbnailFocus: 'top',
+      thumbnailFocus: '15% 55%',
+      thumbnailZoom: 1.5,
     },
     contentStatus: {
       links: { availability: 'available' },
@@ -454,9 +458,11 @@ export const projects = deepFreeze([
     status: 'live',
     madeFor: 'Personal',
     feature: {
-      tier: 'wide',
+      tier: 'extra',
       order: 4,
-      shortTagline: 'VS Code extension, 15k+ installs',
+      shortTagline:
+        'VS Code extension with 15,000+ combined installs and dual-mode rendering.',
+      thumbnailZoom: 0.75,
     },
     contentStatus: {
       links: { availability: 'available' },
@@ -723,9 +729,10 @@ export const projects = deepFreeze([
     feature: {
       tier: 'default',
       order: 1,
-      shortTagline: 'Swim training for iOS',
+      shortTagline:
+        'Swim-training platform with native iOS/watchOS apps and an AI workout generator.',
       thumbnailPath: '/assets/projects/thumbs/swimmatev2.webp',
-      thumbnailFocus: '30% 34%',
+      thumbnailFocus: '50% 45%',
     },
     contentStatus: {
       links: {
@@ -777,7 +784,7 @@ export const projects = deepFreeze([
     title: 'Portfolio Website v2',
     tagline:
       "The site you're on: a minimalist, section-based, content-driven portfolio with tag-to-production Cloudflare Pages delivery.",
-    // only switches the tagline version on; builds always show package.json's
+    // only the dev server shows this one; builds use package.json's
     version: 'v2.13.4',
     period: {
       start: {

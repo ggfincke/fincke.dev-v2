@@ -1,5 +1,5 @@
-// src/sections/projects-archive/components/SortableHeader.tsx
-// click-to-sort button w/ direction indicator & the table header cell around it
+// src/sections/projects-archive/components/SortButton.tsx
+// click-to-sort button w/ direction arrows
 
 import { useId } from 'react'
 
@@ -50,52 +50,12 @@ export function SortButton({
         <span>{label}</span>
         <SortIndicator active={active} direction={direction} />
       </button>
-      {/* the visible label stays the button & column name; state rides along
-          as a description, hidden so it stays out of the header's own name */}
+      {/* the visible label stays the button's name; state rides along as a
+          description */}
       <span id={hintId} hidden>
         {active ? `Sorted ${directionLabel}` : 'Sortable'}
       </span>
     </>
-  )
-}
-
-// props for sortable header
-interface SortableHeaderProps extends SortButtonProps
-{
-  align?: 'left' | 'center'
-}
-
-// table header cell w/ click-to-sort button & direction indicator
-export function SortableHeader({
-  label,
-  sortKey,
-  active,
-  direction,
-  onSort,
-  align = 'left',
-  className = '',
-}: SortableHeaderProps)
-{
-  const directionLabel = direction === 'asc' ? 'ascending' : 'descending'
-  const ariaSort = active ? directionLabel : 'none'
-  const justifyClass =
-    align === 'center' ? 'justify-center' : 'justify-start text-left'
-
-  return (
-    <th
-      scope="col"
-      aria-sort={ariaSort}
-      className={`py-4 pointer-coarse:py-1 text-sm font-medium uppercase tracking-wider ${className}`}
-    >
-      <SortButton
-        label={label}
-        sortKey={sortKey}
-        active={active}
-        direction={direction}
-        onSort={onSort}
-        className={`w-full uppercase tracking-wider pointer-coarse:min-h-11 ${justifyClass}`}
-      />
-    </th>
   )
 }
 

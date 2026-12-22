@@ -8,7 +8,7 @@
 [![Website](https://img.shields.io/badge/Website-Live_on_fincke.dev-14B8A6?style=flat-square)](https://fincke.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 
-Personal portfolio site built with Vite, React, TypeScript, and Tailwind CSS. The app has two public routes: a home page that combines intro content, work history, and featured projects, and a lazy-loaded `/projects` archive with responsive table/card layouts and expandable details.
+Personal portfolio site built with Vite, React, TypeScript, and Tailwind CSS. The app has two public routes: a home page that combines intro content, work history, and featured projects, and a lazy-loaded `/projects` archive that shows a sortable project list beside the open project.
 
 ## Live Site
 
@@ -20,7 +20,7 @@ Visit https://fincke.dev
 - Structured content model for home copy, work history, education, writing, projects, and canonical technologies.
 - Content-owned public asset metadata shared by UI components and repo automation.
 - Shared project presentation layer used by both featured cards and the full archive.
-- Semantic archive interactions: mobile project cards use explicit expansion buttons, and technology pills with a related-project preview are buttons that toggle it.
+- Linkable archive: the open project and the sort order live in the URL, arrow keys walk the list, and phones open details in a native dialog.
 - Focused verification pipeline: linting, typechecking, Vitest, asset validation, axe accessibility checks, screenshot smoke capture, Lighthouse, and live content-health checks.
 
 ## Tech Stack

@@ -14,23 +14,16 @@ const FEATURED_PROJECTS = Object.freeze(
     })
 )
 
-// default-tier entries plus whichever optional tiers the viewport has room for
+const DEFAULT_FEATURED_PROJECTS = Object.freeze(
+  FEATURED_PROJECTS.filter((project) => project.feature?.tier === 'default')
+)
+
+// default-tier entries, or all of them where the list has room to run longer
 export const getFeaturedProjects = (
-  includeWide = false,
-  includeTall = false
+  includeExtra = false
 ): readonly Project[] =>
 {
-  return Object.freeze(
-    FEATURED_PROJECTS.filter((project) =>
-    {
-      const tier = project.feature?.tier
-      return (
-        tier === 'default' ||
-        (includeTall && tier === 'tall') ||
-        (includeWide && tier === 'wide')
-      )
-    })
-  )
+  return includeExtra ? FEATURED_PROJECTS : DEFAULT_FEATURED_PROJECTS
 }
 
 export const getAllProjects = (): readonly Project[] =>

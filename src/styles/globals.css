@@ -5,8 +5,7 @@
 
 /* two-column screens too short for the full home layout (13-15" laptops,
    landscape tablets): compact layout so content clears the decorative wave;
-   narrow two-column widths wrap taller, so they switch over sooner; keep in
-   sync w/ BREAKPOINTS.shortDesktop */
+   narrow two-column widths wrap taller, so they switch over sooner */
 @custom-variant short-desktop
 {
   @media (min-width: 64rem) and (max-height: 61.25rem),
@@ -16,21 +15,21 @@
   }
 }
 
-/* keep in sync w/ BREAKPOINTS.shortLandscape */
-@custom-variant short-landscape (@media (56.25rem <= width < 64rem) and (35.625rem <= height <= 42.5rem));
-
-@custom-variant compact-projects
+/* short-desktop screens too short for the roomier project cards; above this a
+   tagline can wrap to a fourth line w/o the home fit shrinking the page */
+@custom-variant tight-desktop
 {
   @variant short-desktop
   {
-    @slot;
-  }
-
-  @variant short-landscape
-  {
-    @slot;
+    @media (max-width: 79.9375rem), (max-height: 54.9375rem)
+    {
+      @slot;
+    }
   }
 }
+
+/* keep in sync w/ BREAKPOINTS.shortLandscape */
+@custom-variant short-landscape (@media (56.25rem <= width < 64rem) and (35.625rem <= height <= 42.5rem));
 
 :root
 {
@@ -65,20 +64,14 @@
   --tech-bg-tooling: rgba(247, 140, 108, 0.15);
   --tech-bg-platform: rgba(137, 221, 255, 0.15);
 
-  /* status colors for badges & indicators; the solid ones alias the palette, so
-     the print block recolors them too */
+  /* status dot colors; aliases of the palette, so the print block recolors
+     them too */
   --status-in-development: var(--blue);
-  --status-in-development-bg: rgba(130, 170, 255, 0.15);
   --status-complete: var(--green);
-  --status-complete-bg: rgba(195, 232, 141, 0.15);
   --status-paused: var(--orange);
-  --status-paused-bg: rgba(247, 140, 108, 0.15);
   --status-experimental: var(--purple);
-  --status-experimental-bg: rgba(199, 146, 234, 0.15);
   --status-planned: var(--yellow);
-  --status-planned-bg: rgba(255, 203, 107, 0.15);
   --status-live: var(--accent);
-  --status-live-bg: rgba(128, 203, 196, 0.15);
 }
 
 html,
@@ -90,16 +83,6 @@ body
   color: var(--muted);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-}
-
-/* browsers default cells to vertical-align: inherit, which makes every frame of
-   an animated row restyle all its cells; middle is what they inherit anyway */
-@layer base
-{
-  td
-  {
-    vertical-align: middle;
-  }
 }
 
 /* custom scrollbar styling */
@@ -193,26 +176,6 @@ body
   animation: slideInUp 0.5s ease-out forwards;
 }
 
-/* expand/collapse content fade-in */
-@keyframes expandFadeIn
-{
-  from
-  {
-    opacity: 0;
-  }
-
-  to
-  {
-    opacity: 1;
-  }
-}
-
-.expand-content-enter
-{
-  animation: expandFadeIn 0.2s ease-out 0.1s forwards;
-  opacity: 0;
-}
-
 .ease-emphasized-out
 {
   transition-timing-function: var(--ease-emphasized-out);
@@ -249,8 +212,7 @@ body
 {
   .animate-slide-in-left,
   .animate-slide-in-up,
-  .animate-fadeIn,
-  .expand-content-enter
+  .animate-fadeIn
   {
     animation: none;
     opacity: 1;
@@ -306,8 +268,7 @@ body
      restarting the entrance on screen once printing ends */
   .animate-slide-in-left,
   .animate-slide-in-up,
-  .animate-fadeIn,
-  .expand-content-enter
+  .animate-fadeIn
   {
     opacity: 1 !important;
     transform: none !important;

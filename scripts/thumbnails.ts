@@ -1,5 +1,5 @@
 // scripts/thumbnails.ts
-// renders the small WebP thumbnails that featured home cards load
+// renders the small WebP thumbnails that featured project cards load
 
 // usage: bun run thumbnails (rerun after changing a featured project's image)
 
@@ -10,7 +10,8 @@ import { launchBrowser } from '~/scripts/lib/browserAudit'
 import { PUBLIC_DIR } from '~/scripts/lib/paths'
 import { projects } from '~/content/projects'
 
-// widest a card image is drawn (phone, full-width card) times a 2x screen
+// covers the cards in both desktop layouts on a 2x screen; a wide tablet's
+// larger ones still get about 1.7x
 const MAX_WIDTH = 800
 const QUALITY = 0.84
 

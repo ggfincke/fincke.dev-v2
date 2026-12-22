@@ -9,18 +9,16 @@ interface ProjectCollaboratorsProps
 {
   collaborators: readonly Collaborator[]
   prefix?: string
-  className?: string
 }
 
 // shared collaborator text w/ optional prefix
 export function ProjectCollaborators({
   collaborators,
   prefix,
-  className,
 }: ProjectCollaboratorsProps)
 {
   return (
-    <span className={className}>
+    <span>
       {prefix}
       {collaborators.map((collaborator, index) => (
         <span key={collaborator.name}>

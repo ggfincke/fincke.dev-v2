@@ -54,9 +54,9 @@ export type ProjectId = (typeof PROJECT_IDS)[number]
 export type ProjectStatus =
   'live' | 'in-development' | 'paused' | 'complete' | 'experimental' | 'planned'
 
-// featured project presentation tier: default always shows; tall & wide need
-// more room, & FeaturedProjects picks the layouts that have it
-export type ProjectFeatureTier = 'default' | 'tall' | 'wide'
+// featured project presentation tier: default always shows; extra joins where
+// the list can run longer (stacked home page, print & the archive)
+export type ProjectFeatureTier = 'default' | 'extra'
 
 // explicit availability state for project links/media
 export const PROJECT_RESOURCE_AVAILABILITIES = [
@@ -84,6 +84,7 @@ export interface ProjectContentStatus
 
 export interface ProjectsContent
 {
+  readonly homeHeading: string
   readonly featuredHeading: string
   readonly archiveCtaLabel: string
   readonly archiveBackLabel: string
@@ -99,11 +100,14 @@ export interface ProjectFeature
   readonly tier: ProjectFeatureTier
   // globally unique ordering across all featured projects
   readonly order: number
-  // one short line for the compact home cards on short desktop screens
+  // the home card's text; keep it to about three lines on a laptop
   readonly shortTagline: string
-  // css object-position for the cropped compact thumbnail (default center)
+  // css object-position for the cropped thumbnail (default center)
   readonly thumbnailFocus?: string
-  // small WebP rendition of imagePath for the home card; `bun run thumbnails`
+  // scales the cropped thumbnail around its focus (default 1): above 1 makes a
+  // detailed screenshot readable, below 1 leaves a dark mat around a bright logo
+  readonly thumbnailZoom?: number
+  // small WebP rendition of imagePath for the featured cards; `bun run thumbnails`
   // regenerates it, & the full image stays in the archive details
   readonly thumbnailPath?: string
 }
@@ -128,7 +132,7 @@ export interface Project
   readonly id: ProjectId
   readonly title: string
   readonly tagline?: string
-  // version shown after the tagline; replaced at build by the repo's newest
+  // version shown w/ the details; replaced at build by the repo's newest
   // github release when repoUrl points at a public repo w/ releases
   readonly version?: string
   readonly period: DateSpan
