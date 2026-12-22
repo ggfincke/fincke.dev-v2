@@ -43,7 +43,7 @@ export const WORK_EXPERIENCE = deepFreeze([
       },
     },
     description:
-      'Python/Docker evaluation harnesses for LLM-generated code with pass@k scoring and failure analysis. Built schema-versioned Pydantic/JSON Schema pipelines with deterministic sampling, plus dashboards for evaluation failure triage.',
+      'Built Python/Docker evaluation harnesses for LLM-generated code with pass@k scoring and failure analysis. Created schema-versioned Pydantic/JSON Schema pipelines with deterministic sampling, plus dashboards for evaluation failure triage. See my pass@k article.',
     technologies: [
       'python',
       'docker',
