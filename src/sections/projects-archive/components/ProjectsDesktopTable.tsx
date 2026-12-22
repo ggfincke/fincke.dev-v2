@@ -50,7 +50,7 @@ interface ProjectsDesktopTableProps
   toggleRow: (id: ProjectId) => void
   sortState: ProjectSortState
   onSort: (key: ProjectSortKey) => void
-  // true once a sort has played; rows then skip the first-load stagger
+  // true once a sort or a layout swap has played; rows then skip the stagger
   entranceRetired: boolean
 }
 

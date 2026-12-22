@@ -26,9 +26,14 @@ export function ProjectsTable()
   // sort state lives in the URL so refresh/back/share preserve it
   const [searchParams, setSearchParams] = useSearchParams()
   const sortState = useMemo(() => parseSortParams(searchParams), [searchParams])
-  // a sort moves rows in the DOM, which restarts their entrance animation from
-  // opacity 0, so the first sort retires the first-load stagger
+  // a sort moves rows & crossing the breakpoint mounts the other list; both
+  // restart the entrance from opacity 0, so either one retires the stagger
   const [entranceRetired, setEntranceRetired] = useState(false)
+  const [initialIsDesktop] = useState(isDesktop)
+  if (!entranceRetired && isDesktop !== initialIsDesktop)
+  {
+    setEntranceRetired(true)
+  }
 
   const sortedProjects = useMemo(() =>
   {
@@ -72,6 +77,7 @@ export function ProjectsTable()
           isExpanded={isExpanded}
           hasOpened={hasOpened}
           toggleRow={toggleRow}
+          entranceRetired={entranceRetired}
         />
       )}
     </div>

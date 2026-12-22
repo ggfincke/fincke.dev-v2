@@ -265,4 +265,21 @@ body
   {
     display: none;
   }
+
+  /* undo the home fit; paper has its own size */
+  html
+  {
+    font-size: 100% !important;
+  }
+
+  /* the print pass can mount new cards at opacity 0; !important shows them w/o
+     restarting the entrance on screen once printing ends */
+  .animate-slide-in-left,
+  .animate-slide-in-up,
+  .animate-fadeIn,
+  .expand-content-enter
+  {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
