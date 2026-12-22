@@ -1,10 +1,9 @@
 // src/shared/components/ui/StatusDot.tsx
-// colored project status dot, w/ or w/o its word
+// project status dot for related projects in the skill tooltip
 
 import type { ProjectStatus } from '~/shared/types'
 import { statusConfig } from '~/shared/utils/statusConfig'
 
-// props for both status forms
 interface StatusProps
 {
   status: ProjectStatus
@@ -23,16 +22,5 @@ export function StatusDot({ status }: StatusProps)
       className="inline-block size-2 shrink-0 rounded-full forced-color-adjust-none [print-color-adjust:exact]"
       style={{ backgroundColor: `var(${colorVar})` }}
     />
-  )
-}
-
-// dot followed by the status word
-export function StatusLabel({ status }: StatusProps)
-{
-  return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap">
-      <StatusDot status={status} />
-      {statusConfig[status].label}
-    </span>
   )
 }

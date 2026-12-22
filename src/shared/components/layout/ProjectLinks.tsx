@@ -5,7 +5,6 @@ import type { ComponentType } from 'react'
 
 import type { ProjectLinkDestination } from '~/shared/analytics/events'
 import { trackAnalyticsEvent } from '~/shared/analytics/track-event'
-import { ActionLink } from '~/shared/components/ui/ActionLink'
 import { ExternalLink } from '~/shared/components/ui/ExternalLink'
 import { ExternalLinkIcon, GitHubIcon } from '~/shared/components/ui/icons'
 import { SITE_ORIGIN } from '~/shared/routing/publicRoutes'
@@ -14,9 +13,8 @@ import { cn, getButtonClasses } from '~/shared/utils/classNames'
 import { getProjectLiveLabel } from '~/shared/utils/projectLinks'
 
 // button: every link, for the open project
-// text: repo & live as plain action links, for a card among other cards
 // print: every link w/ its address spelled out
-type ProjectLinksVariant = 'button' | 'text' | 'print'
+type ProjectLinksVariant = 'button' | 'print'
 
 interface ResolvedLink
 {
@@ -110,27 +108,10 @@ function ProjectLink({
     )
   }
 
-  if (variant === 'print')
-  {
-    return (
-      <ExternalLink href={href} onClick={onClick} className="wrap-anywhere">
-        {label}: {getPrintedAddress(href)}
-      </ExternalLink>
-    )
-  }
-
   return (
-    <ActionLink
-      href={href}
-      openInNewTab
-      onClick={onClick}
-      icon={<Icon size={14} />}
-      iconPosition="start"
-      className="min-h-7 gap-1.5"
-    >
-      {label}
-      <span className="sr-only"> for {project.title}</span>
-    </ActionLink>
+    <ExternalLink href={href} onClick={onClick} className="wrap-anywhere">
+      {label}: {getPrintedAddress(href)}
+    </ExternalLink>
   )
 }
 
@@ -148,9 +129,7 @@ export function ProjectLinks({
   className,
 }: ProjectLinksProps)
 {
-  const links = getLinks(project).filter(
-    ({ destination }) => variant !== 'text' || destination !== 'extra'
-  )
+  const links = getLinks(project)
 
   if (links.length === 0)
   {

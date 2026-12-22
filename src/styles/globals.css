@@ -15,8 +15,8 @@
   }
 }
 
-/* short-desktop screens too short for the roomier project cards. below 80rem
-   a tagline can wrap to a fourth line, which the home fit shrinks to absorb */
+/* short-desktop screens too short for the roomier project cards. reduce the
+   image height first to leave room for the descriptions */
 @custom-variant tight-desktop
 {
   @variant short-desktop
@@ -64,7 +64,7 @@
   --tech-bg-tooling: rgba(247, 140, 108, 0.15);
   --tech-bg-platform: rgba(137, 221, 255, 0.15);
 
-  /* status dot colors; aliases of the palette, so the print block recolors
+  /* status colors; aliases of the palette, so the print block recolors
      them too */
   --status-in-development: var(--blue);
   --status-complete: var(--green);

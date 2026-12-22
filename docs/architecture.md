@@ -150,7 +150,7 @@ Typed contracts live under `src/shared/types/`.
 - `src/shared/components/layout/ProjectLinks.tsx`
   Shared project link presentation
 - `src/shared/components/ui/StatusDot.tsx`
-  Status dot with or without its word
+  Status dot in related-project tooltips
 - `src/shared/routing/projectPath.ts`
   Address of one project's entry in the archive (`/projects?project=<id>`), used by home cards without a public link
 
@@ -215,16 +215,16 @@ Typed contracts live under `src/shared/types/`.
 - `pages/ProjectsArchivePage.tsx`
   Picks the layout: split from Tailwind `lg` up, stacked below it
 - `components/SplitView.tsx`
-  The project list beside a pane. The pane shows the featured projects until one is picked.
+  The project list beside the selected project. Without an explicit selection, the first project opens in the pane.
 - `components/StackedView.tsx`
-  Featured cards above the list, for narrower windows. A pick opens `ProjectDialog`.
+  Narrow windows start on the same list. A pick opens `ProjectDialog`.
 - `components/ProjectDialog.tsx`
   Native modal `dialog` that fills the screen with one project
 - `components/ProjectDetail.tsx`
   One project in full, shared by the pane and the dialog
 - `components/ProjectMeta.tsx`
 - `components/ProjectRows.tsx`
-- `components/FeaturedCards.tsx`
+- `components/ProjectIcon.tsx`
 - `components/SortBar.tsx`
 - `components/SortButton.tsx`
 - `components/ProjectsPrintList.tsx`
@@ -235,7 +235,7 @@ Typed contracts live under `src/shared/types/`.
   Arrow, Home, and End keys for the split list. Only the current row is a tab stop.
 - `utils/modifierKeys.ts`
 - `utils/projectSort.ts`
-  Sort keys and labels, default sort, and comparators for the archive
+  Featured puts the four picks first by `feature.order`, followed by the remaining projects by start date. An explicit sort orders the entire list.
 
 ## Analytics
 

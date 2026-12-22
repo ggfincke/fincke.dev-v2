@@ -1,9 +1,8 @@
 // src/sections/projects-archive/components/StackedView.tsx
-// featured cards, then the project list, for windows too narrow to split
+// project list & dialog, for windows too narrow to split
 
 import { PROJECTS_CONTENT } from '~/content/projects'
 import type { Project, ProjectId } from '~/shared/types'
-import { FeaturedCards } from '~/sections/projects-archive/components/FeaturedCards'
 import { ProjectDialog } from '~/sections/projects-archive/components/ProjectDialog'
 import { StackedRow } from '~/sections/projects-archive/components/ProjectRows'
 import { SortBar } from '~/sections/projects-archive/components/SortBar'
@@ -13,7 +12,6 @@ import type {
   ProjectSortState,
 } from '~/sections/projects-archive/utils/projectSort'
 
-const FEATURED_HEADING_ID = 'featured-list-heading'
 const LIST_HEADING_ID = 'project-list-heading'
 
 // props for the stacked view
@@ -21,8 +19,8 @@ interface StackedViewProps
 {
   projects: readonly Project[]
   openProject?: Project
-  sortState: ProjectSortState
-  onSort: (key: ProjectSortKey) => void
+  sortState: ProjectSortState | undefined
+  onSort: (key?: ProjectSortKey) => void
   getLink: (id: ProjectId) => ProjectLinkProps
   onClose: () => void
 }
@@ -38,14 +36,7 @@ export function StackedView({
 {
   return (
     <div className="mt-6 print:hidden">
-      <section aria-labelledby={FEATURED_HEADING_ID}>
-        <h2 id={FEATURED_HEADING_ID} className="sr-only">
-          {PROJECTS_CONTENT.featuredHeading}
-        </h2>
-        <FeaturedCards getLink={getLink} />
-      </section>
-
-      <section aria-labelledby={LIST_HEADING_ID} className="mt-6">
+      <section aria-labelledby={LIST_HEADING_ID}>
         <h2 id={LIST_HEADING_ID} className="sr-only">
           {PROJECTS_CONTENT.archiveListHeading}
         </h2>
@@ -56,7 +47,7 @@ export function StackedView({
               key={project.id}
               project={project}
               link={getLink(project.id)}
-              sortKey={sortState.key}
+              sortKey={sortState?.key}
             />
           ))}
         </ul>

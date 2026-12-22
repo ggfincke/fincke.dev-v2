@@ -25,7 +25,7 @@ export interface ProjectSortState
   direction: ProjectSortDirection
 }
 
-// initial sort: newest first
+// newest first underneath the featured picks
 export const DEFAULT_PROJECT_SORT: ProjectSortState = {
   key: 'year',
   direction: 'desc',
@@ -59,9 +59,17 @@ function compareAscending(a: Project, b: Project, key: ProjectSortKey): number
 export function compareProjects(
   a: Project,
   b: Project,
-  state: ProjectSortState
+  state: ProjectSortState | undefined
 ): number
 {
+  if (!state)
+  {
+    const left = a.feature?.order
+    const right = b.feature?.order
+    if (left !== right) return (left ?? Infinity) - (right ?? Infinity)
+    state = DEFAULT_PROJECT_SORT
+  }
+
   const ascending = compareAscending(a, b, state.key)
   const primary = state.direction === 'asc' ? ascending : -ascending
 
@@ -76,11 +84,11 @@ export function compareProjects(
 
 // determine the next sort state when a sort button is pressed
 export function nextSortState(
-  current: ProjectSortState,
+  current: ProjectSortState | undefined,
   key: ProjectSortKey
 ): ProjectSortState
 {
-  if (current.key === key)
+  if (current?.key === key)
   {
     return {
       key,
@@ -101,6 +109,14 @@ const DIRECTION_PARAM = 'dir'
 function isProjectSortKey(value: string | null): value is ProjectSortKey
 {
   return SORT_KEYS.some((key) => key === value)
+}
+
+// an absent or invalid sort leaves the featured picks at the top
+export function getArchiveSort(params: URLSearchParams)
+{
+  return isProjectSortKey(params.get(SORT_PARAM))
+    ? parseSortParams(params)
+    : undefined
 }
 
 // read sort state from URL params, falling back to the default
@@ -124,15 +140,17 @@ export function parseSortParams(params: URLSearchParams): ProjectSortState
   }
 }
 
-// write sort state into URL params; drops them at the default for clean URLs
+// an explicit Year descending sort must stay distinct from the curated order
 export function serializeSortParams(
   params: URLSearchParams,
-  state: ProjectSortState
+  state: ProjectSortState,
+  explicit = false
 ): URLSearchParams
 {
   const next = new URLSearchParams(params)
 
   if (
+    !explicit &&
     state.key === DEFAULT_PROJECT_SORT.key &&
     state.direction === DEFAULT_PROJECT_SORT.direction
   )

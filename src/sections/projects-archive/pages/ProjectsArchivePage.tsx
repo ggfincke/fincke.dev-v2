@@ -28,12 +28,9 @@ function ArchiveHeader()
       >
         {PROJECTS_CONTENT.archiveBackLabel}
       </ActionLink>
-      <div className="mt-1 lg:flex lg:items-baseline lg:gap-5">
-        <h1 className="text-4xl font-bold text-[var(--cyan)]">
-          {PROJECTS_CONTENT.archiveTitle}
-        </h1>
-        <p className="mt-1 lg:mt-0">{PROJECTS_CONTENT.archiveDescription}</p>
-      </div>
+      <h1 className="mt-1 text-4xl font-bold text-[var(--cyan)]">
+        {PROJECTS_CONTENT.archiveTitle}
+      </h1>
     </header>
   )
 }
@@ -61,22 +58,32 @@ export function ProjectsArchivePage()
     setIsSplit(isWide)
   }
 
-  const viewProps = { projects, openProject, sortState, onSort: sort }
+  // an implicit desktop selection must never pop a dialog on a narrow screen
+  const paneProject = openProject ?? projects[0]
+  const viewProps = { projects, sortState, onSort: sort }
 
   return (
     <PageShell className="pt-6 pb-16 lg:flex lg:h-dvh lg:min-h-[34rem] lg:flex-col lg:pt-8 lg:pb-0 print:block print:h-auto print:min-h-0 print:py-0">
       <ArchiveHeader />
       {isSplit ? (
-        <SplitView {...viewProps} getLink={getPaneLink} />
+        <SplitView
+          {...viewProps}
+          openProject={paneProject}
+          getLink={getPaneLink}
+        />
       ) : (
         <StackedView
           {...viewProps}
+          openProject={openProject}
           getLink={getDialogLink}
           onClose={closeDialog}
         />
       )}
       {isPrinting && (
-        <ProjectsPrintList projects={projects} openProject={openProject} />
+        <ProjectsPrintList
+          projects={projects}
+          openProject={isSplit ? paneProject : openProject}
+        />
       )}
     </PageShell>
   )

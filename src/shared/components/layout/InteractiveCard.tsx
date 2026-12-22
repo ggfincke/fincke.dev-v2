@@ -24,6 +24,7 @@ interface InteractiveCardProps
   // route inside the site, for a card w/o an href
   to?: string
   children: ReactNode
+  className?: string
   contentClassName?: string
   // w/ an href only
   onClick?: MouseEventHandler<HTMLAnchorElement>
@@ -34,12 +35,13 @@ export function InteractiveCard({
   href,
   to,
   children,
+  className,
   contentClassName,
   onClick,
 }: InteractiveCardProps)
 {
   const isLink = Boolean(href ?? to)
-  const classes = cn(BASE_CLASSES, isLink && LINK_CLASSES)
+  const classes = cn(BASE_CLASSES, isLink && LINK_CLASSES, className)
   // linked cards lift their content above the hover backdrop
   const content =
     isLink || contentClassName ? (

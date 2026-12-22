@@ -16,7 +16,7 @@ interface SortButtonProps
   label: string
   sortKey: ProjectSortKey
   active: boolean
-  direction: ProjectSortDirection
+  direction: ProjectSortDirection | undefined
   onSort: (key: ProjectSortKey) => void
   className?: string
 }
@@ -65,7 +65,7 @@ function SortIndicator({
   direction,
 }: {
   active: boolean
-  direction: ProjectSortDirection
+  direction: ProjectSortDirection | undefined
 })
 {
   const upActive = active && direction === 'asc'

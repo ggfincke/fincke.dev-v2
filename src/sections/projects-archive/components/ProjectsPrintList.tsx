@@ -11,7 +11,7 @@ import { ProjectMeta } from '~/sections/projects-archive/components/ProjectMeta'
 interface ProjectsPrintListProps
 {
   projects: readonly Project[]
-  // the one entry that also prints its bullets
+  // the one entry that also prints its technical topics
   openProject?: Project
 }
 
@@ -27,16 +27,13 @@ export function ProjectsPrintList({
           key={project.id}
           className="break-inside-avoid border-t border-[var(--border)] py-3"
         >
-          <h2 className="text-base font-bold text-[var(--white)]">
-            {project.title}
-          </h2>
           <ProjectMeta project={project} />
           <p className="mt-1 text-[var(--fg)]">{project.tagline}</p>
           {project === openProject && (
             <ul className="my-2 list-disc space-y-1 pl-5">
-              {project.bulletPoints.map((point) => (
-                <li key={point} className="wrap-anywhere">
-                  {point}
+              {project.bulletPoints.map(({ heading, text }) => (
+                <li key={heading} className="wrap-anywhere">
+                  <strong>{heading}</strong> {text}
                 </li>
               ))}
             </ul>

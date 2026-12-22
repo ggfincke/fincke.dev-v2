@@ -14,11 +14,15 @@ import { FeaturedProjectImage } from '~/sections/featured-projects/components/Fe
 interface FeaturedProjectCardProps
 {
   project: Project
+  compact: boolean
 }
 
 // a row w/ the thumbnail on the left when the home page is stacked, a column w/
 // it on top when the cards sit side by side
-export function FeaturedProjectCard({ project }: FeaturedProjectCardProps)
+export function FeaturedProjectCard({
+  project,
+  compact,
+}: FeaturedProjectCardProps)
 {
   const { primaryHref } = getProjectViewModel(project)
   // w/o a public link the card opens the project's own entry on /projects
@@ -37,28 +41,31 @@ export function FeaturedProjectCard({ project }: FeaturedProjectCardProps)
   return (
     <InteractiveCard
       {...linkProps}
-      contentClassName="flex items-center gap-3 lg:flex-col lg:items-stretch lg:gap-2 tight-desktop:gap-1.5 short-landscape:flex-col short-landscape:items-stretch short-landscape:gap-1"
+      className="h-full"
+      contentClassName="flex h-full items-center gap-3 lg:flex-col lg:items-stretch lg:gap-2.5 short-landscape:flex-col short-landscape:items-stretch short-landscape:gap-1"
     >
       <FeaturedProjectImage project={project} />
 
-      <div className="min-w-0 flex-1">
-        <h3 className="text-sm font-medium text-[var(--white)]">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <h3 className="flex items-center gap-1.5 text-[0.9375rem] leading-snug font-semibold text-[var(--white)] tight-desktop:text-sm short-landscape:text-sm [&>svg]:shrink-0 [&>svg]:text-[var(--muted)] lg:[&>svg]:ml-auto short-landscape:[&>svg]:ml-auto">
           {project.title}
           {primaryHref ? (
-            <ExternalLinkIcon size={12} className="ml-1 inline-block" />
+            <ExternalLinkIcon size={14} />
           ) : (
-            <ArrowIcon size={14} className="ml-1 inline-block" />
+            <ArrowIcon size={14} />
           )}
         </h3>
 
-        <p className="mt-0.5 text-sm leading-snug text-[var(--muted)] lg:leading-relaxed tight-desktop:leading-snug short-landscape:line-clamp-2">
-          {project.feature?.shortTagline}
+        <p className="mt-1 text-sm leading-[1.45] text-[var(--muted)] lg:text-pretty short-landscape:mt-0.5 short-landscape:leading-[1.3]">
+          {compact && project.feature?.compactTagline
+            ? project.feature.compactTagline
+            : project.feature?.shortTagline}
         </p>
 
         <ProjectTechnologies
           technologies={project.technologies.slice(0, 2)}
           size="xs"
-          className="mt-2 hidden flex-wrap gap-1.5 lg:flex short-desktop:hidden"
+          className="mt-auto hidden flex-wrap gap-1.5 pt-2.5 lg:flex short-desktop:hidden"
         />
       </div>
     </InteractiveCard>

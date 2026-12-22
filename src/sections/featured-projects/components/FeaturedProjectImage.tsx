@@ -11,7 +11,7 @@ interface FeaturedProjectImageProps
   project: Project
 }
 
-// square beside the text on the stacked home page, a wide strip above it when
+// thumbnail beside the text on the stacked home page, a wide strip above it when
 // the cards sit side by side. short landscape has no home fit to make room, so
 // its strip takes the height the rest of the page leaves
 export function FeaturedProjectImage({ project }: FeaturedProjectImageProps)
@@ -22,7 +22,7 @@ export function FeaturedProjectImage({ project }: FeaturedProjectImageProps)
   const { thumbnailPath, thumbnailFocus, thumbnailZoom } = project.feature ?? {}
 
   return (
-    <div className="size-22 shrink-0 overflow-hidden rounded-lg border border-[var(--border)]/60 bg-[var(--card)] lg:h-30 lg:w-full short-desktop:h-22 tight-desktop:h-16 short-landscape:h-[clamp(2.5rem,100svh-34.5rem,5rem)] short-landscape:w-full">
+    <div className="h-[4.3125rem] w-[min(35%,6.25rem)] shrink-0 overflow-hidden rounded-lg border border-[var(--border)]/60 bg-[var(--card)] lg:aspect-[1.83] lg:h-auto lg:w-full short-desktop:h-22 tight-desktop:h-[4.625rem] short-landscape:h-[clamp(2.5rem,100svh-35rem,4rem)] short-landscape:w-full">
       <img
         src={thumbnailPath ?? imagePath}
         alt={imageAlt}

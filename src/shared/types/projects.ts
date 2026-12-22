@@ -85,11 +85,9 @@ export interface ProjectContentStatus
 export interface ProjectsContent
 {
   readonly homeHeading: string
-  readonly featuredHeading: string
   readonly archiveCtaLabel: string
   readonly archiveBackLabel: string
   readonly archiveTitle: string
-  readonly archiveDescription: string
   readonly archiveListHeading: string
   readonly archiveFooter: string
 }
@@ -100,8 +98,9 @@ export interface ProjectFeature
   readonly tier: ProjectFeatureTier
   // globally unique ordering across all featured projects
   readonly order: number
-  // the home card's text; keep it to about three lines on a laptop
   readonly shortTagline: string
+  // the wide, short layout only has room for two small lines
+  readonly compactTagline?: string
   // css object-position for the cropped thumbnail (default center)
   readonly thumbnailFocus?: string
   // scales the cropped thumbnail around its focus (default 1): above 1 makes a
@@ -126,12 +125,36 @@ export interface ExternalLink
   readonly label: string
 }
 
+// the icon identifies the subject of one detail, independent of its heading
+export interface ProjectTopic
+{
+  readonly icon:
+    | 'history'
+    | 'code'
+    | 'server'
+    | 'shield'
+    | 'screen'
+    | 'graph'
+    | 'git'
+    | 'terminal'
+    | 'activity'
+    | 'sync'
+    | 'layers'
+    | 'database'
+    | 'check'
+    | 'watch'
+    | 'lock'
+  readonly heading: string
+  readonly text: string
+}
+
 // project entry shape
 export interface Project
 {
   readonly id: ProjectId
   readonly title: string
   readonly tagline?: string
+  readonly summary?: string
   // version shown w/ the details; replaced at build by the repo's newest
   // github release when repoUrl points at a public repo w/ releases
   readonly version?: string
@@ -141,7 +164,7 @@ export interface Project
   readonly feature?: ProjectFeature
   readonly contentStatus: ProjectContentStatus
 
-  readonly bulletPoints: readonly string[]
+  readonly bulletPoints: readonly ProjectTopic[]
   readonly technologies: readonly TechnologyId[]
   readonly imagePath?: string
   // pixel size of the imagePath file, so its box is reserved before it loads

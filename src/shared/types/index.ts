@@ -31,6 +31,7 @@ export type {
 } from '~/shared/types/technology'
 export type {
   Project,
+  ProjectTopic,
   Collaborator,
   ProjectContentStatus,
   ProjectId,

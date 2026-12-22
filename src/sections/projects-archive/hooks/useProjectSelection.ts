@@ -15,7 +15,8 @@ import type { ProjectId } from '~/shared/types'
 import {
   compareProjects,
   nextSortState,
-  parseSortParams,
+  DEFAULT_PROJECT_SORT,
+  getArchiveSort,
   serializeSortParams,
   type ProjectSortKey,
 } from '~/sections/projects-archive/utils/projectSort'
@@ -36,7 +37,7 @@ export function useProjectSelection()
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   const navigate = useNavigate()
-  const sortState = useMemo(() => parseSortParams(searchParams), [searchParams])
+  const sortState = useMemo(() => getArchiveSort(searchParams), [searchParams])
 
   const projects = useMemo(
     () =>
@@ -63,7 +64,7 @@ export function useProjectSelection()
   }
 
   // beside the list a pick swaps the project in place, so Back leaves the page
-  function getPaneLink(id?: ProjectId): ProjectLinkProps
+  function getPaneLink(id: ProjectId): ProjectLinkProps
   {
     return {
       to: { search: getSearchParams(id).toString() },
@@ -96,10 +97,12 @@ export function useProjectSelection()
     })
   }
 
-  function sort(key: ProjectSortKey)
+  function sort(key?: ProjectSortKey)
   {
     setSearchParams(
-      serializeSortParams(searchParams, nextSortState(sortState, key)),
+      key
+        ? serializeSortParams(searchParams, nextSortState(sortState, key), true)
+        : serializeSortParams(searchParams, DEFAULT_PROJECT_SORT),
       { replace: true, preventScrollReset: true }
     )
   }
