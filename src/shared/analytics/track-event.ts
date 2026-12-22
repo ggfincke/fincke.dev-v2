@@ -85,13 +85,20 @@ function getOptOut()
   {
     const notrack = new URLSearchParams(window.location.search).get('notrack')
     turnedOn = notrack !== null && notrack !== '0'
-    if (notrack === '0')
+    if (notrack !== null)
     {
-      window.localStorage.removeItem(OPT_OUT_KEY)
-    }
-    else if (turnedOn)
-    {
-      window.localStorage.setItem(OPT_OUT_KEY, '1')
+      if (turnedOn)
+      {
+        window.localStorage.setItem(OPT_OUT_KEY, '1')
+      }
+      else
+      {
+        window.localStorage.removeItem(OPT_OUT_KEY)
+      }
+
+      // * after the save on purpose: a failed save throws past this, so ?notrack
+      // stays in the url, the only place left to keep the opt-out for a reload
+      dropOptOutParam()
     }
 
     return turnedOn || window.localStorage.getItem(OPT_OUT_KEY) !== null
@@ -100,6 +107,15 @@ function getOptOut()
   {
     return turnedOn
   }
+}
+
+// a saved choice leaves the address bar, so a copied link can't opt out others.
+// the history state goes back in as is; react router keeps its own there
+function dropOptOutParam()
+{
+  const url = new URL(window.location.href)
+  url.searchParams.delete('notrack')
+  window.history.replaceState(window.history.state, '', url)
 }
 
 // get-or-create at send time; undefined when storage or crypto is missing or
@@ -235,9 +251,11 @@ function sendAnalyticsEvent(
     query.destination = event.destination
   }
 
+  // cookies go along because the pass from a solved cloudflare challenge is one,
+  // & w/o it the edge can challenge this request too
   void fetch(`${ANALYTICS_ENDPOINT}?${buildAnalyticsQuery(query)}`, {
     method: 'POST',
-    credentials: 'omit',
+    credentials: 'same-origin',
     referrerPolicy: 'no-referrer',
     keepalive: true,
   }).catch(() => undefined)

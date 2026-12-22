@@ -3,6 +3,9 @@
 
 import path from 'node:path'
 
+// a lone source path, i.e. a header whose file has since moved
+const PATH_HEADER_PATTERN = /^[^\s:]+\.[cm]?[jt]sx?$/
+
 const rule = {
   meta: {
     type: 'suggestion',
@@ -70,13 +73,18 @@ const rule = {
         const headerPath = firstComment.value.trim()
         if (headerPath !== relativePath)
         {
+          // an ordinary note or a directive is not a stale header, so the path
+          // goes above it instead of over it
+          const isStalePath = PATH_HEADER_PATTERN.test(headerPath)
           context.report({
             node: firstComment,
-            messageId: 'invalidPath',
+            messageId: isStalePath ? 'invalidPath' : 'missingHeader',
             data: { expected: relativePath },
             fix(fixer)
             {
-              return fixer.replaceText(firstComment, `// ${relativePath}`)
+              return isStalePath
+                ? fixer.replaceText(firstComment, `// ${relativePath}`)
+                : fixer.insertTextBefore(firstComment, `// ${relativePath}\n`)
             },
           })
         }

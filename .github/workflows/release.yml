@@ -16,6 +16,7 @@ jobs:
   # read-only: runs dependency installs & project scripts w/o a write token
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     outputs:
       sha: ${{ steps.preflight.outputs.sha }}
       notes: ${{ steps.preflight.outputs.notes }}
@@ -56,6 +57,7 @@ jobs:
   publish:
     needs: verify
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: write
     env:
@@ -131,7 +133,7 @@ jobs:
             fi
 
             if [ "$TAG" != "$latest_stable_tag" ]; then
-              echo "Skipping prod promotion for ${TAG}; latest stable tag is ${latest_stable_tag}."
+              echo "::warning::Skipping prod promotion for ${TAG}; latest stable tag is ${latest_stable_tag}."
               return 0
             fi
 

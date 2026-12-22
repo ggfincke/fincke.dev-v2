@@ -42,7 +42,7 @@ const CATEGORIES = [
 const SCORE_THRESHOLDS: Record<LighthouseCategory, number> = {
   performance: 90,
   accessibility: 100,
-  'best-practices': 95,
+  'best-practices': 100,
   seo: 100,
 }
 

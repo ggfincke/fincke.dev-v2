@@ -86,4 +86,10 @@ export const DEPLOYMENT_PUBLIC_ASSETS = deepFreeze([
     storage: 'public',
     source: 'deployment sitemap.xml',
   },
+  {
+    path: '/static/404.html',
+    category: 'deployment',
+    storage: 'public',
+    source: 'Cloudflare Pages 404 for missing /static files',
+  },
 ] satisfies PublicAssetReference[])

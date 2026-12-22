@@ -27,9 +27,13 @@ React, React DOM, and React Router DOM at runtime; TypeScript, Vite, Tailwind CS
 
 ### Hosting
 
-Cloudflare Pages builds `prod` and serves `dist/`. Three files in `public/` configure it: `_routes.json` sends only `/api/analytics` to the Pages Function (see Analytics below), `_headers` sets response headers for the static files, and `_redirects` sends old resume URLs (`/documents/resume.pdf`, `resume-master.pdf`, and `resume-selected.pdf`) to the current resume with a 302. The redirect target is `RESUME_PATH` in `src/content/assets/publicAssets.ts`, so a rename changes both.
+Cloudflare Pages builds `prod` and serves `dist/`. Three files at the root of `public/` configure it: `_routes.json` sends only `/api/analytics` to the Pages Function (see Analytics below), `_headers` sets response headers for the static files, and `_redirects` sends old resume URLs (`/documents/resume.pdf`, `resume-master.pdf`, and `resume-selected.pdf`) to the current resume with a 302. The redirect target is `RESUME_PATH` in `src/content/assets/publicAssets.ts`, so a rename changes both.
 
-`_headers` puts a Content Security Policy, `X-Content-Type-Options: nosniff`, a referrer policy, and a permissions policy on every static response, and one-year immutable caching on `/static/*` only. `/static` is Vite's `build.assetsDir`, so every file in it has a content hash in its name; never put an unhashed file in `public/static`, and note that a missing path under `/static` returns the SPA shell with the immutable header. The policy allows only same-origin scripts, styles, images, and fetches, so a new third-party origin or an inline script needs a `_headers` change first. The rules do not apply to the Pages Function response, and `vite preview` ignores the file, so check header changes on a Pages preview deploy.
+`_headers` puts a Content Security Policy, `X-Content-Type-Options: nosniff`, a referrer policy, and a permissions policy on every static response, and one-year immutable caching on `/static/*` only. `/static` is Vite's `build.assetsDir`, so every file in it has a content hash in its name except `404.html`, which makes Pages answer a missing `/static` file with an uncached 404 instead of the SPA shell; never put another unhashed file in `public/static`. The policy allows only same-origin scripts, styles, images, and fetches, so a new third-party origin or an inline script needs a `_headers` change first. The rules do not apply to the Pages Function response. `vite preview` sends the `/*` block on every path and refuses to start if that block has no Content Security Policy, so check the other rules on a Pages preview deploy.
+
+The three PDFs get only the policy's `frame-ancestors` part, because Safari before 17.6 applies the rest to its own PDF viewer. Each is listed by exact path below the `/*` block, so a new or renamed PDF needs its own entry, and a test fails without it. A `/*.pdf` wildcard would also match missing PDFs, which get the app's HTML and need the full policy.
+
+The build also writes `licenses.md`, the license notices of the packages bundled into the JavaScript (Vite's `build.license`).
 
 ### Shared App Chrome
 
@@ -259,11 +263,11 @@ Every event also carries the visit id described below.
 
 ### Client
 
-`trackAnalyticsEvent` sends only from a production build running on `SITE_ORIGIN`, for a path that matches a public route. It sends nothing when `navigator.webdriver` is set, the user agent looks like a crawler or headless browser, or the browser has opted out, and a prerendered page holds its event until `prerenderingchange`. The request is a `POST` with the fields in the query string and no body, credentials, or referrer.
+`trackAnalyticsEvent` sends only from a production build running on `SITE_ORIGIN`, for a path that matches a public route. It sends nothing when `navigator.webdriver` is set, the user agent looks like a crawler or headless browser, or the browser has opted out, and a prerendered page holds its event until `prerenderingchange`. The request is a `POST` with the fields in the query string and no body or referrer. Same-origin cookies go with it, because the pass from a solved Cloudflare challenge is a cookie. Whether that gets every challenged visitor counted is untested.
 
 The visit id is a random UUID from `crypto.randomUUID()`, created on the first send and kept in `sessionStorage` under `analytics-visit`, so it lasts as long as the tab and is not a cookie. Only the `page_view` carries location and source, so the visit id is what joins a click to the page view that brought the visitor in. When storage or `crypto` is unavailable, the event goes out without one.
 
-To stop counting a browser (the owner's own visits, for example), open any page with `?notrack`. That stores `analytics-opt-out` in `localStorage`, and the browser sends nothing from then on; `?notrack=0` removes it and resumes counting. If the storage write fails, `?notrack` still applies to that page load.
+To stop counting a browser (the owner's own visits, for example), open any page with `?notrack`. That stores `analytics-opt-out` in `localStorage`, and the browser sends nothing from then on; `?notrack=0` removes it and resumes counting. Once the choice is saved, the parameter leaves the address bar, so a copied link cannot opt out someone else. If the browser blocks storage, the parameter stays on purpose, because it is all that keeps the opt-out working when that page reloads.
 
 The source is fixed at page load: a valid `utm_source` wins, then the referrer hostname (`http`, `https`, or `android-app` referrers, with a leading `www.` dropped), with `internal` for a referrer on this site and `direct/unknown` otherwise. The device type is `desktop`, `mobile`, `tablet`, or `unknown`, read from the user agent. Anything thrown while resolving the source or sending is swallowed, and the response is never read, so analytics cannot break rendering.
 
@@ -358,7 +362,7 @@ browser before each audit and also confirms the audited load ended on the route.
 - `bun run content:health`
   Asset validation plus live link check
 - `bun run audit:accessibility`
-  Axe accessibility audit against every public route
+  Axe scans (WCAG 2.2 AA) of every public route at 1280x720 and 390x844, plus home with the phone number open at 1280x720 and 1366x650. It also fails if an entrance class in the built CSS starts hidden under reduced motion.
 - `bun run screenshots`
   Full Playwright route/viewport capture against the preview server (see `docs/screenshots.md`)
 - `bun run screenshots:smoke`

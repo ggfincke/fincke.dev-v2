@@ -4,6 +4,7 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { readFileSync } from 'fs'
 import { fileURLToPath } from 'url'
 import { dirname, resolve } from 'path'
 import { resolveProjectReleases } from './scripts/lib/githubReleases.ts'
@@ -98,7 +99,67 @@ function githubReleases(): Plugin
   }
 }
 
-export default defineConfig({
+// the /* block of public/_headers, so `vite preview` & the browser gates run
+// under the csp visitors get. read the way cloudflare does: lines are trimmed,
+// # lines skipped, repeats joined, & the name ends at the first colon
+function previewHeaders(): Record<string, string>
+{
+  const headers: Record<string, string> = {}
+  let inBlock = false
+
+  const file = readFileSync(resolve(__dirname, 'public/_headers'), 'utf8')
+  for (const line of file.split('\n').map((raw) => raw.trim()))
+  {
+    if (line === '' || line.startsWith('#'))
+    {
+      continue
+    }
+    // a rule's path, or its full url
+    if (/^(\S+:\/)?\//.test(line))
+    {
+      inBlock = line === '/*'
+      // pages keeps only the last of two, so merging them could hide a lost csp
+      if (inBlock && Object.keys(headers).length > 0)
+      {
+        throw new Error('public/_headers: more than one /* block')
+      }
+      continue
+    }
+    if (!inBlock)
+    {
+      continue
+    }
+
+    // cloudflare drops such a line in silence, so this must not
+    const [, name, value] = line.match(/^([\w-]+)\s*:\s*(.+)$/) ?? []
+    if (!name || !value || line.length > 2000)
+    {
+      throw new Error(
+        `public/_headers: not a "name: value" line of at most 2000 characters: ${line}`
+      )
+    }
+    const key = name.toLowerCase()
+    headers[key] = headers[key] ? `${headers[key]}, ${value}` : value
+  }
+
+  // also catches a typo in the name, which no browser would report
+  if (!headers['content-security-policy'])
+  {
+    throw new Error(
+      'public/_headers: no Content-Security-Policy in the /* block'
+    )
+  }
+  return headers
+}
+
+export default defineConfig(({ isPreview }) => ({
+  preview: {
+    // fail on a busy port instead of moving to the next one, where the browser
+    // gates would go on to check whatever build holds this one
+    strictPort: true,
+    // only preview needs the file, so a bad one can't break a build or dev
+    ...(isPreview && { headers: previewHeaders() }),
+  },
   plugins: [react(), tailwindcss(), routeHeadPages(), githubReleases()],
   resolve: {
     alias: {
@@ -109,6 +170,8 @@ export default defineConfig({
     // * hashed output gets its own dir, apart from the unhashed public/assets
     // files: public/_headers caches everything under /static as immutable
     assetsDir: 'static',
+    // the bundled packages' MIT terms ask for their notices to ship along
+    license: { fileName: 'licenses.md' },
     rollupOptions: {
       output: {
         // keep core runtime packages in one stable vendor chunk
@@ -126,4 +189,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))

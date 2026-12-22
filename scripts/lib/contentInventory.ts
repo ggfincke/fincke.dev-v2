@@ -396,7 +396,9 @@ export function extractIndexHtmlReferences(indexHtml: string): {
   localFiles: PublicAssetReference[]
 }
 {
-  const { externalUrls, localFiles } = extractIndexHtmlTagReferences(indexHtml)
+  const { externalUrls, localFiles } = extractIndexHtmlTagReferences(
+    stripMarkupComments(indexHtml)
+  )
   externalUrls.push(...extractJsonLdMetadataUrls(indexHtml))
 
   for (const reference of externalUrls)
