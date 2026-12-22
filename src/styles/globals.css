@@ -91,6 +91,16 @@ body
   text-size-adjust: 100%;
 }
 
+/* browsers default cells to vertical-align: inherit, which makes every frame of
+   an animated row restyle all its cells; middle is what they inherit anyway */
+@layer base
+{
+  td
+  {
+    vertical-align: middle;
+  }
+}
+
 /* custom scrollbar styling */
 *
 {
@@ -205,6 +215,32 @@ body
 .ease-emphasized-out
 {
   transition-timing-function: var(--ease-emphasized-out);
+}
+
+/* the message inside #root in index.html, for a page whose scripts never start.
+   10 s outlasts a slow load, & react clears it on a normal one. visibility also
+   keeps it from screen readers & the tab order until it shows */
+@keyframes bootFallback
+{
+  to
+  {
+    visibility: visible;
+  }
+}
+
+.boot-fallback
+{
+  visibility: hidden;
+  animation: bootFallback 0s 10s forwards;
+}
+
+/* w/o scripting the noscript text already says why the page is empty */
+@media print, (scripting: none)
+{
+  .boot-fallback
+  {
+    display: none;
+  }
 }
 
 /* disable animations for users who prefer reduced motion */

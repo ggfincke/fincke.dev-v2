@@ -5,6 +5,9 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0f111a" />
+    <!-- linked here, not imported in main.tsx, so the dev server also has it
+         before the first paint; the fallback inside #root relies on that -->
+    <link rel="stylesheet" href="/src/styles/globals.css" />
 
     <!-- Primary Meta Tags -->
     <title>Garrett Fincke | Software Engineer</title>
@@ -82,7 +85,18 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- globals.css shows this if the app has not started after 10 s -->
+      <div class="boot-fallback px-4 py-12 text-center">
+        <p>This page is taking longer than usual to load.</p>
+        <p class="mt-4">
+          <a href="" class="underline">Reload the page</a> or
+          <a href="/documents/garrett_fincke_resume.pdf" class="underline"
+            >open my resume</a
+          >
+        </p>
+      </div>
+    </div>
     <noscript>This site requires JavaScript to function.</noscript>
     <script type="module" src="/src/app/main.tsx"></script>
   </body>

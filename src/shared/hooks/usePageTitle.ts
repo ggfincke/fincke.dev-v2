@@ -7,8 +7,8 @@ import { HOME_HEAD } from '~/shared/routing/publicRoutes'
 
 const DEFAULT_TITLE = HOME_HEAD.title
 
-// set the document title for a page w/o route head copy (the 404); restores
-// the default on unmount. useRouteHead owns the title on public routes
+// set the document title for a page w/o route head copy (the 404 & the error
+// page); restores the default on unmount. useRouteHead owns public routes
 export function usePageTitle(title?: string): void
 {
   useEffect(() =>

@@ -59,14 +59,15 @@ function ProjectTableRowImpl({
   return (
     <tr
       className={cn(
-        'group/row cursor-pointer transition-colors hover:bg-[var(--card)]/40 hover:shadow-[inset_3px_0_0_var(--accent)]',
+        'group/row cursor-pointer transition-colors hover:bg-[var(--card)]/40',
         stagger?.className,
         expanded ? 'border-b-0' : 'border-b border-[var(--border)]'
       )}
       style={stagger?.style}
       onClick={onRowClick}
     >
-      <td className="py-4 pl-4 pr-1">
+      {/* the hover bar sits on the first cell; safari skips inset shadows on rows */}
+      <td className="py-4 pl-4 pr-1 group-hover/row:shadow-[inset_3px_0_0_var(--accent)]">
         <ExpandToggle
           expanded={expanded}
           onToggle={onToggle}

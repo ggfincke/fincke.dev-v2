@@ -7,8 +7,9 @@ export const BREAKPOINTS = {
   tabletWidth: 768,
   // tailwind md; the archive swaps cards for the table
   tabletQuery: '(min-width: 48rem)',
-  // tailwind lg; home page splits into two columns w/ the wave
-  twoColumnQuery: '(min-width: 64rem)',
+  // tailwind lg; home page splits into two columns w/ the wave. same range
+  // syntax tailwind emits, so a browser w/o it skips the columns & the fit
+  twoColumnQuery: '(width >= 64rem)',
   ultraWide: '(min-width: 160rem)',
   // single-column home layout (below tailwind lg); no wave to clear, so every
   // featured tier fits
