@@ -3,6 +3,7 @@
 
 import { isRouteErrorResponse, useRouteError } from 'react-router-dom'
 import { FullScreenMessagePage } from '~/shared/components/feedback/FullScreenMessagePage'
+import { usePageTitle } from '~/shared/hooks/usePageTitle'
 import { FULL_SCREEN_MESSAGE_ACTION_CLASSES } from '~/shared/utils/classNames'
 
 // route error fallback rendered through shared full-screen message shell
@@ -24,6 +25,8 @@ export function ErrorFallback()
     // useful while developing, never shown to visitors
     message = error.message
   }
+
+  usePageTitle(title)
 
   return (
     <FullScreenMessagePage

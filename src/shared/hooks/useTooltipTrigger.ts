@@ -14,7 +14,7 @@ let dismissOpenTooltip: (() => void) | undefined
 interface TooltipTriggerOptions
 {
   enabled: boolean
-  // ms a holder must stay before the tooltip shows
+  // ms a hover or press must stay before the tooltip shows
   showDelay: number
   triggerRef: RefObject<HTMLElement | null>
 }
@@ -54,7 +54,9 @@ export function useTooltipTrigger({
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const lastPointerType = useRef('')
   const isActive = enabled && (isHovered || isFocused || isPinned)
-  const isOpen = isActive && isReady
+  // the delay filters out passing pointers; keyboard focus is deliberate, so
+  // its description is there by the time a screen reader reads the trigger
+  const isOpen = isActive && (isFocused || isReady)
 
   // release every holder at once
   const dismiss = useCallback(() =>
@@ -153,6 +155,13 @@ export function useTooltipTrigger({
     if (event.pointerType === 'mouse')
     {
       clearTimeout(closeTimer.current)
+      // nothing is showing, so there is no gap to cross; waiting would let the
+      // show delay run out & open it behind a pointer that already left
+      if (!isOpen)
+      {
+        setIsHovered(false)
+        return
+      }
       closeTimer.current = setTimeout(
         () => setIsHovered(false),
         POINTER_CLOSE_DELAY

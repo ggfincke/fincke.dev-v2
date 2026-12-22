@@ -25,7 +25,7 @@ export function JobCard({ job }: JobCardProps)
 
       <div className="mb-1 text-sm text-[var(--yellow)]">{job.title}</div>
 
-      <p className="text-sm leading-relaxed text-[var(--muted)] lg:line-clamp-3 short-landscape:leading-snug">
+      <p className="text-sm leading-relaxed text-[var(--muted)] short-landscape:leading-snug print:leading-snug">
         {job.description}
       </p>
 

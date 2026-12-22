@@ -16,6 +16,8 @@ interface ProjectsMobileListProps
   isExpanded: (id: ProjectId) => boolean
   hasOpened: (id: ProjectId) => boolean
   toggleRow: (id: ProjectId) => void
+  // true once a sort or a layout swap has played; cards then skip the stagger
+  entranceRetired: boolean
 }
 
 // one card per project, each w/ its own expandable details panel
@@ -24,6 +26,7 @@ export function ProjectsMobileList({
   isExpanded,
   hasOpened,
   toggleRow,
+  entranceRetired,
 }: ProjectsMobileListProps)
 {
   return (
@@ -39,7 +42,7 @@ export function ProjectsMobileList({
             key={`mobile-project-${project.id}`}
             baseDelay={ANIMATION_DELAYS.projectsArchive.mobile.base}
             stepDelay={ANIMATION_DELAYS.projectsArchive.mobile.step}
-            index={index}
+            index={entranceRetired ? undefined : index}
             maxDelay={ANIMATION_DELAYS.projectsArchive.maxDelay}
           >
             <ProjectMobileCard

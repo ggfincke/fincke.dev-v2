@@ -36,7 +36,8 @@ export function SortableHeader({
   const hintId = useId()
   const directionLabel = direction === 'asc' ? 'ascending' : 'descending'
   const ariaSort = active ? directionLabel : 'none'
-  const justifyClass = align === 'center' ? 'justify-center' : 'justify-start'
+  const justifyClass =
+    align === 'center' ? 'justify-center' : 'justify-start text-left'
   const activeTextClass = active
     ? 'text-[var(--accent)]'
     : 'text-[var(--muted)]'

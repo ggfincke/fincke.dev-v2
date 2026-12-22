@@ -7,6 +7,7 @@ import { getFeaturedProjects, PROJECTS_CONTENT } from '~/content/projects'
 import { StaggeredItem } from '~/shared/components/layout/StaggeredItem'
 import { ActionLink } from '~/shared/components/ui/ActionLink'
 import { ArrowIcon } from '~/shared/components/ui/icons'
+import { useIsPrinting } from '~/shared/hooks/useIsPrinting'
 import { useMediaQuery } from '~/shared/hooks/useMediaQuery'
 import { PUBLIC_ROUTE_PATHS } from '~/shared/routing/publicRoutes'
 import {
@@ -26,9 +27,11 @@ export function FeaturedProjects()
   const isShortLandscape = useMediaQuery(BREAKPOINTS.shortLandscape)
   const showExpandedProjects = useMediaQuery(BREAKPOINTS.ultraWide)
   const showTallProjects = useMediaQuery(BREAKPOINTS.tallViewport)
+  // paper always gets every card, so the page count holds for any window
+  const isPrinting = useIsPrinting()
   const featured = getFeaturedProjects(
-    (isStacked && !isShortLandscape) || showExpandedProjects,
-    isStacked || isShortDesktop || showTallProjects
+    isPrinting || (isStacked && !isShortLandscape) || showExpandedProjects,
+    isPrinting || isStacked || isShortDesktop || showTallProjects
   )
   const ctaStagger = getStaggerProps(
     ANIMATION_DELAYS.featuredProjects.base,

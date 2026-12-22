@@ -10,7 +10,8 @@ interface StaggeredItemProps
 {
   baseDelay: number
   stepDelay: number
-  index: number
+  // omit to render the item w/o its entrance
+  index?: number
   children: ReactNode
   className?: string
   maxDelay?: number
@@ -25,15 +26,13 @@ export function StaggeredItem({
   maxDelay,
 }: StaggeredItemProps)
 {
-  const { className: staggerClassName, style } = getStaggerProps(
-    baseDelay,
-    stepDelay,
-    index,
-    maxDelay
-  )
+  const stagger =
+    index === undefined
+      ? undefined
+      : getStaggerProps(baseDelay, stepDelay, index, maxDelay)
 
   return (
-    <div className={cn(staggerClassName, className)} style={style}>
+    <div className={cn(stagger?.className, className)} style={stagger?.style}>
       {children}
     </div>
   )
