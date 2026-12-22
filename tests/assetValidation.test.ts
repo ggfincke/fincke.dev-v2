@@ -128,7 +128,6 @@ describe('content gates fail closed', () =>
           path: '/assets/projects',
           normalizedPath: '/assets/projects',
           category: 'runtime',
-          storage: 'public',
           sources: ['test'],
         },
       ],
