@@ -48,7 +48,6 @@ export function FeaturedProjectCard({ project }: FeaturedProjectCardProps)
           title={project.title}
           variant="featured"
           hasExternalLink={!!viewModel.primaryHref}
-          titleAs="h3"
           titleClassName="text-sm font-medium text-[var(--white)] short-landscape:text-[0.8125rem]"
         />
 

@@ -40,8 +40,9 @@ fincke.dev-v2/
 ├── functions/                   # Cloudflare Pages Function (analytics endpoint)
 ├── packages/                    # Local ESLint rules and Prettier config
 ├── public/
-│   ├── assets/                  # Runtime images
-│   ├── documents/               # Resume PDFs and retained docs
+│   ├── assets/                  # Images, logos, and project report PDFs
+│   ├── documents/               # Current resume PDF
+│   ├── static/                  # 404 page for missing build files
 │   ├── _headers                 # Cloudflare Pages response headers
 │   ├── _redirects               # Old resume URLs -> current resume PDF
 │   ├── _routes.json             # Paths that invoke the Pages Function
@@ -54,8 +55,8 @@ fincke.dev-v2/
 │   ├── content/                 # Authored copy, assets, experience, education, writing, projects, technologies
 │   ├── sections/                # Route/section-specific UI
 │   ├── shared/                  # Shared components, types, hooks, utilities, routing, analytics
-│   └── styles/                  # Global CSS tokens and Tailwind layers
-├── tests/                       # Focused Vitest content and utility checks
+│   └── styles/                  # Global CSS tokens, custom variants, animations, and print styles
+├── tests/                       # Focused Vitest checks, plus Python tests for the analytics export
 ├── vite.config.ts
 ├── tsconfig*.json
 └── package.json
@@ -93,6 +94,7 @@ notes, so do not depend on it for repository source-of-truth documentation.
 - `bun run lint` - ESLint across app, scripts, tests, `functions/`, the root config files, and the local config packages
 - `bun run typecheck` - TypeScript project references for app, scripts, `functions/`, and tests
 - `bun run test` - Vitest in single-run mode
+- `bun run test:report` - Python tests for the analytics export (needs uv)
 - `bun run validate-assets` - Runtime/deployment/retained asset validation
 - `bun run bundle` - Vite production bundle only
 - `bun run build` - TypeScript validation + Vite production bundle
@@ -103,6 +105,7 @@ notes, so do not depend on it for repository source-of-truth documentation.
 
 - `bun run check-links` - Live external-link verification with host-aware soft/hard failure policy
 - `bun run content:health` - Asset validation + live link check
+- `uv run scripts/analytics_report.py` - Analytics report for the last 30 days, or raw row export with `export` (needs uv, Python 3.14, and Cloudflare credentials; see Retention and Export in `docs/architecture.md`)
 - `bun run audit:accessibility` - Axe accessibility audit for every public route
   Requires `bun run build && bun run preview` on `http://localhost:4173`
 - `bun run screenshots` - Playwright screenshot sweep
@@ -150,9 +153,9 @@ Project, work, and education IDs are contract-tested against their authored arra
 
 ## Automation Notes
 
-- CI and release workflows both run `bun run ci:check`
+- CI and release workflows both run `bun run ci:check`; CI runs `bun run test:report` before it
 - CI then serves the bundle `ci:check` just built with Vite preview and runs `bun run browser:check` against `http://127.0.0.1:4173` in the same job; each browser check confirms the HTTP status, final path, served title and canonical URL, and page heading of the route it inspects
-- A separate scheduled/manual GitHub Actions workflow runs `bun run content:health`, then `bun audit --prod`
+- A separate scheduled/manual GitHub Actions workflow runs `bun run typecheck` and `bun run content:health`, then `bun audit --prod` even if one of those failed
 - The full screenshot sweep remains manual review; CI only captures the lightweight smoke screenshot matrix
 - Release tags must be strict semver `vX.Y.Z` or `vX.Y.Z-<prerelease>`, reachable from `main`, equal to the `package.json` version, and backed by a `## [version]` changelog section with notes; the release workflow checks all of that before it pushes or publishes anything
 - The release workflow verifies in a read-only job, then a separate write job promotes and publishes without installing dependencies

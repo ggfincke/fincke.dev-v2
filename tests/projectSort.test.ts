@@ -1,5 +1,5 @@
 // tests/projectSort.test.ts
-// lock archive Year sort to period.start (not latest-activity)
+// lock archive sort order, first sort directions & the sort URL params
 
 import { describe, expect, it } from 'vitest'
 

@@ -8,16 +8,16 @@ export function formatSources(sources: ReadonlyArray<string>): string
 }
 
 // emit a leading newline + N-wide '=' separator line
-export function printDivider(width = 80): void
+export function printDivider(width: number): void
 {
   console.log('\n' + '='.repeat(width))
 }
 
 // emit a labeled section header (newline + "Title:" + dashes underneath)
-export function printSection(title: string, width = 88): void
+export function printSection(title: string): void
 {
   console.log(`\n${title}:`)
-  console.log('-'.repeat(width))
+  console.log('-'.repeat(88))
 }
 
 // table column descriptor; pad column to `width` chars (last column may omit width)

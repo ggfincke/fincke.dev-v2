@@ -7,7 +7,6 @@ import type { Browser, Page } from 'playwright'
 import { SOCIAL_LINKS_CONTENT } from '~/content/home'
 import { mapWithConcurrency } from '~/scripts/lib/async'
 import {
-  DEFAULT_PREVIEW_PORT,
   getLocalBaseUrl,
   getRouteUrl,
   launchBrowser,
@@ -21,7 +20,7 @@ import { PUBLIC_ROUTES, type PublicRoute } from '~/scripts/lib/siteManifest'
 
 const SCAN_CONCURRENCY = 2
 
-const BASE_URL = getLocalBaseUrl(DEFAULT_PREVIEW_PORT)
+const BASE_URL = getLocalBaseUrl()
 
 const BLOCKING_IMPACTS = new Set(['critical', 'serious'])
 

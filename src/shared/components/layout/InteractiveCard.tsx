@@ -16,9 +16,7 @@ interface InteractiveCardProps
 {
   href?: string
   children: ReactNode
-  className?: string
   contentClassName?: string
-  openInNewTab?: boolean
   onClick?: MouseEventHandler<HTMLAnchorElement>
 }
 
@@ -26,14 +24,12 @@ interface InteractiveCardProps
 export function InteractiveCard({
   href,
   children,
-  className,
   contentClassName,
-  openInNewTab = true,
   onClick,
 }: InteractiveCardProps)
 {
   const isLink = Boolean(href)
-  const classes = cn(BASE_CLASSES, isLink && LINK_CLASSES, className)
+  const classes = cn(BASE_CLASSES, isLink && LINK_CLASSES)
   // linked cards lift their content above the hover backdrop
   const content =
     isLink || contentClassName ? (
@@ -47,12 +43,7 @@ export function InteractiveCard({
   if (href)
   {
     return (
-      <ExternalLink
-        href={href}
-        className={classes}
-        openInNewTab={openInNewTab}
-        onClick={onClick}
-      >
+      <ExternalLink href={href} className={classes} onClick={onClick}>
         <div className={CARD_HOVER_BACKDROP} />
         {content}
       </ExternalLink>

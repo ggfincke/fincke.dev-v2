@@ -17,7 +17,6 @@ import { ARTICLES } from '~/content/writing'
 import type {
   PublicAssetCategory,
   PublicAssetReference,
-  PublicAssetStorage,
 } from '~/shared/types/assets'
 import { REPO_ROOT } from '~/scripts/lib/paths'
 import { SITE_ORIGIN } from '~/scripts/lib/siteManifest'
@@ -34,7 +33,6 @@ export interface LocalFileReference
   path: string
   normalizedPath: string
   category: PublicAssetCategory
-  storage: PublicAssetStorage
   sources: string[]
 }
 
@@ -194,15 +192,11 @@ function addLocalReference(
 
   if (existing)
   {
-    if (
-      existing.category !== reference.category ||
-      existing.storage !== reference.storage
-    )
+    if (existing.category !== reference.category)
     {
       throw new Error(
         `Conflicting local file reference for ${normalizedPath}: ` +
-          `${existing.category}/${existing.storage} vs ` +
-          `${reference.category}/${reference.storage}`
+          `${existing.category} vs ${reference.category}`
       )
     }
 
@@ -214,7 +208,6 @@ function addLocalReference(
     path: normalizedPath,
     normalizedPath,
     category: reference.category,
-    storage: reference.storage,
     sources: [reference.source],
   })
 }
@@ -284,7 +277,6 @@ function extractIndexHtmlTagReferences(indexHtml: string): {
       path,
       category: 'runtime',
       source: 'index.html favicon',
-      storage: 'public',
     })
   }
 
@@ -414,7 +406,6 @@ export function extractIndexHtmlReferences(indexHtml: string): {
       path: staticPath,
       category: 'runtime',
       source: reference.source,
-      storage: 'public',
     })
   }
 
@@ -435,19 +426,6 @@ export function extractSitemapUrls(sitemapXml: string): string[]
   return [...liveXml.matchAll(/<loc>([^<]+)<\/loc>/gim)].map(
     (match) => match[1]
   )
-}
-
-// inventory is derived from static content; cache after first computation
-let cachedInventory: ContentInventory | undefined
-
-export function getContentInventory(): ContentInventory
-{
-  if (cachedInventory !== undefined)
-  {
-    return cachedInventory
-  }
-  cachedInventory = computeContentInventory()
-  return cachedInventory
 }
 
 // repo, live, image, thumbnail & extra links of every project
@@ -475,7 +453,6 @@ function addProjectReferences(
           path: project.liveUrl,
           category: 'runtime',
           source: `project liveUrl: ${project.title}`,
-          storage: 'public',
         })
       }
       else
@@ -494,7 +471,6 @@ function addProjectReferences(
         path: project.imagePath,
         category: 'runtime',
         source: `project image: ${project.title}`,
-        storage: 'public',
       })
     }
 
@@ -504,7 +480,6 @@ function addProjectReferences(
         path: project.feature.thumbnailPath,
         category: 'runtime',
         source: `featured thumbnail: ${project.title}`,
-        storage: 'public',
       })
     }
 
@@ -581,17 +556,11 @@ function addAssetInventoryReferences(
   localReferences: Map<string, LocalFileReference>
 )
 {
-  for (const reference of PUBLIC_RUNTIME_ASSETS)
-  {
-    addLocalReference(localReferences, reference)
-  }
-
-  for (const reference of RETAINED_PUBLIC_ASSETS)
-  {
-    addLocalReference(localReferences, reference)
-  }
-
-  for (const reference of DEPLOYMENT_PUBLIC_ASSETS)
+  for (const reference of [
+    ...PUBLIC_RUNTIME_ASSETS,
+    ...RETAINED_PUBLIC_ASSETS,
+    ...DEPLOYMENT_PUBLIC_ASSETS,
+  ])
   {
     addLocalReference(localReferences, reference)
   }
@@ -652,7 +621,7 @@ function addSitemapReferences(
 }
 
 // * call order is the order sources are listed per reference; keep it stable
-function computeContentInventory(): ContentInventory
+export function getContentInventory(): ContentInventory
 {
   const externalReferences = new Map<string, ExternalUrlReference>()
   const localReferences = new Map<string, LocalFileReference>()

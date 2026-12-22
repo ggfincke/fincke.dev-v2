@@ -72,14 +72,7 @@ export function getLinkPolicy(url: string): LinkPolicy
 // hosts where HEAD is unreliable; client should issue GET only
 export function preferGetForHost(url: string): boolean
 {
-  try
-  {
-    return hostRequiresGet(new URL(url).hostname.toLowerCase())
-  }
-  catch
-  {
-    return false
-  }
+  return hostRequiresGet(new URL(url).hostname.toLowerCase())
 }
 
 export function shouldRetryWithGet(status: number): boolean
@@ -97,12 +90,5 @@ export function shouldFailLinkCheck(
 // expose hostname for callers that want per-host concurrency keying
 export function getHostKey(url: string): string
 {
-  try
-  {
-    return new URL(url).hostname.toLowerCase()
-  }
-  catch
-  {
-    return url
-  }
+  return new URL(url).hostname.toLowerCase()
 }

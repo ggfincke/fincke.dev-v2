@@ -65,11 +65,6 @@ export default defineConfig([
       ...projectRules,
       // the preset only warns, & a warning never fails ci
       'react-hooks/exhaustive-deps': 'error',
-      // allow tabIndex on non-interactive elements for tooltip keyboard access
-      'jsx-a11y/no-noninteractive-tabindex': [
-        'warn',
-        { tags: [], roles: [], allowExpressionValues: true },
-      ],
     },
   },
   {

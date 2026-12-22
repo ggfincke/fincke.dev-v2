@@ -776,6 +776,7 @@ export const projects = deepFreeze([
     title: 'Portfolio Website v2',
     tagline:
       "The site you're on: a minimalist, section-based, content-driven portfolio with tag-to-production Cloudflare Pages delivery.",
+    // only switches the tagline version on; builds always show package.json's
     version: 'v2.13.4',
     period: {
       start: {

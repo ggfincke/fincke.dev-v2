@@ -27,14 +27,13 @@ const TOUCH_TARGET_CLASSES = 'block p-2 -m-2'
 
 // map social link types to icon components
 const SOCIAL_ICON_MAP = {
-  email: () => <EmailIcon className={iconClass} />,
-  github: () => <GitHubIcon className={iconClass} />,
-  instagram: () => <InstagramIcon className={iconClass} />,
-  linkedin: () => <LinkedInIcon className={iconClass} />,
-  medium: () => <MediumIcon className={iconClass} />,
-  phone: () => <PhoneIcon className={iconClass} />,
-  twitter: () => <XIcon className={iconClass} />,
-  youtube: () => <YouTubeIcon className={iconClass} />,
+  email: EmailIcon,
+  github: GitHubIcon,
+  instagram: InstagramIcon,
+  linkedin: LinkedInIcon,
+  medium: MediumIcon,
+  twitter: XIcon,
+  youtube: YouTubeIcon,
 }
 
 // click-to-reveal phone button; defer constructing the tel: URL until reveal
@@ -164,9 +163,9 @@ export function SocialLinks()
                 destination: link.icon,
               })
             }
-            className={`${TOUCH_TARGET_CLASSES} text-[var(--muted)] transition hover:text-[var(--accent)]`}
+            className={TOUCH_TARGET_CLASSES}
           >
-            <Icon />
+            <Icon className={iconClass} />
           </IconLink>
         )
       })}

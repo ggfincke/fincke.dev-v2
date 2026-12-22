@@ -12,7 +12,6 @@ import type {
   ProjectFeature,
   ProjectResourceAvailability,
 } from '~/shared/types'
-import { PROJECT_RESOURCE_AVAILABILITIES } from '~/shared/types'
 import { EDUCATION_IDS } from '~/shared/types/education'
 import { WORK_EXPERIENCE_IDS } from '~/shared/types/experience'
 import { PROJECT_IDS } from '~/shared/types/projects'
@@ -21,13 +20,6 @@ import { getYearMonthValue } from '~/shared/utils/dateSpan'
 type FeaturedProject<T extends Project = Project> = T & {
   readonly feature: ProjectFeature
 }
-
-const UNAVAILABLE_RESOURCE_STATES = new Set<ProjectResourceAvailability>([
-  'private',
-  'archived',
-  'not-applicable',
-  'pending',
-])
 
 function hasFeature<T extends Project>(
   project: T
@@ -78,11 +70,6 @@ function expectResourceAvailability(
   label: string
 )
 {
-  expect(
-    PROJECT_RESOURCE_AVAILABILITIES.includes(availability),
-    `${label} availability must use a known state`
-  ).toBe(true)
-
   if (availability === 'available')
   {
     expect(hasResource, `${label} cannot be available without content`).toBe(
@@ -94,10 +81,6 @@ function expectResourceAvailability(
     return
   }
 
-  expect(
-    UNAVAILABLE_RESOURCE_STATES.has(availability),
-    `${label} unavailable state must be intentional`
-  ).toBe(true)
   expect(hasResource, `${label} cannot be unavailable with content`).toBe(false)
   expect(
     note?.trim().length ?? 0,

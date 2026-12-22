@@ -1,5 +1,5 @@
 // src/shared/utils/animationConfig.ts
-// centralized animation delay configuration for home page sections
+// shared entrance delays & motion classes for the home & archive pages
 
 // per-section animation delay values
 export const ANIMATION_DELAYS = {
@@ -17,30 +17,6 @@ export const ANIMATION_DELAYS = {
     maxDelay: 0.5,
   },
 } as const
-
-// individual fade/slide keyframe durations declared in globals.css
-const ANIMATION_KEYFRAME_DURATION_S = 0.6
-
-// upper bound: longest stagger start + keyframe duration. tools that wait for
-// animations to finish (e.g. screenshot capture) should use this to derive
-// their wait window instead of hard-coding a number.
-export const MAX_ANIMATION_DURATION_MS = (() =>
-{
-  const ramps = [
-    ANIMATION_DELAYS.education,
-    ANIMATION_DELAYS.writing,
-    ANIMATION_DELAYS.jobHistory,
-    ANIMATION_DELAYS.featuredProjects,
-    ANIMATION_DELAYS.projectsArchive.mobile,
-    ANIMATION_DELAYS.projectsArchive.desktop,
-  ]
-  // assume up to 30 staggered items per ramp; the archive's maxDelay caps longer lists
-  const STAGGER_BUDGET = 30
-  const longestStaggerStart = Math.max(
-    ...ramps.map((r) => r.base + r.step * STAGGER_BUDGET)
-  )
-  return Math.ceil((longestStaggerStart + ANIMATION_KEYFRAME_DURATION_S) * 1000)
-})()
 
 // shared motion utility classes
 export const MOTION_CLASSES = {

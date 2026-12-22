@@ -15,7 +15,6 @@ interface ActionLinkBaseProps
   style?: CSSProperties
   icon?: ReactNode
   iconPosition?: 'start' | 'end'
-  ariaLabel?: string
   onClick?: MouseEventHandler<HTMLAnchorElement>
 }
 
@@ -39,7 +38,6 @@ export function ActionLink({
   style,
   icon,
   iconPosition = 'end',
-  ariaLabel,
   onClick,
   ...props
 }: ActionLinkProps)
@@ -56,13 +54,7 @@ export function ActionLink({
   if (props.to !== undefined)
   {
     return (
-      <Link
-        to={props.to}
-        className={classes}
-        style={style}
-        aria-label={ariaLabel}
-        onClick={onClick}
-      >
+      <Link to={props.to} className={classes} style={style} onClick={onClick}>
         {content}
       </Link>
     )
@@ -73,7 +65,6 @@ export function ActionLink({
       href={props.href}
       className={classes}
       style={style}
-      aria-label={ariaLabel}
       onClick={onClick}
       {...getNewTabLinkProps(props.openInNewTab)}
     >

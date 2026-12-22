@@ -23,19 +23,14 @@ function forceMutableProjects(projectList: readonly Project[]): Project[]
 
 describe('project selectors', () =>
 {
-  it('preserves authored project order', () =>
-  {
-    expect(getAllProjects().map((project) => project.id)).toEqual(
-      projects.map((project) => project.id)
-    )
-  })
-
   it('does not expose mutable project lists', () =>
   {
     const allProjects = getAllProjects()
     const featuredProjects = getFeaturedProjects(true)
     const postgresqlProjects = getProjectsByTechnology('postgresql')
 
+    // the archive lists every authored project
+    expect(allProjects).toBe(projects)
     expect(Object.isFrozen(projects)).toBe(true)
     expect(Object.isFrozen(allProjects)).toBe(true)
     expect(Object.isFrozen(featuredProjects)).toBe(true)

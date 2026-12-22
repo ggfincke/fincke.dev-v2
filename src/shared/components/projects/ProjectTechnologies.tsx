@@ -12,7 +12,6 @@ interface ProjectTechnologiesProps
   maxVisible?: number
   size?: 'xs' | 'sm' | 'md'
   className?: string
-  as?: 'div' | 'ul'
   showRelatedProjects?: boolean
 }
 
@@ -22,7 +21,6 @@ export function ProjectTechnologies({
   maxVisible,
   size = 'sm',
   className,
-  as = 'div',
   showRelatedProjects = false,
 }: ProjectTechnologiesProps)
 {
@@ -36,7 +34,6 @@ export function ProjectTechnologies({
         showRelatedProjects ? getProjectsByTechnology : undefined
       }
       className={className}
-      as={as}
     />
   )
 }

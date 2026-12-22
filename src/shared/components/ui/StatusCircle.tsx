@@ -10,7 +10,7 @@ import { statusConfig } from '~/shared/utils/statusConfig'
 interface StatusCircleProps
 {
   status: ProjectStatus
-  size?: number
+  size: number
   // set when a visible label sits next to the circle so it isn't announced twice
   decorative?: boolean
 }
@@ -18,7 +18,7 @@ interface StatusCircleProps
 // circular status indicator w/ emoji
 export function StatusCircle({
   status,
-  size = 32,
+  size,
   decorative = false,
 }: StatusCircleProps)
 {

@@ -1,5 +1,5 @@
 // src/shared/components/ui/VersionBadge.tsx
-// latest github release tag shown beside a project's dates
+// project version shown beside its dates
 
 // props for version badge
 interface VersionBadgeProps
@@ -7,7 +7,7 @@ interface VersionBadgeProps
   version: string
 }
 
-// release tag resolved at build time (see shared/utils/githubReleases)
+// version the build resolved, else the authored one
 export function VersionBadge({ version }: VersionBadgeProps)
 {
   return (

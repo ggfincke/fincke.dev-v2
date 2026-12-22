@@ -41,8 +41,8 @@ export const CARD_HOVER_BACKDROP =
 
 // generate button class string based on size & variant
 export function getButtonClasses(
-  size: keyof typeof buttonSizes = 'md',
-  variant: keyof typeof buttonColors = 'secondary'
+  size: keyof typeof buttonSizes,
+  variant: keyof typeof buttonColors
 ): string
 {
   return `${baseButtonClasses} ${buttonSizes[size]} ${buttonColors[variant]}`

@@ -1,8 +1,6 @@
 // src/shared/components/projects/ProjectIdentity.tsx
 // shared project title block for featured & archive surfaces
 
-import type { ElementType } from 'react'
-
 import type { Collaborator } from '~/shared/types'
 import { ExternalLinkIcon } from '~/shared/components/ui/icons'
 import { ProjectCollaborators } from '~/shared/components/projects/ProjectCollaborators'
@@ -17,7 +15,6 @@ interface ProjectIdentityProps
   collaborators?: readonly Collaborator[]
   variant: ProjectIdentityVariant
   hasExternalLink?: boolean
-  titleAs?: ElementType
   titleClassName?: string
   collaboratorsClassName?: string
 }
@@ -28,19 +25,18 @@ export function ProjectIdentity({
   collaborators,
   variant,
   hasExternalLink = false,
-  titleAs: TitleTag = 'div',
   titleClassName = '',
   collaboratorsClassName = '',
 }: ProjectIdentityProps)
 {
   return (
     <div>
-      <TitleTag className={titleClassName}>
+      <h3 className={titleClassName}>
         {title}
         {variant === 'featured' && hasExternalLink && (
           <ExternalLinkIcon size={12} className="ml-1 inline-block" />
         )}
-      </TitleTag>
+      </h3>
 
       {variant === 'archive' && collaborators && collaborators.length > 0 && (
         <ProjectCollaborators

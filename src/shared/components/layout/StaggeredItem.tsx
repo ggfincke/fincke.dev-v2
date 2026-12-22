@@ -4,7 +4,6 @@
 import type { ReactNode } from 'react'
 
 import { getStaggerProps } from '~/shared/utils/animationConfig'
-import { cn } from '~/shared/utils/classNames'
 
 interface StaggeredItemProps
 {
@@ -13,7 +12,6 @@ interface StaggeredItemProps
   // omit to render the item w/o its entrance
   index?: number
   children: ReactNode
-  className?: string
   maxDelay?: number
 }
 
@@ -22,18 +20,13 @@ export function StaggeredItem({
   stepDelay,
   index,
   children,
-  className,
   maxDelay,
 }: StaggeredItemProps)
 {
-  const stagger =
+  const staggerProps =
     index === undefined
       ? undefined
       : getStaggerProps(baseDelay, stepDelay, index, maxDelay)
 
-  return (
-    <div className={cn(stagger?.className, className)} style={stagger?.style}>
-      {children}
-    </div>
-  )
+  return <div {...staggerProps}>{children}</div>
 }

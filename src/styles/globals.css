@@ -65,18 +65,19 @@
   --tech-bg-tooling: rgba(247, 140, 108, 0.15);
   --tech-bg-platform: rgba(137, 221, 255, 0.15);
 
-  /* status colors for badges & indicators */
-  --status-in-development: #82aaff;
+  /* status colors for badges & indicators; the solid ones alias the palette, so
+     the print block recolors them too */
+  --status-in-development: var(--blue);
   --status-in-development-bg: rgba(130, 170, 255, 0.15);
-  --status-complete: #c3e88d;
+  --status-complete: var(--green);
   --status-complete-bg: rgba(195, 232, 141, 0.15);
-  --status-paused: #f78c6c;
+  --status-paused: var(--orange);
   --status-paused-bg: rgba(247, 140, 108, 0.15);
-  --status-experimental: #c792ea;
+  --status-experimental: var(--purple);
   --status-experimental-bg: rgba(199, 146, 234, 0.15);
-  --status-planned: #ffcb6b;
+  --status-planned: var(--yellow);
   --status-planned-bg: rgba(255, 203, 107, 0.15);
-  --status-live: #80cbc4;
+  --status-live: var(--accent);
   --status-live-bg: rgba(128, 203, 196, 0.15);
 }
 
@@ -282,13 +283,6 @@ body
     --blue: #1a4fb4;
     --purple: #6a1b9a;
     --red: #b71c1c;
-
-    --status-in-development: #1a4fb4;
-    --status-complete: #33691e;
-    --status-paused: #bf360c;
-    --status-experimental: #6a1b9a;
-    --status-planned: #8d6e00;
-    --status-live: #00695c;
   }
 
   html,
