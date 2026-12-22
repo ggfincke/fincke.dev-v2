@@ -38,7 +38,7 @@ Smoke mode captures two viewports, one phone and one laptop, so CI can verify ea
 - Every viewport in `FULL_VIEWPORTS`, or `SMOKE_VIEWPORTS` in smoke mode, inside `scripts/screenshots.ts`
 - Full-page PNG screenshots with a browser window header drawn above the page
 
-Both modes run with normal motion. Each capture waits until every entrance element (`.animate-slide-in-up` and `.animate-slide-in-left`) is fully visible and every finite animation has finished, because reduced motion would pin those elements visible and hide a broken animation.
+Both modes run with normal motion. Each capture waits until every entrance element (`.animate-slide-in-up` and `.animate-slide-in-left`) is fully visible and every finite animation has finished, because reduced motion would pin those elements visible and hide a broken animation. Only the shot itself uses reduced motion, because a full-page capture briefly changes the width and can remount the archive rows, which would restart hidden. Normal motion is back before the next route.
 
 A viewport's width and height describe the whole screen. The page is rendered in the height left under the browser header from `scripts/lib/browserFrame.ts`, so viewport-height layout lands where it would in a real window, and the header is then composited above the page screenshot.
 

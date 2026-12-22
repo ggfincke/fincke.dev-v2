@@ -291,7 +291,12 @@ async function captureViewport(
       const scrolls = await page.evaluate<boolean>(
         'document.documentElement.scrollHeight > window.innerHeight'
       )
+      // a full-page shot briefly flips width queries & can remount the archive
+      // rows, which must not restart hidden. the reset matters: w/o it the next
+      // route's settle check would pass a broken entrance
+      await page.emulateMedia({ reducedMotion: 'reduce' })
       const pageShot = await page.screenshot({ fullPage: true })
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
       const faviconUrl = await page.evaluate<string | null>(
         `document.querySelector('link[rel~="icon"]')?.href ?? null`
       )
