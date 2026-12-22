@@ -7,7 +7,7 @@ interface VersionBadgeProps
   version: string
 }
 
-// newest release tag the build found, else the authored version
+// version the build resolved, else the authored one
 export function VersionBadge({ version }: VersionBadgeProps)
 {
   return (

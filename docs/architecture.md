@@ -431,9 +431,9 @@ Internal audits may reference public docs, but the maintained copy belongs in
 
 To cut a release:
 
-1. On a branch, add a `## [X.Y.Z]` section with notes to `CHANGELOG.md`, then run `bun pm version patch --no-git-tag-version` (or `minor`, `major`). The `version` hook refuses the bump without that section. Without the flag, Bun also commits and tags on the branch; the squash merge leaves that commit off `main`, so the release workflow rejects the tag.
+1. On a branch, add a `## [X.Y.Z]` section with notes to `CHANGELOG.md`, then run `bun pm version patch --no-git-tag-version` (or `minor`, `major`). The `version` hook refuses the bump without that section. Keep the flag: without it, Bun wants a clean tree and then also commits and tags on the branch. The squash merge leaves that commit off `main`, so the release workflow rejects the tag.
 2. If the site's look changed, recapture the portfolio screenshot, `public/assets/projects/images/portfoliov2.webp`.
-3. Open a pull request and squash-merge it into `main`.
+3. Commit `CHANGELOG.md` and `package.json` together (the hook stages only the changelog), open a pull request, and squash-merge it into `main`.
 4. Put an annotated tag on the squash commit (`git tag -a vX.Y.Z -m vX.Y.Z <commit>`) and push the tag.
 
 The release workflow has two jobs. `verify` holds a read-only token: it checks that the tag is reachable from `main`, runs the release preflight (strict semver `vX.Y.Z` or `vX.Y.Z-<prerelease>` syntax, tag equal to the `package.json` version, a `## [version]` changelog section with notes), then installs and runs `ci:check`. `publish` holds the write token and runs no installs or project scripts: it confirms the tag still resolves to the verified commit, promotes, and creates the GitHub release from the verified notes.
