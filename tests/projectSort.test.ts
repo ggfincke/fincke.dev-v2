@@ -1,5 +1,5 @@
 // tests/projectSort.test.ts
-// lock archive sort order, sort toggling & the sort URL params
+// lock archive sort order, first sort directions & the sort URL params
 
 import { describe, expect, it } from 'vitest'
 

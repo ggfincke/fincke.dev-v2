@@ -29,6 +29,8 @@ describe('project selectors', () =>
     const featuredProjects = getFeaturedProjects(true)
     const postgresqlProjects = getProjectsByTechnology('postgresql')
 
+    // the archive lists every authored project
+    expect(allProjects).toBe(projects)
     expect(Object.isFrozen(projects)).toBe(true)
     expect(Object.isFrozen(allProjects)).toBe(true)
     expect(Object.isFrozen(featuredProjects)).toBe(true)
