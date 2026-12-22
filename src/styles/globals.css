@@ -15,8 +15,8 @@
   }
 }
 
-/* short-desktop screens too short for the roomier project cards; above this a
-   tagline can wrap to a fourth line w/o the home fit shrinking the page */
+/* short-desktop screens too short for the roomier project cards. below 80rem
+   a tagline can wrap to a fourth line, which the home fit shrinks to absorb */
 @custom-variant tight-desktop
 {
   @variant short-desktop
