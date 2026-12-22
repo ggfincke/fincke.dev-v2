@@ -22,7 +22,8 @@ import { FeaturedProjectCard } from '~/sections/featured-projects/components/Fea
 export function FeaturedProjects()
 {
   const isStacked = useMediaQuery(BREAKPOINTS.stackedLayout)
-  // compact cards sit side by side, so a third one fits the row
+  // compact cards sit side by side: a third one fits the row, a fourth
+  // squeezes the taglines even on the widest screens
   const isShortDesktop = useMediaQuery(BREAKPOINTS.shortDesktop)
   const isShortLandscape = useMediaQuery(BREAKPOINTS.shortLandscape)
   const showExpandedProjects = useMediaQuery(BREAKPOINTS.ultraWide)
@@ -30,7 +31,9 @@ export function FeaturedProjects()
   // paper always gets every card, so the page count holds for any window
   const isPrinting = useIsPrinting()
   const featured = getFeaturedProjects(
-    isPrinting || (isStacked && !isShortLandscape) || showExpandedProjects,
+    isPrinting ||
+      (isStacked && !isShortLandscape) ||
+      (showExpandedProjects && !isShortDesktop),
     isPrinting || isStacked || isShortDesktop || showTallProjects
   )
   const ctaStagger = getStaggerProps(
