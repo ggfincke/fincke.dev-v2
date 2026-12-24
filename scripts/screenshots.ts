@@ -205,16 +205,17 @@ async function captureViewport(
         throw new Error(`Route ${route.path} rendered an empty main landmark`)
       }
 
-      // wait for the staggered fade-in to settle. networkidle resolves before
-      // lazy route chunks mount, & `useMediaQuery` can briefly toggle the
-      // mobile/desktop branch; both push real animation start past any fixed
-      // timer. instead, wait for at least one entrance element, then drain
-      // every finite animation, polling across frames so late mounts get
-      // caught too.
-      await page
-        .locator(ENTRANCE_SELECTOR)
-        .first()
-        .waitFor({ state: 'attached', timeout: 5_000 })
+      // only the home page animates its content in, so there a missing
+      // entrance means the check below would pass on nothing
+      if (route.slug === 'home')
+      {
+        await page
+          .locator(ENTRANCE_SELECTOR)
+          .first()
+          .waitFor({ state: 'attached', timeout: 5_000 })
+      }
+      // drain every finite animation, polling across frames so late mounts
+      // get caught too; no fixed timer covers a slow start
       const unsettled = await page.evaluate<
         string[]
       >(`new Promise((resolve) => {
@@ -222,7 +223,6 @@ async function captureViewport(
         const start = performance.now()
         const settled = () => {
           const els = document.querySelectorAll('${ENTRANCE_SELECTOR}')
-          if (els.length === 0) return false
           for (const el of els) {
             if (parseFloat(getComputedStyle(el).opacity) < 0.99) return false
           }
@@ -289,8 +289,8 @@ async function captureViewport(
       const scrolls = await page.evaluate<boolean>(
         'document.documentElement.scrollHeight > window.innerHeight'
       )
-      // a full-page shot briefly flips width queries & can remount the archive
-      // rows, which must not restart hidden. the reset matters: w/o it the next
+      // a full-page shot briefly flips width queries & can remount the home
+      // cards, which must not restart hidden. the reset matters: w/o it the next
       // route's settle check would pass a broken entrance
       await page.emulateMedia({ reducedMotion: 'reduce' })
       const pageShot = await page.screenshot({ fullPage: true })

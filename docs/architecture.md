@@ -19,7 +19,7 @@ React, React DOM, and React Router DOM at runtime; TypeScript, Vite, Tailwind CS
 - `src/shared/routing/publicRoutes.ts`
   Canonical site origin, public route paths, slugs, and per-route `<head>` copy consumed by the React router, the Vite build, and script manifest helpers
 - `vite.config.ts` (`githubReleases`)
-  On production builds, resolves each GitHub-linked project's newest release via `scripts/lib/githubReleases.ts` (set `GITHUB_TOKEN` to raise API limits) and injects it as `__GITHUB_RELEASES__`; `src/shared/utils/githubReleases.ts` reads it for tagline versions and the archive's version badge, falling back to each project's authored `version`. In a build, this repo's own version comes from `package.json`.
+  On production builds, resolves each GitHub-linked project's newest release via `scripts/lib/githubReleases.ts` (set `GITHUB_TOKEN` to raise API limits) and injects it as `__GITHUB_RELEASES__`; `src/shared/utils/githubReleases.ts` reads it for the version in the archive's project details, falling back to each project's authored `version`. In a build, this repo's own version comes from `package.json`.
 - `vite.config.ts` (`routeHeadPages`)
   Writes each route's `head` metadata into the built HTML via `scripts/lib/routeHtml.ts`: home into `index.html` itself and every other route into `<slug>.html` (e.g. `projects.html`), so link previews and crawlers see route-specific title/description/canonical tags. Cloudflare and `vite preview` serve it at the bare path. A route listed in `LAZY_ROUTE_MODULES` also gets a `modulepreload` link for its page chunk, so a direct visit to `/projects` fetches the archive chunk alongside the entry script.
 - `src/shared/hooks/useRouteHead.ts`
@@ -51,7 +51,7 @@ The build also writes `licenses.md`, the license notices of the packages bundled
 - `src/sections/home/pages/HomePage.tsx`
   Home page composition: hero, about, education, writing, and social content on the left, work history and featured projects on the right, plus the decorative wave
 - `src/sections/projects-archive/pages/ProjectsArchivePage.tsx`
-  Archive page shell with back link, heading, status legend, responsive projects table/cards, and archive footer
+  Archive page: back link and heading above the split or stacked view, plus a separate project list for print
 
 ## Content Sources of Truth
 
@@ -138,8 +138,6 @@ Typed contracts live under `src/shared/types/`.
 
 ### Project Surfaces
 
-- `src/shared/components/projects/ProjectIdentity.tsx`
-  Shared title/collaborator block for featured and archive variants
 - `src/shared/components/projects/ProjectTechnologies.tsx`
   Shared technology rendering and related-project tooltip wiring. Technology
   pills with related-project previews are buttons: hover or keyboard focus shows
@@ -148,9 +146,13 @@ Typed contracts live under `src/shared/types/`.
 - `src/shared/components/projects/ProjectCollaborators.tsx`
   Shared collaborator rendering
 - `src/shared/utils/projectViewModel.ts`
-  Shared derived project display metadata, including link/media presence from explicit project `contentStatus`
+  Shared derived project display metadata: the home card's link, the image, dates, and version. Links and images follow the explicit project `contentStatus`.
 - `src/shared/components/layout/ProjectLinks.tsx`
   Shared project link presentation
+- `src/shared/components/ui/StatusDot.tsx`
+  Status dot in related-project tooltips
+- `src/shared/routing/projectPath.ts`
+  Address of one project's entry in the archive (`/projects?project=<id>`), used by home cards without a public link
 
 ### Navigation and Link Primitives
 
@@ -169,12 +171,10 @@ Typed contracts live under `src/shared/types/`.
   Date formatting and comparison for structured periods
 - `src/shared/utils/projectLinks.ts`
   Shared link-label logic for project actions
-- `src/shared/utils/interaction.ts`
-  Tells a click on an archive row or card itself from one on a nested control or tooltip, or one that ends a text selection
 - `src/shared/utils/breakpoints.ts`
-  Shared breakpoint media queries, written in rem so they follow the visitor's default font size. The `short-desktop` and `short-landscape` queries are mirrored by custom variants in `src/styles/globals.css`.
+  Shared breakpoint media queries, written in rem so they follow the visitor's default font size. The `short-landscape` query is mirrored by a custom variant in `src/styles/globals.css`, which also holds the CSS-only `short-desktop` and `tight-desktop` variants.
 - `src/shared/utils/animationConfig.ts`
-  Shared animation timing and archive stagger values
+  Shared entrance timing for the home page
 
 ## Feature Modules
 
@@ -212,25 +212,30 @@ Typed contracts live under `src/shared/types/`.
 
 ### `src/sections/projects-archive`
 
-- `components/ProjectsTable.tsx`
-  Owns sort and expansion state and picks the layout for the viewport
-- `components/ProjectsDesktopTable.tsx`
-- `components/ProjectsMobileList.tsx`
-- `components/ProjectsCardSort.tsx`
-- `components/ProjectTableRow.tsx`
-- `components/SortableHeader.tsx`
-- `components/StatusLegend.tsx`
-- `components/ProjectMobileCard.tsx`
-  Semantic mobile archive summary card. The card is an `article`; expansion is
-  owned by the header button, and project links/technology tooltip triggers sit
-  outside that button.
-- `components/ProjectExpandedDetails.tsx`
-- `components/ProjectExpansionPanel.tsx`
-- `components/ExpandToggle.tsx`
-- `hooks/useExpandableRows.ts`
-- `utils/projectSort.ts`
-  Sort keys and labels, default sort, and comparators for the archive
 - `pages/ProjectsArchivePage.tsx`
+  Picks the layout: split from Tailwind `lg` up, stacked below it
+- `components/SplitView.tsx`
+  The project list beside the selected project. Without an explicit selection, the first project opens in the pane.
+- `components/StackedView.tsx`
+  Narrow windows start on the same list. A pick opens `ProjectDialog`.
+- `components/ProjectDialog.tsx`
+  Native modal `dialog` that fills the screen with one project
+- `components/ProjectDetail.tsx`
+  One project in full, shared by the pane and the dialog
+- `components/ProjectMeta.tsx`
+- `components/ProjectRows.tsx`
+- `components/ProjectIcon.tsx`
+- `components/SortBar.tsx`
+- `components/SortButton.tsx`
+- `components/ProjectsPrintList.tsx`
+  Every project as a plain entry, mounted only while printing
+- `hooks/useProjectSelection.ts`
+  Reads the open project (`?project=<id>`) and sort order from the URL and builds the links that change them. A pick in the split view replaces the history entry, so Back leaves the page. A pick in the stacked view adds one, so Back closes the dialog.
+- `hooks/useListKeys.ts`
+  Arrow, Home, and End keys for the split list. Only the current row is a tab stop.
+- `utils/modifierKeys.ts`
+- `utils/projectSort.ts`
+  Featured puts the four picks first by `feature.order`, followed by the remaining projects by start date. An explicit sort orders the entire list.
 
 ## Analytics
 
@@ -374,7 +379,7 @@ browser before each audit and also confirms the audited load ended on the route.
 - `bun run lighthouse`
   Reduced-motion desktop Lighthouse audits against the preview server
 - `bun run thumbnails`
-  Regenerates the small WebP thumbnails under `public/assets/projects/thumbs/` that featured home cards load, from each featured project's `imagePath`
+  Regenerates the small WebP thumbnails under `public/assets/projects/thumbs/` that featured project cards load, from each featured project's `imagePath`
 - `bun run og-image`
   Regenerates `public/assets/images/og-card.png` (1200x630 social preview) from hero content and the profile photo
 

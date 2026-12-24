@@ -13,7 +13,7 @@ import type { Project } from '~/shared/types'
 
 import {
   FEATURED_DEFAULT_PROJECT_IDS,
-  FEATURED_WITH_WIDE_PROJECT_IDS,
+  FEATURED_WITH_EXTRA_PROJECT_IDS,
 } from '~/tests/fixtures'
 
 function forceMutableProjects(projectList: readonly Project[]): Project[]
@@ -56,15 +56,15 @@ describe('project selectors', () =>
     )
   })
 
-  it('includes wide-tier entries when requested', () =>
+  it('includes extra-tier entries when requested', () =>
   {
     const featuredProjects = getFeaturedProjects(true)
 
     expect(featuredProjects.map((project) => project.id)).toEqual(
-      FEATURED_WITH_WIDE_PROJECT_IDS
+      FEATURED_WITH_EXTRA_PROJECT_IDS
     )
     expect(featuredProjects.map((project) => project.feature?.order)).toEqual([
-      1, 2, 4,
+      1, 2, 3, 4,
     ])
   })
 

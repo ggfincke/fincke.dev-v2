@@ -17,14 +17,13 @@ const EMPTY_PROJECTS: readonly Project[] = []
 const SIZE_CLASSES = {
   xs: 'px-2 py-1 text-xs',
   sm: 'px-2 py-1 md:px-3 md:py-1 text-xs sm:text-sm',
-  md: 'px-3 py-1 text-sm',
 } as const
 
 // props for skill pill
 interface SkillPillProps
 {
   technologyId: TechnologyId
-  size?: 'xs' | 'sm' | 'md'
+  size?: keyof typeof SIZE_CLASSES
   showProjectsOnHover?: boolean
   getRelatedProjects?: (technologyId: TechnologyId) => readonly Project[]
 }

@@ -5,8 +5,9 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 
-import { StatusCircle } from '~/shared/components/ui/StatusCircle'
+import { StatusDot } from '~/shared/components/ui/StatusDot'
 import type { Project } from '~/shared/types'
+import { statusConfig } from '~/shared/utils/statusConfig'
 
 // space between tooltip & target element
 const TOOLTIP_SPACING = 6
@@ -145,8 +146,9 @@ export function SkillTooltip({
     return null
   }
 
-  // portal to body so transformed ancestors (stagger-animated rows) don't
-  // become the containing block for fixed positioning or trap z-index
+  // portal out so a transformed ancestor can't become the containing block or
+  // trap z-index. an open modal dialog covers the body & makes it inert, so
+  // every trigger still in reach is inside it, & the tooltip has to be too
   return createPortal(
     <div
       ref={tooltipRef}
@@ -169,12 +171,12 @@ export function SkillTooltip({
         <div className="space-y-2">
           {projects.slice(0, MAX_VISIBLE_PROJECTS).map((project) => (
             <div key={project.id} className="flex items-center gap-2">
-              {/* keeps the circle round beside a truncated title */}
-              <span className="flex shrink-0">
-                <StatusCircle status={project.status} size={18} />
-              </span>
+              <StatusDot status={project.status} />
               <span className="text-sm text-[var(--muted)] truncate">
                 {project.title}
+              </span>
+              <span className="sr-only">
+                {statusConfig[project.status].label}
               </span>
             </div>
           ))}
@@ -197,6 +199,6 @@ export function SkillTooltip({
         />
       )}
     </div>,
-    document.body
+    document.querySelector('dialog[open]') ?? document.body
   )
 }

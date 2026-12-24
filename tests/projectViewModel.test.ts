@@ -19,12 +19,8 @@ describe('project view model', () =>
     expect(viewModel.primaryHref).toBe(
       'https://marketplace.visualstudio.com/items?itemName=ggfincke.vsc-mdx-preview'
     )
-    expect(viewModel.startYear).toBe('2026')
     expect(viewModel.periodLabel).toBe('Jan 2026 – Present')
-    expect(viewModel.hasLinks).toBe(true)
-    expect(viewModel.hasMedia).toBe(true)
-    expect(viewModel.detailsId).toBe('project-details-mdx-preview-for-vs-code')
-    expect(viewModel.detailsLabel).toBe('Details for MDX Preview for VS Code')
+    expect(viewModel.imagePath).toBeDefined()
   })
 
   it('falls back to repository links when no live URL exists', () =>
@@ -41,8 +37,7 @@ describe('project view model', () =>
     )
 
     expect(viewModel.primaryHref).toBeUndefined()
-    expect(viewModel.hasLinks).toBe(false)
-    expect(viewModel.hasMedia).toBe(false)
+    expect(viewModel.imagePath).toBeUndefined()
   })
 
   it('falls back to the authored version when no release was resolved', () =>
@@ -50,7 +45,6 @@ describe('project view model', () =>
     const viewModel = getProjectViewModel(getProjectFixture('minecart-v2'))
 
     expect(viewModel.version).toBe('v0.1.0')
-    expect(viewModel.tagline).toMatch(/\(v0\.1\.0\)\.$/)
   })
 })
 
