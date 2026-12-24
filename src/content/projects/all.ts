@@ -1137,7 +1137,7 @@ export const projects = deepFreeze([
       {
         icon: 'screen',
         heading: 'Workout revisions',
-        text: 'AI can also revise an existing workout. The iPhone app shows the proposed changes against the draft before I apply them.',
+        text: 'AI can also revise an existing workout. The iPhone app shows the proposed changes against the draft before you apply them.',
       },
       {
         icon: 'code',
