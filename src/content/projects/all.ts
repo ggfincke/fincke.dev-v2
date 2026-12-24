@@ -188,7 +188,7 @@ export const projects = deepFreeze([
       {
         icon: 'shield',
         heading: 'Architecture rules',
-        text: 'Dependency rules cite source evidence and can block a pull request. Runtime and user journey models support proposed graph changes with staleness checks, move detection and diff overlays.',
+        text: 'I prototyped dependency rules that cite source evidence and can block a pull request, plus runtime and user journey models. The prototypes also cover proposed graph changes with staleness checks, move detection and diff overlays.',
       },
       {
         icon: 'activity',
@@ -249,6 +249,11 @@ export const projects = deepFreeze([
         icon: 'shield',
         heading: 'Independent operation',
         text: 'I removed the upstream product analytics and hosted-service dependencies so I can run the workspace independently.',
+      },
+      {
+        icon: 'layers',
+        heading: 'Several models at once',
+        text: 'Consult, debate and fan-out modes ask several models for a second opinion or split a job between them. The server saves their progress.',
       },
       {
         icon: 'sync',
@@ -395,6 +400,11 @@ export const projects = deepFreeze([
         text: 'A harness advances TurboWarp and the official Scratch runtime by exact ticks, marks reproductions and replays them headlessly.',
       },
       {
+        icon: 'code',
+        heading: 'Python SDK',
+        text: 'A typed Python 3.14 SDK can author projects, make semantic edits with checkpoints and rollback, and replay recorded inputs.',
+      },
+      {
         icon: 'check',
         heading: 'Games built from source',
         text: 'I used the pipeline for a four-stage platformer with 22 sprites and 13,343 blocks and an arena fighter with 38 sprites and 9,744 blocks.',
@@ -402,6 +412,7 @@ export const projects = deepFreeze([
     ],
     technologies: [
       'typescript',
+      'python',
       'scratch',
       'node-js',
       'playwright',
@@ -449,6 +460,11 @@ export const projects = deepFreeze([
         text: 'I packaged custom ESLint rules and a Python checker so other projects can use the same comment conventions.',
       },
       {
+        icon: 'terminal',
+        heading: 'Claude Code plugin',
+        text: 'The global skills install as a single Claude Code plugin.',
+      },
+      {
         icon: 'git',
         heading: 'Worker broker',
         text: 'This repository also housed the Multi-Agent Worker Broker for delegating scoped coding tasks until December 2026.',
@@ -474,7 +490,7 @@ export const projects = deepFreeze([
     summary: 'Local coding agent powered by Ollama',
     tagline:
       'Local-first CLI/TUI coding agent powered by Ollama with research subagents, MCP/ACP integration, durable background tasks, and a rich terminal interface.',
-    version: 'v0.17.1',
+    version: 'v0.18.0',
     period: {
       start: {
         year: 2026,
@@ -511,6 +527,11 @@ export const projects = deepFreeze([
         icon: 'database',
         heading: 'Session memory',
         text: 'Persistent sessions support conversation compaction, per-model context sizing and semantic code search with Ollama embeddings and SQLite. Telemetry tracks reliability over time.',
+      },
+      {
+        icon: 'activity',
+        heading: 'Models and context',
+        text: 'Anthropic and OpenAI models are optional alongside Ollama. The coral calibrate command measures the largest context window a local model fits on the machine.',
       },
       {
         icon: 'lock',
@@ -645,7 +666,7 @@ export const projects = deepFreeze([
       {
         icon: 'check',
         heading: 'Coverage',
-        text: '198 Vitest files, 17 Python seed tests and 19 Playwright specs cover critical paths including drag and drop, templates, exports, sync and embeds.',
+        text: '206 Vitest files, 18 Python seed test files and 19 Playwright specs cover critical paths including drag and drop, templates, exports, sync and embeds.',
       },
     ],
     technologies: [
@@ -676,8 +697,8 @@ export const projects = deepFreeze([
     title: 'MDX Preview for VS Code',
     summary: 'Two rendering modes for MDX in VS Code',
     tagline:
-      'Published VS Code and Open VSX extension with 15,000+ combined installs, dual-mode rendering, and framework-aware component shims.',
-    version: 'v1.7.7',
+      'Published VS Code and Open VSX extension with 17,000+ combined installs, dual-mode rendering, and framework-aware component shims.',
+    version: 'v1.7.8',
     period: {
       start: {
         year: 2026,
@@ -716,7 +737,7 @@ export const projects = deepFreeze([
       {
         icon: 'graph',
         heading: 'Framework support',
-        text: 'The component registry includes 27 React shims for Docusaurus, Starlight, Nextra, Next.js and generic MDX, with generated code, 16 preview themes, 24 code themes and 17 example workspaces.',
+        text: 'The component registry includes 29 React shims for Docusaurus, Starlight, Nextra, Next.js and generic MDX, with generated code, 16 preview themes, 24 code themes and 17 example workspaces.',
       },
       {
         icon: 'screen',
@@ -774,7 +795,7 @@ export const projects = deepFreeze([
     summary: 'MDX compilation, diagnostics and browser evaluation',
     tagline:
       'Standalone MDX runtime toolkit for structured Safe Documents, HTML/React compilation, diagnostics, browser evaluation, and framework shims.',
-    version: 'v0.10.2',
+    version: 'v0.11.0',
     period: {
       start: {
         year: 2026,
@@ -1114,6 +1135,11 @@ export const projects = deepFreeze([
         text: 'Workers validate AI workouts against a schema and checkpoint the repair step. Each user’s jobs can be queued and replayed idempotently, with worker leases, bounded retries, cancellation and protection against stale writes.',
       },
       {
+        icon: 'screen',
+        heading: 'Workout revisions',
+        text: 'AI can also revise an existing workout. The iPhone app shows the proposed changes against the draft before I apply them.',
+      },
+      {
         icon: 'code',
         heading: 'Backend',
         text: 'The Django 5.2 and DRF 3.18 API uses rotating JWTs, OpenAPI docs, request IDs and a separate generation throttle. Docker Compose runs the service with PostgreSQL 16.',
@@ -1267,7 +1293,7 @@ export const projects = deepFreeze([
       {
         icon: 'sync',
         heading: 'Provisioning',
-        text: 'Server-sent events stream job progress through a repository-backed event hub with heartbeats. Active jobs block conflicting edits and deletions use soft deletes.',
+        text: 'The API reports, lists and cancels provisioning jobs, with one active job per server. Other routes create, start, stop and restart servers.',
       },
       {
         icon: 'server',
@@ -1846,7 +1872,7 @@ export const projects = deepFreeze([
       {
         icon: 'code',
         heading: 'API and collection',
-        text: 'Retailer, listing, basket and product endpoints connect to crawlers and database services. End-to-end collection checks informed InStock and TrackBasket.',
+        text: 'Retailer, listing, basket and product endpoints connect to crawlers and database services. End-to-end collection checks carried into TrackBasket.',
       },
     ],
     technologies: [
@@ -2213,8 +2239,8 @@ export const projects = deepFreeze([
   {
     id: 'betterbettor',
     title: 'BetterBettor',
-    summary: 'Sports betting on Ethereum with automated payouts',
-    tagline: 'Decentralized sports betting dApp on Ethereum.',
+    summary: 'Sports betting prototype on Ethereum',
+    tagline: 'Sports betting dApp prototype on Ethereum.',
     period: {
       start: {
         year: 2024,
@@ -2240,13 +2266,13 @@ export const projects = deepFreeze([
     bulletPoints: [
       {
         icon: 'code',
-        heading: 'Smart contracts',
-        text: 'Solidity contracts handle odds and automatic payouts, with MetaMask wallet integration.',
+        heading: 'Smart contract',
+        text: 'A Solidity contract records wagers and caps potential payouts. The owner enters the results. Bettors connect through MetaMask.',
       },
       {
         icon: 'screen',
-        heading: 'Live betting',
-        text: 'I built the real-time betting interface with Next.js and React.',
+        heading: 'Betting page',
+        text: 'I built the Next.js and React interface, which lists the day’s NBA matchups with sample odds.',
       },
     ],
     technologies: [
@@ -2458,7 +2484,7 @@ export const projects = deepFreeze([
       {
         icon: 'layers',
         heading: 'Memory allocator',
-        text: 'I implemented malloc, free and realloc with 61 segregated free lists, boundary-tag coalescing, best-fit search across size classes and 16-byte alignment.',
+        text: 'I implemented malloc, free and realloc with 61 segregated free lists, boundary-tag coalescing, first-fit search across size classes and 16-byte alignment.',
       },
       {
         icon: 'server',
@@ -2591,7 +2617,7 @@ export const projects = deepFreeze([
     id: 'jbod-storage-system-with-caching-and-network-communication',
     title: 'JBOD Storage System with Caching & Network Communication',
     summary: 'Block storage with LFU caching over TCP',
-    tagline: 'Block-level JBOD with LFU cache and TCP client/server.',
+    tagline: 'Block-level JBOD with LFU cache and TCP client.',
     period: {
       start: {
         year: 2022,
@@ -2620,7 +2646,7 @@ export const projects = deepFreeze([
       {
         icon: 'server',
         heading: 'Network protocol',
-        text: 'A TCP/IP client and server exchange block requests and responses.',
+        text: 'I wrote the TCP client that sends block reads and writes to a remote JBOD server.',
       },
       {
         icon: 'check',
