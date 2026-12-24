@@ -134,7 +134,7 @@ export const projects = deepFreeze([
       'Built TypeScript/JavaScript import-graph analysis with semantic Systems and Blocks, symbol extraction, file descriptions, co-change history, structural and public-API diffs, and symbol-aware blast-radius analysis',
       'Delivered CLI, MCP, Markdown report, watch, SQLite snapshot-history, GitHub Action, and project-registry surfaces for architecture discovery and pull-request drift analysis',
       'Engineered a React atlas with Architecture, Explore, Trace, Impact, Boundary, Changes, and Risk workspaces, URL-backed navigation, boundary contracts, inspector evidence, and scoped Insights',
-      'Added citation-backed dependency rules, runtime/process and user-journey models, dedicated Rules and Journey workspaces, violation-aware pull-request gating, and bounded hypothetical graph-patch proposals with staleness tracking, move detection, and diff overlays',
+      'Prototyped citation-backed dependency rules, runtime/process and user-journey models, dedicated Rules and Journey workspaces, violation-aware pull-request gating, and bounded hypothetical graph-patch proposals with staleness tracking, move detection, and diff overlays',
       'Scaled large-repository analysis with coarse indexed atlases, virtualized exploration, module-worker model and layout builds, bounded graph budgets, and LRU caches',
     ],
     technologies: [
@@ -175,6 +175,7 @@ export const projects = deepFreeze([
       "Embedded Cartographer to analyze a task's worktree and changes, visualize dependencies, and provide agents with scoped, read-only MCP tools",
       'Removed upstream product analytics and hosted-service dependencies as part of adapting the workspace for independent use',
       "Added a locally staged update flow for desktop builds, keeping updates under the fork's control",
+      'Added consult, debate, and fan-out modes that ask several models for a second opinion or split a job between them, with progress saved on the server',
     ],
     technologies: [
       'typescript',
@@ -268,10 +269,12 @@ export const projects = deepFreeze([
       'Added revisioned semantic editing with replay/export, baseline-relative transactional repair with candidate evaluation and rollback, failure-localization benchmarks, bounded multimodal observation, and a local stdio MCP surface for inspection, editing, and repair',
       'Built a source-to-.sb3 authoring pipeline with typed workspace manifests, immutable build plans, media/audio preparation, resource-budgeted evaluation, and locked exports that refuse promotion on failed evaluation or identity drift',
       'Added a drive-and-observe playtesting harness for TurboWarp and official Scratch runtime profiles with exact-tick advance, marked reproduction, and exact headless replay',
+      'Added a typed Python 3.14 SDK for authoring projects, making semantic edits with checkpoints and rollback, and replaying recorded inputs',
       'Validated the pipeline by authoring complete Scratch games from typed sources, including a four-stage platformer (22 sprites, 13,343 blocks) and a two-fighter arena brawler (38 sprites, 9,744 blocks)',
     ],
     technologies: [
       'typescript',
+      'python',
       'scratch',
       'node-js',
       'playwright',
@@ -305,6 +308,7 @@ export const projects = deepFreeze([
       'Authored 23 global and 8 project-specific skills spanning architecture, consolidation, simplification, security remediation, testing, Git history, frontend engineering, documentation freshness, and UI/accessibility review',
       'Added transactional synchronization and rollback, hash-bound generation receipts, canonical MCP registry management with surgical config merging, doctor tooling, generated always-on instruction blocks, and pre-commit/CI validation',
       'Shipped custom ESLint rules and a Python checker enforcing a house comment-style convention, packaged as copyable assets for other projects',
+      'Made the global skills installable as a single Claude Code plugin',
       'Hosted the Multi-Agent Worker Broker, an MCP server for delegating bounded coding work across agents, until December 2026',
     ],
     technologies: [
@@ -326,7 +330,7 @@ export const projects = deepFreeze([
     title: 'Coral',
     tagline:
       'Local-first CLI/TUI coding agent powered by Ollama with research subagents, MCP/ACP integration, durable background tasks, and a rich terminal interface.',
-    version: 'v0.17.1',
+    version: 'v0.18.0',
     period: {
       start: {
         year: 2026,
@@ -354,6 +358,7 @@ export const projects = deepFreeze([
       'Engineered a React Ink TUI with Markdown rendering, real-time token streaming, scrollable output, command completion, @-file mentions, command palette, undo/redo, interactive model selection, theming, and keybindings',
       'Added read-only TypeScript/JavaScript code intelligence through a bundled language server, with definitions, references, hover/type data, and diagnostics; backstopped behavior with node:test',
       'Shipped a stdio MCP client with exact tool allowlisting, namespaced registrations, launch-fingerprint trust, and ask/yolo execution modes, plus deterministic coral exec profiles with text, JSON, and JSONL output',
+      'Added optional Anthropic and OpenAI models alongside Ollama, plus coral calibrate, which measures the largest context window a local model fits on the machine',
       'Added an ACP server (coral acp) for editor clients and Agent Skills discovery with on-demand loading and slash invocation',
       'Built durable coral jobs coding tasks that run digest-approved work in isolated Git worktrees through a background queue with checkpoints, crash recovery, and check-and-repair cycles, stopping at review without committing or pushing',
       'Improved repeated 300-line fence rendering from roughly 286 ms to 21 ms, reduced retained resize memory from about 18.6 MB to 0.6 MB, and cut embedding batches from 369 to 84 while preserving a 518-test acceptance suite',
@@ -413,7 +418,7 @@ export const projects = deepFreeze([
       'Added public profiles (/u/:handle), a tier-list showcase editor, account settings, and email+password auth gating cloud-only actions',
       'Built inline annotation editor, per-board aspect-ratio picker w/ auto-crop & shadow trim, image editor (crop/rotate/zoom), and token-driven theming (12 themes + 12 text styles)',
       'Organized as feature modules with a @tierlistbuilder/contracts package, Zustand stores, a Convex cloud backend for auth, marketplace, sync, and signed media, and Cloudflare Workers delivery',
-      'Backstopped critical paths with 198 Vitest test files, 17 Python seed-pipeline test files, and 19 Playwright E2E specs for drag behavior, persistence, cloud sync, marketplace templates, sharing, media, overlays, and embed guardrails',
+      'Backstopped critical paths with 206 Vitest test files, 18 Python seed-pipeline test files, and 19 Playwright E2E specs for drag behavior, persistence, cloud sync, marketplace templates, sharing, media, overlays, and embed guardrails',
     ],
     technologies: [
       'react',
@@ -442,8 +447,8 @@ export const projects = deepFreeze([
     id: 'mdx-preview-for-vs-code',
     title: 'MDX Preview for VS Code',
     tagline:
-      'Published VS Code and Open VSX extension with 15,000+ combined installs, dual-mode rendering, and framework-aware component shims.',
-    version: 'v1.7.7',
+      'Published VS Code and Open VSX extension with 17,000+ combined installs, dual-mode rendering, and framework-aware component shims.',
+    version: 'v1.7.8',
     period: {
       start: {
         year: 2026,
@@ -456,7 +461,7 @@ export const projects = deepFreeze([
     feature: {
       tier: 'wide',
       order: 4,
-      shortTagline: 'VS Code extension, 15k+ installs',
+      shortTagline: 'VS Code extension, 17k+ installs',
     },
     contentStatus: {
       links: { availability: 'available' },
@@ -466,7 +471,7 @@ export const projects = deepFreeze([
       "Rebuilt Xiaoyi Chen's original MDX Preview as a root extension plus 5 workspace packages with esbuild for the Node.js extension host, Vite 8 for the React 19 webview, and reusable mdx-forge compiler and runtime packages",
       'Implemented workspace-trust-gated Safe and Trusted modes: DOMPurify-sanitized static HTML with strict CSP or full React 19 component evaluation with project-level configuration',
       'Built a 4-strategy module resolver (framework shim -> TypeScript paths -> enhanced-resolve -> file probe), dual MDX pipelines, and Shiki, KaTeX, Mermaid, PlantUML, and Graphviz integrations',
-      'Designed a component registry for Docusaurus, Starlight, Nextra, Next.js, and generic MDX with 27 React shims, build-time codegen, 16 preview themes, 24 code themes, and 17 example workspaces',
+      'Designed a component registry for Docusaurus, Starlight, Nextra, Next.js, and generic MDX with 29 React shims, build-time codegen, 16 preview themes, 24 code themes, and 17 example workspaces',
       'Shipped 20 commands and 32 settings spanning preview control, security, theming, debugging, framework selection, zoom, cache management, bidirectional source-scroll synchronization, click-to-source navigation, HTML export, and package-scoped Tailwind handling',
       'Hardened extension startup, cache, and worker lifecycle against crashes and races, added a TypeScript 7 CLI bridge, and reduced the packaged extension from roughly 20.7 MB to 8.3 MB',
     ],
@@ -514,7 +519,7 @@ export const projects = deepFreeze([
     title: 'mdx-forge',
     tagline:
       'Standalone MDX runtime toolkit for structured Safe Documents, HTML/React compilation, diagnostics, browser evaluation, and framework shims.',
-    version: 'v0.10.2',
+    version: 'v0.11.0',
     period: {
       start: {
         year: 2026,
@@ -739,6 +744,7 @@ export const projects = deepFreeze([
       'Built and later retired a hybrid RAG pipeline, dense (pgvector, text-embedding-3-large) + Postgres full-text fused w/ reciprocal-rank fusion, w/ a 48-case offline eval suite',
       'Built durable, owner-scoped asynchronous AI jobs with idempotent enqueue and replay, leased workers, bounded retries, cancellation, provider checkpoints, stale-write protection, and terminal result commits',
       'Re-architected around one complete-workout flow (author -> schedule -> Watch execute -> review) with revisioned workout, schedule, and weekly-goal resources using client mutation IDs, expected-revision conflict detection, and tombstones, plus schema-validated complete-workout generation with a checkpointed repair step',
+      'Added AI revisions of an existing workout, with the proposed changes reviewed against the draft on iPhone before applying',
       'Added a Django command that computes weekly training load & an adaptive fitness state from recorded swims',
       'Built pace profiles per pool type, stroke, and intensity, plus pace-based workout duration estimates',
       'Developed SwiftUI iOS/watchOS apps w/ HealthKit capture, Apple Watch live metrics, Swift Charts analytics, & SwiftData persistence',
@@ -847,7 +853,7 @@ export const projects = deepFreeze([
     bulletPoints: [
       'Built a Hono REST API with 11 route modules (56 endpoint contracts), Zod-validated contracts, OpenAPI/Scalar docs, DI middleware, rate limiting, API keys, and webhooks as the source-of-truth management surface',
       'Added a React/Vite/Tailwind web dashboard w/ Discord OAuth session auth (HttpOnly cookies, CSRF), server lists, a provider catalog, and provisioning flows',
-      'Streamed real-time provisioning progress over SSE (GET /v1/jobs/:id/stream) w/ a repository-backed event hub & heartbeats; PATCH/DELETE server CRUD w/ active-job guards and soft-delete',
+      'Added provisioning job status, listing & cancellation endpoints w/ one active job per server, plus routes to create, start, stop & restart servers',
       'Implemented a provider abstraction for local Docker and AWS EC2 w/ runtime switching, health checks, and live status via RCON and mcstatus.io',
       'Automated idle shutdown, scheduled start/stop windows, crash recovery, and backups with retention',
       'Added Modrinth-backed content management (mod search/install, resource-pack SHA verification, Paper version switching) & blue/green + staging disposable test worlds',
@@ -1235,7 +1241,7 @@ export const projects = deepFreeze([
     bulletPoints: [
       'Modeled users, products, retailers, listings, baskets, and scraping services with app-level APIs, serializers and views, Django admin integration, and an ER-documented schema',
       'Built a Dockerized backend stack with PostgreSQL, Redis, Celery, environment-based settings, and dedicated test and local configurations for asynchronous price and availability work',
-      'Added retailer, listing, basket, and product endpoints plus crawler infrastructure, database-management services, and end-to-end scraping checks that informed InStock and TrackBasket',
+      'Added retailer, listing, basket, and product endpoints plus crawler infrastructure, database-management services, and end-to-end scraping checks that carried into TrackBasket',
     ],
     technologies: [
       'python',
@@ -1535,7 +1541,7 @@ export const projects = deepFreeze([
   {
     id: 'betterbettor',
     title: 'BetterBettor',
-    tagline: 'Decentralized sports betting dApp on Ethereum.',
+    tagline: 'Sports betting dApp prototype on Ethereum.',
     period: {
       start: {
         year: 2024,
@@ -1559,8 +1565,8 @@ export const projects = deepFreeze([
       },
     },
     bulletPoints: [
-      'Solidity smart contracts with automated payouts and odds; MetaMask wallet integration',
-      'Modern Next.js/React front-end with real-time betting UX',
+      'Solidity smart contract that records wagers and caps potential payouts, with results entered by the owner; MetaMask wallet integration',
+      'Next.js/React front-end with daily NBA matchups and sample odds',
     ],
     technologies: [
       'solidity',
@@ -1728,7 +1734,7 @@ export const projects = deepFreeze([
       },
     },
     bulletPoints: [
-      'Implemented malloc/free/realloc with 61 segregated free lists, boundary-tag coalescing, best-fit search across size classes, and 16-byte alignment',
+      'Implemented malloc/free/realloc with 61 segregated free lists, boundary-tag coalescing, first-fit search across size classes, and 16-byte alignment',
       'Built an x86-64 four-level page-table hierarchy with kernel identity mapping, user program and stack mappings, permission bits, and a syscall entry path',
       'Implemented thread-safe bounded channels with semaphore-based space tracking, mutex protection, blocking and non-blocking operations, and select-style multiplexing',
       'Achieved a 100% assignment average with trace-based and stress-test verification',
@@ -1829,7 +1835,7 @@ export const projects = deepFreeze([
   {
     id: 'jbod-storage-system-with-caching-and-network-communication',
     title: 'JBOD Storage System with Caching & Network Communication',
-    tagline: 'Block-level JBOD with LFU cache and TCP client/server.',
+    tagline: 'Block-level JBOD with LFU cache and TCP client.',
     period: {
       start: {
         year: 2022,
@@ -1851,7 +1857,7 @@ export const projects = deepFreeze([
     },
     bulletPoints: [
       'Complete JBOD storage across multiple disks with LFU caching',
-      'TCP/IP client-server architecture and robust protocol handling',
+      'TCP client for a remote JBOD server, with packet-based reads and writes',
       'Full testing and integration verification (100% scores)',
     ],
     technologies: [
