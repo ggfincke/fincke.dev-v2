@@ -1194,7 +1194,7 @@ export const projects = deepFreeze([
     tagline:
       "The site you're on: a minimalist, section-based, content-driven portfolio with tag-to-production Cloudflare Pages delivery.",
     // only the dev server shows this one; builds use package.json's
-    version: 'v2.13.4',
+    version: 'v2.14.0',
     period: {
       start: {
         year: 2025,

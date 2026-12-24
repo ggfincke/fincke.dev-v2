@@ -5,6 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.14.0] - 2026-12-24
+
+### Added
+
+- Added a page link, a one-line summary and details grouped by topic to every project
+- Added three project cards in a row to the desktop home page, with all four in one list on phones
+- Showed a short message with a reload link and the resume when a page's scripts never start
+
+### Changed
+
+- Rebuilt `/projects` as a sortable list beside a details pane, with full-screen details on phones
+- Checked the project records against their repositories, updated versions and counts, and corrected claims the code didn't support
+- Replaced the SwimMate, FF7 and portfolio screenshots
+- Updated dependencies, including React 19.3, Vitest 5 and Bun 1.5
+- Extended the accessibility checks to a phone size and the open phone number
+
+### Removed
+
+- Removed the old project table, its expandable rows and the emoji status legend
+
+### Fixed
+
+- Printed every project from `/projects` and stopped cutting off job descriptions on the home page
+- Relaxed the PDF security policy so the resume displays at full size in Safari before 17.6
+- Returned a real 404 for missing files under `/static`
+- Kept every saved row in the analytics export and reported failed months
+
 ## [2.13.4] - 2026-12-05
 
 ### Added
