@@ -81,6 +81,42 @@ interface Visit
   prerendering?: boolean
   // the tab already holds this visit id; w/o it there is no sessionStorage
   visitId?: string
+  // working storage, shared between loads of the same browser
+  storage?: Partial<BrowserStorage>
+}
+
+type BrowserStorage = Pick<Window, 'localStorage' | 'sessionStorage'>
+
+function createStorage(): Storage
+{
+  const items = new Map<string, string>()
+  return {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => void items.set(key, value),
+    removeItem: (key: string) => void items.delete(key),
+  } as Storage
+}
+
+function createBrowserStorage(): BrowserStorage
+{
+  return { localStorage: createStorage(), sessionStorage: createStorage() }
+}
+
+// what the router left on the history entry before this load
+const ROUTER_STATE = { key: 'router-key' }
+
+// enough of window.history for the client to rewrite its own address
+function createHistory(location: URL)
+{
+  const history = {
+    state: ROUTER_STATE as unknown,
+    replaceState: (state: unknown, _title: string, url: URL | string) =>
+    {
+      history.state = state
+      location.href = String(url)
+    },
+  }
+  return history
 }
 
 // loads the real client as a production page would: fresh module state,
@@ -92,6 +128,9 @@ async function visit({
   webdriver = false,
   prerendering = false,
   visitId,
+  storage = visitId
+    ? { sessionStorage: { getItem: () => visitId } as unknown as Storage }
+    : {},
 }: Visit)
 {
   const location = new URL(href)
@@ -106,8 +145,11 @@ async function visit({
 
   vi.resetModules()
   vi.stubEnv('PROD', true)
-  const storage = visitId ? { sessionStorage: { getItem: () => visitId } } : {}
-  vi.stubGlobal('window', { location, ...storage })
+  vi.stubGlobal('window', {
+    location,
+    history: createHistory(location),
+    ...storage,
+  })
   vi.stubGlobal('document', page)
   vi.stubGlobal('navigator', { userAgent, webdriver, maxTouchPoints: 0 })
   vi.stubGlobal('fetch', (input: string, init: RequestInit) =>
@@ -346,6 +388,8 @@ describe('analytics client -> function contract', () =>
     ) as { include: string[]; exclude: string[] }
 
     expect(sent[0].method).toBe('POST')
+    // a visitor who solved a cloudflare challenge needs their cookie sent along
+    expect(sent[0].credentials).toBe('same-origin')
     expect(routes.include).toContain(pathname)
     expect(routes.exclude).not.toContain(pathname)
     expect(
@@ -434,5 +478,79 @@ describe('analytics client -> function contract', () =>
         ],
       ],
     ])
+  })
+
+  it('keeps one visit id for a tab across events & reloads', async () =>
+  {
+    const storage = createBrowserStorage()
+    const landing = await visit({ href: `${SITE_ORIGIN}/`, storage })
+    landing.trackAnalyticsEvent({ type: 'page_view' })
+    landing.trackAnalyticsEvent({
+      type: 'contact_click',
+      destination: 'email',
+    })
+    const reload = await visit({ href: `${SITE_ORIGIN}/projects`, storage })
+    reload.trackAnalyticsEvent({ type: 'page_view' })
+
+    const visits = [...landing.sent, ...reload.sent].map(
+      (clientRequest) => send(clientRequest).blobs[0][9]
+    )
+
+    expect(visits).toHaveLength(3)
+    expect(visits[0]).not.toBe('')
+    expect(new Set(visits).size).toBe(1)
+  })
+
+  it('stops sending after ?notrack until ?notrack=0', async () =>
+  {
+    const storage = createBrowserStorage()
+    const counts: number[] = []
+    for (const query of ['', '&notrack', '', '&notrack=0', ''])
+    {
+      const { trackAnalyticsEvent, sent } = await visit({
+        href: `${SITE_ORIGIN}/projects?sort=year${query}#top`,
+        storage,
+      })
+      trackAnalyticsEvent({ type: 'page_view' })
+      counts.push(sent.length)
+
+      // a saved choice leaves the address; the rest of it stays as it was
+      expect(window.location.href).toBe(`${SITE_ORIGIN}/projects?sort=year#top`)
+      expect(window.history.state).toBe(ROUTER_STATE)
+    }
+
+    expect(counts).toEqual([1, 0, 0, 1, 1])
+
+    // blocked storage can't remember the choice, so the address has to keep it
+    const href = `${SITE_ORIGIN}/?notrack`
+    const blocked = await visit({ href })
+    blocked.trackAnalyticsEvent({ type: 'page_view' })
+
+    expect(blocked.sent).toEqual([])
+    expect(window.location.href).toBe(href)
+  })
+
+  it('labels a tagged link by its utm_source, not the referrer', async () =>
+  {
+    const { trackAnalyticsEvent, sent } = await visit({
+      href: `${SITE_ORIGIN}/?utm_source=resume-acme`,
+      referrer: 'https://www.linkedin.com/',
+    })
+    trackAnalyticsEvent({ type: 'page_view' })
+
+    expect(send(sent[0]).blobs[0][7]).toBe('resume-acme')
+  })
+
+  it('stores a request no browser sent, flagged & w/o its visit value', () =>
+  {
+    for (const userAgent of ['curl/8.11.0', CRAWLER_USER_AGENT])
+    {
+      const forged = request(`path=/&event=page_view&visit=${VISIT_ID}-x`)
+      forged.headers.set('User-Agent', userAgent)
+      const { response, blobs } = send(forged)
+
+      expect(response.status).toBe(204)
+      expect([blobs[0][9], blobs[0][11]]).toEqual(['', 'suspect'])
+    }
   })
 })

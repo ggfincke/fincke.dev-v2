@@ -1,5 +1,5 @@
 // tests/projectSort.test.ts
-// lock archive Year sort to period.start (not latest-activity)
+// lock archive sort order, first sort directions & the sort URL params
 
 import { describe, expect, it } from 'vitest'
 
@@ -32,12 +32,13 @@ function minimalProject(
 describe('compareProjects year sort', () =>
 {
   // ongoing earlier start would win under latest-activity; start-based Year
-  // desc must keep the later start first
+  // desc must keep the later start first. same year & a title that sorts
+  // first, so only the month can put them in order
   const ongoingEarlierStart = minimalProject({
     id: 'coral',
-    title: 'Ongoing Earlier',
+    title: 'Active Earlier',
     period: {
-      start: { year: 2023, month: 1 },
+      start: { year: 2025, month: 1 },
       isCurrent: true,
     },
   })
@@ -90,12 +91,14 @@ describe('nextSortState', () =>
 {
   it('defaults Year to desc when switching columns', () =>
   {
-    expect(nextSortState({ key: 'project', direction: 'asc' }, 'year')).toEqual(
-      {
+    // from both directions, so neither keeping nor flipping the old one passes
+    for (const direction of ['asc', 'desc'] as const)
+    {
+      expect(nextSortState({ key: 'project', direction }, 'year')).toEqual({
         key: 'year',
         direction: 'desc',
-      }
-    )
+      })
+    }
     expect(DEFAULT_PROJECT_SORT).toEqual({
       key: 'year',
       direction: 'desc',

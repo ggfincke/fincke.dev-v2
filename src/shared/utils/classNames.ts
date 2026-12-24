@@ -19,12 +19,7 @@ export const ICON_LINK_CLASSES = `rounded-sm text-[var(--muted)] transition-colo
 
 export const FULL_SCREEN_MESSAGE_ACTION_CLASSES = `mt-8 inline-flex items-center gap-2 rounded-lg border border-[var(--accent)] px-6 py-3 text-sm font-medium text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] ${FOCUS_RING_CLASSES}`
 
-const baseButtonClasses = `inline-flex items-center gap-2 rounded-lg transition-[background-color,color,box-shadow] duration-200 ${FOCUS_RING_CLASSES}`
-
-const buttonSizes = {
-  sm: 'px-3 py-1 text-sm',
-  md: 'px-4 py-2',
-} as const
+const baseButtonClasses = `inline-flex items-center gap-2 rounded-lg px-3 py-1 text-sm transition-[background-color,color,box-shadow] duration-200 ${FOCUS_RING_CLASSES}`
 
 const buttonColors = {
   secondary:
@@ -39,11 +34,7 @@ const buttonColors = {
 export const CARD_HOVER_BACKDROP =
   'absolute -inset-x-3 -inset-y-1.5 z-0 hidden rounded-md transition motion-reduce:transition-none lg:-inset-x-4 lg:-inset-y-2 lg:block lg:group-hover:bg-[var(--card)]/50 lg:group-hover:shadow-[inset_0_1px_0_0_rgba(128,203,196,0.1)] lg:group-hover:drop-shadow-lg'
 
-// generate button class string based on size & variant
-export function getButtonClasses(
-  size: keyof typeof buttonSizes = 'md',
-  variant: keyof typeof buttonColors = 'secondary'
-): string
+export function getButtonClasses(variant: keyof typeof buttonColors): string
 {
-  return `${baseButtonClasses} ${buttonSizes[size]} ${buttonColors[variant]}`
+  return `${baseButtonClasses} ${buttonColors[variant]}`
 }

@@ -12,7 +12,7 @@ export { PUBLIC_ROUTES, SITE_ORIGIN, type PublicRoute, type PublicRouteSlug }
 
 export const SITEMAP_URL = new URL('/sitemap.xml', SITE_ORIGIN).toString()
 
-export function getPublicRouteUrls(origin = SITE_ORIGIN): string[]
+export function getPublicRouteUrls(): string[]
 {
-  return PUBLIC_ROUTES.map(({ path }) => new URL(path, origin).toString())
+  return PUBLIC_ROUTES.map(({ path }) => new URL(path, SITE_ORIGIN).toString())
 }

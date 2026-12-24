@@ -81,7 +81,7 @@ catch (error)
 {
   refuseBump(
     error,
-    `Add a "## [${version}]" section with notes to CHANGELOG.md, commit it, then run bun pm version again.`
+    `Add a "## [${version}]" section with notes to CHANGELOG.md, then run bun pm version again with --no-git-tag-version.`
   )
 }
 

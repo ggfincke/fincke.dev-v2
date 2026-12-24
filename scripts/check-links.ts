@@ -113,10 +113,9 @@ async function checkUrl(url: string): Promise<{ ok: boolean; detail: string }>
   }
   catch (error)
   {
-    const detail = error instanceof Error ? error.message : String(error)
     return {
       ok: false,
-      detail: detail.includes('aborted') ? 'timeout' : detail,
+      detail: error instanceof Error ? error.message : String(error),
     }
   }
 }

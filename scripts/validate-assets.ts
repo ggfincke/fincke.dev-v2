@@ -36,7 +36,7 @@ function formatFoundAsset(file: LocalFileReference): string
 function formatMissingAsset(marker: '!!' | '??')
 {
   return (file: MissingLocalFile): string =>
-    `  ${marker}  ${file.path}  [${file.category}; ${file.storage}]  (${formatSources(file.sources)})`
+    `  ${marker}  ${file.path}  [${file.category}]  (${formatSources(file.sources)})`
 }
 
 function formatOrphanedAsset(file: ClassifiedPublicFile): string

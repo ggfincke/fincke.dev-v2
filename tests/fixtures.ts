@@ -16,11 +16,14 @@ export function getProjectFixture(id: ProjectId): Project
   return project
 }
 
-export const FEATURED_DEFAULT_PROJECT_IDS = ['swimmate-v2', 'coral'] as const
-
-export const FEATURED_WITH_WIDE_PROJECT_IDS = [
+export const FEATURED_DEFAULT_PROJECT_IDS = [
   'swimmate-v2',
   'coral',
+  'tierlistbuilder',
+] as const
+
+export const FEATURED_WITH_EXTRA_PROJECT_IDS = [
+  ...FEATURED_DEFAULT_PROJECT_IDS,
   'mdx-preview-for-vs-code',
 ] as const
 

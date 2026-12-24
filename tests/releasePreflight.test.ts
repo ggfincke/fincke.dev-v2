@@ -119,16 +119,12 @@ describe('release preflight', () =>
     expect(() => preflight('v2.10.0', '2.11.0')).toThrow(/does not match/)
   })
 
-  it('rejects tags outside vX.Y.Z or vX.Y.Z-prerelease', () =>
+  it('holds tags to vX.Y.Z or vX.Y.Z-prerelease', () =>
   {
     for (const tag of ['2.10.0', 'v2.10', 'v2.10.0+build', 'v2.10.0;id', 'v'])
     {
       expect(() => preflight(tag, '2.10.0')).toThrow(/not a release tag/)
     }
-  })
-
-  it('holds tags to strict semver', () =>
-  {
     // leading zeros & empty prerelease identifiers are not semver
     for (const tag of ['v02.10.0', 'v2.10.0-rc.', 'v2.10.0-rc..1'])
     {

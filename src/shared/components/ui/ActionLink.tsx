@@ -1,7 +1,7 @@
 // src/shared/components/ui/ActionLink.tsx
 // shared section/page action link for route CTAs
 
-import type { CSSProperties, MouseEventHandler, ReactNode } from 'react'
+import type { MouseEventHandler, ReactNode } from 'react'
 import { Link, type To } from 'react-router-dom'
 
 import { cn, ACTION_LINK_CLASSES } from '~/shared/utils/classNames'
@@ -12,10 +12,8 @@ interface ActionLinkBaseProps
 {
   children: ReactNode
   className?: string
-  style?: CSSProperties
   icon?: ReactNode
   iconPosition?: 'start' | 'end'
-  ariaLabel?: string
   onClick?: MouseEventHandler<HTMLAnchorElement>
 }
 
@@ -36,10 +34,8 @@ type ActionLinkProps =
 export function ActionLink({
   children,
   className,
-  style,
   icon,
   iconPosition = 'end',
-  ariaLabel,
   onClick,
   ...props
 }: ActionLinkProps)
@@ -56,13 +52,7 @@ export function ActionLink({
   if (props.to !== undefined)
   {
     return (
-      <Link
-        to={props.to}
-        className={classes}
-        style={style}
-        aria-label={ariaLabel}
-        onClick={onClick}
-      >
+      <Link to={props.to} className={classes} onClick={onClick}>
         {content}
       </Link>
     )
@@ -72,8 +62,6 @@ export function ActionLink({
     <a
       href={props.href}
       className={classes}
-      style={style}
-      aria-label={ariaLabel}
       onClick={onClick}
       {...getNewTabLinkProps(props.openInNewTab)}
     >

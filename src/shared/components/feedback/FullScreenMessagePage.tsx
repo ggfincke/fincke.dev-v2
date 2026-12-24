@@ -12,7 +12,6 @@ interface FullScreenMessagePageProps
   visual?: ReactNode
   // pre-styled <h1> & <p> elements composed by the caller
   children: ReactNode
-  homeLabel?: string
   // extra control rendered beside the home link
   action?: ReactNode
 }
@@ -21,7 +20,6 @@ interface FullScreenMessagePageProps
 export function FullScreenMessagePage({
   visual,
   children,
-  homeLabel = 'Go home',
   action,
 }: FullScreenMessagePageProps)
 {
@@ -32,7 +30,7 @@ export function FullScreenMessagePage({
       <div className="flex flex-wrap items-center justify-center gap-x-3">
         {action}
         <Link to="/" className={FULL_SCREEN_MESSAGE_ACTION_CLASSES}>
-          {homeLabel}
+          Go home
         </Link>
       </div>
     </main>

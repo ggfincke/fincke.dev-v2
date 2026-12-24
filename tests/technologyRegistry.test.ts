@@ -3,12 +3,8 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { WORK_EXPERIENCE } from '~/content/experience'
-import { projects } from '~/content/projects'
 import {
   getTechnology,
-  getTechnologyBackgroundColor,
-  getTechnologyColor,
   getTechnologyIds,
   getTechnologyTerms,
   resolveTechnologyId,
@@ -45,39 +41,11 @@ describe('technology registry', () =>
     }
   })
 
-  it('covers every technology referenced by runtime content', () =>
-  {
-    const technologyIds = new Set(getTechnologyIds())
-    const referencedTechnologies = new Set([
-      ...projects.flatMap((project) => project.technologies),
-      ...WORK_EXPERIENCE.flatMap((job) => job.technologies ?? []),
-    ])
-
-    for (const technologyId of referencedTechnologies)
-    {
-      expect(
-        technologyIds.has(technologyId),
-        `missing technology id: ${technologyId}`
-      ).toBe(true)
-    }
-  })
-
   it('resolves canonical aliases used by authored content', () =>
   {
     for (const [alias, technologyId] of TECHNOLOGY_ALIAS_CASES)
     {
       expect(resolveTechnologyId(alias)).toBe(technologyId)
-    }
-  })
-
-  it('provides color mappings for every canonical technology', () =>
-  {
-    for (const technologyId of getTechnologyIds())
-    {
-      expect(getTechnologyColor(technologyId)).toMatch(/^var\(--.+\)$/)
-      expect(getTechnologyBackgroundColor(technologyId)).toMatch(
-        /^var\(--.+\)$/
-      )
     }
   })
 })

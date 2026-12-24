@@ -5,7 +5,8 @@ import type { EducationLogo } from '~/shared/types'
 import type { ImageAssetReference } from '~/shared/types/assets'
 import { deepFreeze } from '~/shared/utils/deepFreeze'
 
-// UI-facing path; components & tests reference this directly
+// UI-facing path; index.html, public/_headers, public/_redirects &
+// tests/assetValidation.test.ts repeat it, so a rename has to touch all of them
 export const RESUME_PATH = '/documents/garrett_fincke_resume.pdf'
 
 // social preview card referenced by index.html og:image; regenerate w/ `bun run og-image`

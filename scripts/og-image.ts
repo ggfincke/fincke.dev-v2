@@ -2,6 +2,7 @@
 // renders the 1200x630 social preview card from hero content & profile photo
 
 // usage: bun run og-image (rerun after changing the hero name or tagline)
+// run it on the mac: the card uses the system font, so linux swaps the typeface
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -31,3 +31,6 @@ reports/
 claude/
 CLAUDE.md
 dev-docs/
+
+# Python
+__pycache__/

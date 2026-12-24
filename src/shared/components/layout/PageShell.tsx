@@ -21,7 +21,7 @@ export function PageShell({ children, className }: PageShellProps)
   return (
     <main
       id={MAIN_CONTENT_ID}
-      className={cn('mx-auto max-w-7xl px-4', className)}
+      className={cn('mx-auto max-w-7xl px-4 outline-none', className)}
     >
       {children}
     </main>

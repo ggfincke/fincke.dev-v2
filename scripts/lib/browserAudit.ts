@@ -6,10 +6,10 @@ import { chromium, type Browser } from 'playwright'
 
 import { REPO_ROOT } from '~/scripts/lib/paths'
 
-export const DEFAULT_PREVIEW_PORT = '4173'
+const DEFAULT_PREVIEW_PORT = '4173'
 // vite's own default host; on machines where it resolves to ::1 first, vite
 // binds only that, so a 127.0.0.1 default can't reach a plain `bun run preview`
-export const LOCALHOST = 'localhost'
+const LOCALHOST = 'localhost'
 
 export const REPORTS_DIR = join(REPO_ROOT, 'reports')
 export const SCREENSHOTS_DIR = join(REPO_ROOT, 'screenshots')
@@ -33,7 +33,7 @@ export const LIGHTHOUSE_CHROME_FLAGS = [
   '--force-prefers-reduced-motion',
 ] as const
 
-export function getLocalBaseUrl(defaultPort = DEFAULT_PREVIEW_PORT): string
+export function getLocalBaseUrl(): string
 {
   const explicitBaseUrl = process.env.BASE_URL?.trim()
   if (explicitBaseUrl)
@@ -42,7 +42,7 @@ export function getLocalBaseUrl(defaultPort = DEFAULT_PREVIEW_PORT): string
   }
 
   const host = process.env.HOST?.trim() || LOCALHOST
-  const port = process.env.PORT?.trim() || defaultPort
+  const port = process.env.PORT?.trim() || DEFAULT_PREVIEW_PORT
 
   return `http://${host}:${port}`
 }

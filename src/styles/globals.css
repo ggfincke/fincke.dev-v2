@@ -5,8 +5,7 @@
 
 /* two-column screens too short for the full home layout (13-15" laptops,
    landscape tablets): compact layout so content clears the decorative wave;
-   narrow two-column widths wrap taller, so they switch over sooner; keep in
-   sync w/ BREAKPOINTS.shortDesktop */
+   narrow two-column widths wrap taller, so they switch over sooner */
 @custom-variant short-desktop
 {
   @media (min-width: 64rem) and (max-height: 61.25rem),
@@ -16,21 +15,21 @@
   }
 }
 
-/* keep in sync w/ BREAKPOINTS.shortLandscape */
-@custom-variant short-landscape (@media (56.25rem <= width < 64rem) and (35.625rem <= height <= 42.5rem));
-
-@custom-variant compact-projects
+/* short-desktop screens too short for the roomier project cards. reduce the
+   image height first to leave room for the descriptions */
+@custom-variant tight-desktop
 {
   @variant short-desktop
   {
-    @slot;
-  }
-
-  @variant short-landscape
-  {
-    @slot;
+    @media (max-width: 79.9375rem), (max-height: 54.9375rem)
+    {
+      @slot;
+    }
   }
 }
+
+/* keep in sync w/ BREAKPOINTS.shortLandscape */
+@custom-variant short-landscape (@media (56.25rem <= width < 64rem) and (35.625rem <= height <= 42.5rem));
 
 :root
 {
@@ -65,19 +64,14 @@
   --tech-bg-tooling: rgba(247, 140, 108, 0.15);
   --tech-bg-platform: rgba(137, 221, 255, 0.15);
 
-  /* status colors for badges & indicators */
-  --status-in-development: #82aaff;
-  --status-in-development-bg: rgba(130, 170, 255, 0.15);
-  --status-complete: #c3e88d;
-  --status-complete-bg: rgba(195, 232, 141, 0.15);
-  --status-paused: #f78c6c;
-  --status-paused-bg: rgba(247, 140, 108, 0.15);
-  --status-experimental: #c792ea;
-  --status-experimental-bg: rgba(199, 146, 234, 0.15);
-  --status-planned: #ffcb6b;
-  --status-planned-bg: rgba(255, 203, 107, 0.15);
-  --status-live: #80cbc4;
-  --status-live-bg: rgba(128, 203, 196, 0.15);
+  /* status colors; aliases of the palette, so the print block recolors
+     them too */
+  --status-in-development: var(--blue);
+  --status-complete: var(--green);
+  --status-paused: var(--orange);
+  --status-experimental: var(--purple);
+  --status-planned: var(--yellow);
+  --status-live: var(--accent);
 }
 
 html,
@@ -182,29 +176,35 @@ body
   animation: slideInUp 0.5s ease-out forwards;
 }
 
-/* expand/collapse content fade-in */
-@keyframes expandFadeIn
-{
-  from
-  {
-    opacity: 0;
-  }
-
-  to
-  {
-    opacity: 1;
-  }
-}
-
-.expand-content-enter
-{
-  animation: expandFadeIn 0.2s ease-out 0.1s forwards;
-  opacity: 0;
-}
-
 .ease-emphasized-out
 {
   transition-timing-function: var(--ease-emphasized-out);
+}
+
+/* the message inside #root in index.html, for a page whose scripts never start.
+   10 s outlasts a slow load, & react clears it on a normal one. visibility also
+   keeps it from screen readers & the tab order until it shows */
+@keyframes bootFallback
+{
+  to
+  {
+    visibility: visible;
+  }
+}
+
+.boot-fallback
+{
+  visibility: hidden;
+  animation: bootFallback 0s 10s forwards;
+}
+
+/* w/o scripting the noscript text already says why the page is empty */
+@media print, (scripting: none)
+{
+  .boot-fallback
+  {
+    display: none;
+  }
 }
 
 /* disable animations for users who prefer reduced motion */
@@ -212,8 +212,7 @@ body
 {
   .animate-slide-in-left,
   .animate-slide-in-up,
-  .animate-fadeIn,
-  .expand-content-enter
+  .animate-fadeIn
   {
     animation: none;
     opacity: 1;
@@ -246,13 +245,6 @@ body
     --blue: #1a4fb4;
     --purple: #6a1b9a;
     --red: #b71c1c;
-
-    --status-in-development: #1a4fb4;
-    --status-complete: #33691e;
-    --status-paused: #bf360c;
-    --status-experimental: #6a1b9a;
-    --status-planned: #8d6e00;
-    --status-live: #00695c;
   }
 
   html,
@@ -264,5 +256,21 @@ body
   .decorative-wave
   {
     display: none;
+  }
+
+  /* undo the home fit; paper has its own size */
+  html
+  {
+    font-size: 100% !important;
+  }
+
+  /* the print pass can mount new cards at opacity 0; !important shows them w/o
+     restarting the entrance on screen once printing ends */
+  .animate-slide-in-left,
+  .animate-slide-in-up,
+  .animate-fadeIn
+  {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

@@ -28,7 +28,7 @@ export function JobCompanyHeader({
           <ExternalLinkIcon size={12} className="ml-1 inline-block" />
         )}
       </h3>
-      <span className="text-xs text-[var(--muted)]">
+      <span className="shrink-0 text-xs text-[var(--muted)]">
         {formatDateSpan(period)}
       </span>
     </div>

@@ -1,15 +1,23 @@
 // src/sections/projects-archive/utils/projectSort.ts
-// sort state, defaults, & comparators for the projects archive table
+// sort state, defaults, & comparators for the projects archive
 
 import type { Project } from '~/shared/types'
 import { getYearMonthValue } from '~/shared/utils/dateSpan'
 import { statusConfig } from '~/shared/utils/statusConfig'
 
-// single list of sortable columns; the key union & the URL allowlist derive from it
-const SORT_KEYS = ['year', 'project', 'status', 'madeFor'] as const
+// single list of sort keys; the key union & the URL allowlist derive from it
+export const SORT_KEYS = ['year', 'project', 'status', 'madeFor'] as const
 
 export type ProjectSortKey = (typeof SORT_KEYS)[number]
 export type ProjectSortDirection = 'asc' | 'desc'
+
+// names on the sort buttons
+export const SORT_LABELS: Record<ProjectSortKey, string> = {
+  year: 'Year',
+  project: 'Project',
+  status: 'Status',
+  madeFor: 'Made for',
+}
 
 export interface ProjectSortState
 {
@@ -17,13 +25,13 @@ export interface ProjectSortState
   direction: ProjectSortDirection
 }
 
-// initial sort: newest first
+// newest first underneath the featured picks
 export const DEFAULT_PROJECT_SORT: ProjectSortState = {
   key: 'year',
   direction: 'desc',
 }
 
-// direction a column activates w/ on first click
+// direction a key starts w/ on first click
 const DEFAULT_DIRECTIONS: Record<ProjectSortKey, ProjectSortDirection> = {
   year: 'desc',
   project: 'asc',
@@ -51,9 +59,17 @@ function compareAscending(a: Project, b: Project, key: ProjectSortKey): number
 export function compareProjects(
   a: Project,
   b: Project,
-  state: ProjectSortState
+  state: ProjectSortState | undefined
 ): number
 {
+  if (!state)
+  {
+    const left = a.feature?.order
+    const right = b.feature?.order
+    if (left !== right) return (left ?? Infinity) - (right ?? Infinity)
+    state = DEFAULT_PROJECT_SORT
+  }
+
   const ascending = compareAscending(a, b, state.key)
   const primary = state.direction === 'asc' ? ascending : -ascending
 
@@ -66,13 +82,13 @@ export function compareProjects(
   return a.title.localeCompare(b.title)
 }
 
-// determine the next sort state when a column header is clicked
+// determine the next sort state when a sort button is pressed
 export function nextSortState(
-  current: ProjectSortState,
+  current: ProjectSortState | undefined,
   key: ProjectSortKey
 ): ProjectSortState
 {
-  if (current.key === key)
+  if (current?.key === key)
   {
     return {
       key,
@@ -93,6 +109,14 @@ const DIRECTION_PARAM = 'dir'
 function isProjectSortKey(value: string | null): value is ProjectSortKey
 {
   return SORT_KEYS.some((key) => key === value)
+}
+
+// an absent or invalid sort leaves the featured picks at the top
+export function getArchiveSort(params: URLSearchParams)
+{
+  return isProjectSortKey(params.get(SORT_PARAM))
+    ? parseSortParams(params)
+    : undefined
 }
 
 // read sort state from URL params, falling back to the default
@@ -116,15 +140,17 @@ export function parseSortParams(params: URLSearchParams): ProjectSortState
   }
 }
 
-// write sort state into URL params; drops them at the default for clean URLs
+// an explicit Year descending sort must stay distinct from the curated order
 export function serializeSortParams(
   params: URLSearchParams,
-  state: ProjectSortState
+  state: ProjectSortState,
+  explicit = false
 ): URLSearchParams
 {
   const next = new URLSearchParams(params)
 
   if (
+    !explicit &&
     state.key === DEFAULT_PROJECT_SORT.key &&
     state.direction === DEFAULT_PROJECT_SORT.direction
   )

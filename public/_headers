@@ -10,7 +10,25 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
+# safari before 17.6 applies the policy above to its own pdf viewer & shrinks
+# the pdf, so pdfs keep only the framing rule. must stay below the /* block
+
+# * a new or renamed pdf needs its own entry here. no /*.pdf wildcard: a missing
+# pdf gets the app's html, which has to keep the full policy
+/documents/garrett_fincke_resume.pdf
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors 'none'
+
+/assets/projects/documents/MATH_452_Midterm_Report.pdf
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors 'none'
+
+/assets/projects/documents/MATH_452_-_Final_Report.pdf
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors 'none'
+
 # * only vite's build.assetsDir: every file in it has a content hash in its
-# name. unhashed files under /assets & /documents must keep revalidating
+# name, except 404.html, which pages sends as an uncached 404 for a missing
+# file. unhashed files under /assets & /documents must keep revalidating
 /static/*
   Cache-Control: public, max-age=31536000, immutable

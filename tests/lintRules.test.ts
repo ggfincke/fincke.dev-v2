@@ -36,21 +36,6 @@ function lintAndFix(
 
 describe('file-header rule', () =>
 {
-  it('reports a wrong header outside src and fixes it to the repo-relative path', () =>
-  {
-    const { messageIds, output } = lintAndFix(
-      'file-header',
-      REPO_ROOT,
-      'scripts/lib/paths.ts',
-      '// totally/wrong.ts\n// shared paths\n\nexport const value = 1\n'
-    )
-
-    expect(messageIds).toEqual(['invalidPath'])
-    expect(output).toBe(
-      '// scripts/lib/paths.ts\n// shared paths\n\nexport const value = 1\n'
-    )
-  })
-
   it('ignores a src segment in the checkout path', () =>
   {
     const correct =

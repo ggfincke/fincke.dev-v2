@@ -5,7 +5,6 @@ export type {
   ImageAssetReference,
   PublicAssetCategory,
   PublicAssetReference,
-  PublicAssetStorage,
 } from '~/shared/types/assets'
 export type { DateSpan, YearMonth } from '~/shared/types/dates'
 export type {
@@ -32,6 +31,7 @@ export type {
 } from '~/shared/types/technology'
 export type {
   Project,
+  ProjectTopic,
   Collaborator,
   ProjectContentStatus,
   ProjectId,

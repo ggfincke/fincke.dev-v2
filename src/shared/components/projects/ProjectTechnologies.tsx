@@ -9,34 +9,28 @@ import { TechPills } from '~/shared/components/ui/TechPills'
 interface ProjectTechnologiesProps
 {
   technologies: readonly TechnologyId[]
-  maxVisible?: number
-  size?: 'xs' | 'sm' | 'md'
+  size?: 'xs' | 'sm'
   className?: string
-  as?: 'div' | 'ul'
   showRelatedProjects?: boolean
 }
 
 // shared project technology list for featured & archive surfaces
 export function ProjectTechnologies({
   technologies,
-  maxVisible,
   size = 'sm',
   className,
-  as = 'div',
   showRelatedProjects = false,
 }: ProjectTechnologiesProps)
 {
   return (
     <TechPills
       technologies={technologies}
-      maxVisible={maxVisible}
       size={size}
       showProjectsOnHover={showRelatedProjects}
       getRelatedProjects={
         showRelatedProjects ? getProjectsByTechnology : undefined
       }
       className={className}
-      as={as}
     />
   )
 }

@@ -27,14 +27,13 @@ const TOUCH_TARGET_CLASSES = 'block p-2 -m-2'
 
 // map social link types to icon components
 const SOCIAL_ICON_MAP = {
-  email: () => <EmailIcon className={iconClass} />,
-  github: () => <GitHubIcon className={iconClass} />,
-  instagram: () => <InstagramIcon className={iconClass} />,
-  linkedin: () => <LinkedInIcon className={iconClass} />,
-  medium: () => <MediumIcon className={iconClass} />,
-  phone: () => <PhoneIcon className={iconClass} />,
-  twitter: () => <XIcon className={iconClass} />,
-  youtube: () => <YouTubeIcon className={iconClass} />,
+  email: EmailIcon,
+  github: GitHubIcon,
+  instagram: InstagramIcon,
+  linkedin: LinkedInIcon,
+  medium: MediumIcon,
+  twitter: XIcon,
+  youtube: YouTubeIcon,
 }
 
 // click-to-reveal phone button; defer constructing the tel: URL until reveal
@@ -122,10 +121,11 @@ function RevealedPhoneLink()
   const formatted = '+1 (724) 777-7186'
   // the dialed number is the displayed one w/o its punctuation
   const digits = formatted.replace(/[^+\d]/g, '')
+  // the min height is px since the home fit scales rem below a 24px target
   return (
     <a
       href={`tel:${digits}`}
-      className="absolute top-full z-20 ml-3 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs text-[var(--white)] shadow-md transition hover:text-[var(--accent)]"
+      className="absolute top-full z-20 ml-3 mt-2 flex min-h-[24px] -translate-x-1/2 items-center whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs text-[var(--white)] shadow-md transition hover:text-[var(--accent)]"
     >
       {formatted}
     </a>
@@ -163,9 +163,9 @@ export function SocialLinks()
                 destination: link.icon,
               })
             }
-            className={`${TOUCH_TARGET_CLASSES} text-[var(--muted)] transition hover:text-[var(--accent)]`}
+            className={TOUCH_TARGET_CLASSES}
           >
-            <Icon />
+            <Icon className={iconClass} />
           </IconLink>
         )
       })}

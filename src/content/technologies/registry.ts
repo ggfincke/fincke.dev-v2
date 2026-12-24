@@ -397,17 +397,9 @@ export function getTechnologyColor(technologyId: TechnologyId): string
   return CATEGORY_COLOR_VAR[getTechnology(technologyId).category]
 }
 
-export function getTechnologyBackgroundColor(
-  technologyId: TechnologyId
-): string
-{
-  return CATEGORY_BG_VAR[getTechnology(technologyId).category]
-}
-
 export interface TechnologyDisplay
 {
   readonly label: string
-  readonly category: TechnologyCategory
   readonly textColor: string
   readonly bgColor: string
 }
@@ -416,12 +408,10 @@ export function getTechnologyDisplay(
   technologyId: TechnologyId
 ): TechnologyDisplay
 {
-  const technology = getTechnology(technologyId)
-  const { category } = technology
+  const { label, category } = getTechnology(technologyId)
 
   return {
-    label: technology.label,
-    category,
+    label,
     textColor: CATEGORY_COLOR_VAR[category],
     bgColor: CATEGORY_BG_VAR[category],
   }

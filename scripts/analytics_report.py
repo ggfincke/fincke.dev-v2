@@ -7,6 +7,8 @@
 # ///
 
 import argparse
+import fcntl
+import itertools
 import json
 import os
 import sys
@@ -14,7 +16,8 @@ import tempfile
 import urllib.error
 import urllib.request
 from collections import Counter, defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -42,38 +45,48 @@ BLOB_FIELDS = (
     "network",
     "flag",
 )
+# all 20 dataset blobs, so a field the site adds later is exported from day one
 COLUMNS = (
     "timestamp",
-    *(f"blob{index}" for index in range(1, len(BLOB_FIELDS) + 1)),
+    *(f"blob{index}" for index in range(1, 21)),
     "_sample_interval",
 )
-CLICK_EVENTS = ("resume_click", "project_click", "contact_click")
+# * what makes two rows the same event. the sampling weight stays out, since it can
+# differ between answers
+EVENT_COLUMNS = COLUMNS[:-1]
 
 # rows w/o a visit id: same place, device & source within this gap is one visit
 VISIT_GAP = timedelta(minutes=30)
 
-# free plan limits from the graphql settings node (notOlderThan): zone http
-# requests reach back 31 days, web analytics 184; one day of margin on each
+# analytics engine keeps three months, which is 89 to 92 days by the calendar
+RETENTION_MIN = timedelta(days=89)
+RETENTION_MAX_DAYS = 92
+# free plan limit from the graphql settings node (notOlderThan): zone http requests
+# reach back 31 days; one day of margin
 ZONE_MAX_DAYS = 30
-RUM_MAX_DAYS = 183
 # one alias per day since wide windows come back coarsely sampled; graphql
 # refuses a request w/ too many aliases (50 worked, 60 did not)
 GRAPHQL_BATCH = 30
 
-# a month is final once this long past its end, so late-arriving rows land first
-EXPORT_SETTLE = timedelta(hours=1)
-EXPORT_MONTHS = 3
+# three months of retention can span four calendar months
+EXPORT_MONTHS = 4
+# holds the utc time of the last export that saved every month w/o a problem
+FULL_EXPORT_MARKER = "last-full-export"
+MARKER_FORMAT = "%Y-%m-%d %H:%M:%S UTC"
+# two weekly runs missed; unsaved rows only start to expire after about twelve
+EXPORT_STALE_AFTER = timedelta(days=14)
 
 # labels only, never filters: lowercase substrings of blob11. the big clouds also
-# carry corporate office traffic, where real recruiters browse from
+# carry corporate office traffic, where real recruiters browse from. vultr's network
+# is registered to the constant company; akamai also carries icloud private relay
 HOSTING_NETWORKS = (
     "digitalocean",
     "linode",
-    "akamai",
     "ovh",
     "hetzner",
     "vultr",
     "choopa",
+    "constant company",
     "contabo",
     "leaseweb",
     "m247",
@@ -183,7 +196,11 @@ def load_credentials() -> Credentials:
             key, separator, value = line.partition("=")
             if separator:
                 from_file[key.strip()] = value.strip().strip("\"'")
-    values = {key: os.environ.get(key) or from_file.get(key, "") for key in keys}
+    # w/o whitespace: http.client quotes a value w/ a line break in its error
+    values = {
+        key: "".join((os.environ.get(key) or from_file.get(key, "")).split())
+        for key in keys
+    }
     missing = [key for key in keys if not values[key]]
     if missing:
         raise ReportError(
@@ -211,11 +228,39 @@ def api_request(
         with urllib.request.urlopen(request, timeout=60) as response:
             return response.read()
     except urllib.error.HTTPError as error:
-        detail = error.read().decode(errors="replace").strip()[:500]
-        raise ReportError(creds.scrub(f"HTTP {error.code}: {detail}")) from None
+        # scrub before the cut, which could leave half a token that no longer matches
+        detail = creds.scrub(error.read().decode(errors="replace").strip())[:500]
+        raise ReportError(f"HTTP {error.code}: {detail}") from None
     except (urllib.error.URLError, TimeoutError) as error:
         reason = getattr(error, "reason", error)
         raise ReportError(creds.scrub(f"request failed: {reason}")) from None
+
+
+def parse_rows(content: bytes) -> tuple[list[RawRow], int]:
+    """Stored rows from json lines, and how many lines were anything else."""
+    rows: list[RawRow] = []
+    broken = 0
+    # split as bytes: str.splitlines() also cuts at separators inside json strings
+    for line in content.splitlines():
+        if not line.strip():
+            continue
+        try:
+            raw = json.loads(line)
+            Row.from_raw(raw)
+            json.dumps(raw, ensure_ascii=False).encode()
+        # not json, not an object, w/o a usable timestamp & weight, or can't be saved
+        except (
+            ArithmeticError,
+            AttributeError,
+            KeyError,
+            RecursionError,
+            TypeError,
+            ValueError,
+        ):
+            broken += 1
+        else:
+            rows.append(raw)
+    return rows, broken
 
 
 def fetch_rows(creds: Credentials, start: datetime, end: datetime) -> list[RawRow]:
@@ -227,8 +272,11 @@ def fetch_rows(creds: Credentials, start: datetime, end: datetime) -> list[RawRo
         "ORDER BY timestamp FORMAT JSONEachRow"
     )
     url = f"{API_ROOT}/accounts/{creds.account_id}/analytics_engine/sql"
-    body = api_request(creds, url, sql.encode(), "text/plain")
-    return [json.loads(line) for line in body.decode().splitlines() if line.strip()]
+    rows, broken = parse_rows(api_request(creds, url, sql.encode(), "text/plain"))
+    # ! counts only, since the lines themselves can hold visitor data
+    if broken:
+        raise ReportError(f"{broken} line(s) of the answer are not stored rows")
+    return rows
 
 
 def graphql(
@@ -318,8 +366,13 @@ def tally(
     return groups
 
 
+def printable(text: str) -> str:
+    """Replace control characters, since outsiders pick some of these strings."""
+    return "".join(char if char.isprintable() else "?" for char in text)
+
+
 def recorded(value: str) -> str:
-    return value or "(not recorded)"
+    return printable(value) or "(not recorded)"
 
 
 def location_label(row: Row) -> str:
@@ -330,9 +383,9 @@ def location_label(row: Row) -> str:
 def network_label(row: Row) -> str:
     name = row.network.lower()
     if any(marker in name for marker in HOSTING_NETWORKS):
-        return f"{row.network} [hosting]"
+        return f"{printable(row.network)} [hosting]"
     if any(marker in name for marker in CLOUD_OR_CORPORATE_NETWORKS):
-        return f"{row.network} [cloud or corporate]"
+        return f"{printable(row.network)} [cloud or corporate]"
     return recorded(row.network)
 
 
@@ -389,23 +442,42 @@ def print_suspect(rows: list[Row]) -> None:
         print(f"  {label:<{width}}  {count:>5}")
 
 
-def print_clicks(clicks: list[Row], paired: list[tuple[Row, str]]) -> None:
-    # visit id -> where its first page view came from
+def origin_label(view: Row) -> str:
+    return f"{location_label(view)} via {recorded(view.source)}"
+
+
+def click_origins(rows: list[Row]) -> list[tuple[Row, str]]:
+    """Pair each click w/ the page view that brought its visitor in."""
+    # timestamps are whole seconds, so a tie puts the page view first
+    ordered = sorted(rows, key=lambda row: (row.timestamp, row.event != "page_view"))
+    # visit id -> its latest landing so far
     origins: dict[str, str] = {}
-    for row, _ in paired:
-        if row.visit and row.visit not in origins:
-            origins[row.visit] = f"{location_label(row)} via {recorded(row.source)}"
+    last_seen: dict[str, datetime] = {}
+    credited: list[tuple[Row, str]] = []
+    for row in ordered:
+        idle = row.timestamp - last_seen.get(row.visit, row.timestamp)
+        last_seen[row.visit] = row.timestamp
+        if row.event != "page_view":
+            credited.append((row, origins.get(row.visit, "origin unknown")))
+        # a tab keeps its id for days, so a page view after an idle gap is a new
+        # landing. w/o the gap it can be a reload, which drops the utm tag
+        elif row.visit and (
+            row.visit not in origins or (row.source != "internal" and idle > VISIT_GAP)
+        ):
+            origins[row.visit] = origin_label(row)
+    return credited
+
+
+def print_clicks(rows: list[Row]) -> None:
     groups: defaultdict[str, Counter[str]] = defaultdict(Counter)
-    for row in sorted(clicks, key=lambda click: CLICK_EVENTS.index(click.event)):
-        groups[click_label(row)][origins.get(row.visit, "origin unknown")] += row.weight
-    print(
-        "\nClicks (origin = location and source of the page view w/ the same visit id)"
-    )
+    for row, origin in click_origins(rows):
+        groups[click_label(row)][origin] += row.weight
+    print("\nClicks (origin = location and source of the visit's latest landing)")
     if not groups:
         print("  (none)")
         return
     width = max(len(label) for label in groups)
-    for label, by_origin in groups.items():
+    for label, by_origin in sorted(groups.items()):
         detail = "; ".join(f"{origin} x{n}" for origin, n in by_origin.most_common())
         print(f"  {label:<{width}}  {by_origin.total():>5}  {detail}")
 
@@ -425,9 +497,8 @@ def print_pdf_requests(creds: Credentials, end: datetime, days: int) -> None:
     by_path: defaultdict[str, Counter[int]] = defaultdict(Counter)
     for group in daily_graphql(creds, scope, PDF_NODE, day_windows(end, covered)):
         dimensions = group["dimensions"]
-        by_path[dimensions["clientRequestPath"]][dimensions["edgeResponseStatus"]] += (
-            group["count"]
-        )
+        path = printable(dimensions["clientRequestPath"])
+        by_path[path][dimensions["edgeResponseStatus"]] += group["count"]
     if not by_path:
         print("  (none)")
         return
@@ -440,8 +511,9 @@ def print_pdf_requests(creds: Credentials, end: datetime, days: int) -> None:
 def print_cross_check(
     creds: Credentials, end: datetime, days: int, own: tuple[int, int]
 ) -> None:
-    covered = min(days, RUM_MAX_DAYS)
-    note = "free plan web analytics reach back 184 days"
+    # web analytics reach back further, but this script has no older rows to compare
+    covered = min(days, RETENTION_MAX_DAYS)
+    note = "analytics engine keeps about 3 months"
     print(f"\nCross-check ({window_text(covered, days, note)})")
     scope = GraphqlScope("accounts", "accountTag", creds.account_id)
     groups = daily_graphql(creds, scope, RUM_NODE, day_windows(end, covered))
@@ -453,12 +525,32 @@ def print_cross_check(
     print(f"  {'this script':<{width}}  {own[0]:>5} page views  {own[1]:>4} visits")
 
 
+def describe(creds: Credentials, error: Exception) -> str:
+    name = "" if isinstance(error, ReportError) else f"{type(error).__name__}: "
+    return creds.scrub(f"{name}{error}")
+
+
 def run_section(creds: Credentials, action: Callable[[], None]) -> None:
     """Run one api-backed section so its failure costs one line, not the report."""
     try:
         action()
     except Exception as error:
-        print(f"  unavailable: {creds.scrub(str(error))}")
+        print(f"  unavailable: {describe(creds, error)}")
+
+
+def warn_if_export_is_stale(directory: Path, now: datetime) -> None:
+    # no folder means this machine never exports, so there is nothing to warn about
+    if not directory.is_dir():
+        return
+    try:
+        marker = (directory / FULL_EXPORT_MARKER).read_text().strip()
+        last = datetime.strptime(marker, MARKER_FORMAT).replace(tzinfo=UTC)
+    except (OSError, ValueError):
+        print(f"WARNING: no full export recorded in {directory}")
+        return
+    # abs, so a marker written under a wrong clock can't hide a problem for long
+    if abs(now - last) > EXPORT_STALE_AFTER:
+        print(f"WARNING: last full export was {last:%Y-%m-%d}, in {directory}")
 
 
 def run_report(creds: Credentials, days: int) -> None:
@@ -468,7 +560,6 @@ def run_report(creds: Credentials, days: int) -> None:
     suspect = [row for row in rows if row.flag == "suspect"]
     kept = [row for row in rows if row.flag != "suspect"]
     paired = assign_visits([row for row in kept if row.event == "page_view"])
-    clicks = [row for row in kept if row.event in CLICK_EVENTS]
 
     span = f"{start:%Y-%m-%d %H:%M} to {end:%Y-%m-%d %H:%M} UTC"
     print(f"{ZONE_NAME} analytics, last {days} days ({span})")
@@ -477,7 +568,8 @@ def run_report(creds: Credentials, days: int) -> None:
         print(
             f"first stored row in this window: {rows[0].timestamp:%Y-%m-%d %H:%M} UTC"
         )
-    if days > 92:
+    warn_if_export_is_stale(DEFAULT_EXPORT_DIR, end)
+    if days > RETENTION_MAX_DAYS:
         print("analytics engine keeps about 3 months; older days live only in exports")
     print_totals(paired)
     print_tallies("By location", tally(paired, location_label))
@@ -485,7 +577,7 @@ def run_report(creds: Credentials, days: int) -> None:
     print_tallies("By device", tally(paired, lambda row: recorded(row.device)))
     print_tallies("By network", tally(paired, network_label))
     print_suspect(suspect)
-    print_clicks(clicks, paired)
+    print_clicks(kept)
     run_section(creds, lambda: print_pdf_requests(creds, end, days))
     own = (sum(row.weight for row, _ in paired), len({visit for _, visit in paired}))
     run_section(creds, lambda: print_cross_check(creds, end, days, own))
@@ -498,17 +590,15 @@ def month_bounds(now: datetime, months_back: int) -> tuple[datetime, datetime]:
     return start, end
 
 
-def write_atomically(path: Path, rows: list[RawRow]) -> None:
-    """Write rows as jsonl to a temp file, then rename it over path."""
+def write_atomically(path: Path, content: bytes) -> None:
+    """Write content to a temp file, then rename it over path."""
     handle_fd, temp_name = tempfile.mkstemp(
         dir=path.parent, prefix=f".{path.name}.", suffix=".tmp"
     )
     temp = Path(temp_name)
     try:
-        with os.fdopen(handle_fd, "w", encoding="utf-8") as handle:
-            handle.writelines(
-                json.dumps(row, ensure_ascii=False) + "\n" for row in rows
-            )
+        with os.fdopen(handle_fd, "wb") as handle:
+            handle.write(content)
             handle.flush()
             os.fsync(handle.fileno())
         temp.replace(path)
@@ -517,40 +607,102 @@ def write_atomically(path: Path, rows: list[RawRow]) -> None:
         raise
 
 
-def count_saved_rows(path: Path) -> int:
-    with path.open(encoding="utf-8") as saved:
-        return sum(1 for line in saved if line.strip())
+def set_aside(directory: Path, month: str, content: bytes) -> Path:
+    """Copy a damaged file to a new name that no export glob matches."""
+    names = (directory / f"broken-{month}.{index}.keep" for index in itertools.count(1))
+    copy = next(path for path in names if not path.exists())
+    write_atomically(copy, content)
+    return copy
+
+
+def rows_missing_from(answer: list[RawRow], saved: list[RawRow]) -> list[RawRow]:
+    """Saved rows the answer lacks, matched one for one so real duplicates count."""
+
+    def event(row: RawRow) -> tuple[str, ...]:
+        # an older file lacks the newer columns, which come back empty for its rows
+        return tuple(str(row.get(column) or "") for column in EVENT_COLUMNS)
+
+    lacking = Counter(map(event, saved)) - Counter(map(event, answer))
+    missing: list[RawRow] = []
+    for row in saved:
+        if lacking[event(row)] > 0:
+            lacking[event(row)] -= 1
+            missing.append(row)
+    return missing
 
 
 def export_month(
-    creds: Credentials, directory: Path, month: tuple[datetime, datetime], now: datetime
-) -> str:
-    """Save one month unless a final copy exists, returning the line to print."""
-    start, end = month
-    path = directory / f"page-views-{start:%Y-%m}.jsonl"
-    final_after = end + EXPORT_SETTLE
-    existed = path.exists()
-    # * a file written after its month settled is final and never touched again
-    if existed and path.stat().st_mtime >= final_after.timestamp():
-        return f"kept     {path} (finished month, saved earlier)"
-    rows = fetch_rows(creds, start, end)
-    saved = count_saved_rows(path) if existed else 0
-    # never replace saved rows w/ fewer, e.g. once retention has dropped some
-    if len(rows) < saved:
-        counts = f"api has {len(rows)} rows, file has {saved}"
-        return f"kept     {path} ({counts}; not replaced)"
-    write_atomically(path, rows)
-    state = "finished month, final" if now >= final_after else "current month"
-    verb = "rewrote" if existed else "wrote"
-    return f"{verb:<8} {path} ({len(rows)} rows, {state})"
+    creds: Credentials,
+    directory: Path,
+    bounds: tuple[datetime, datetime],
+    now: datetime,
+) -> None:
+    """Save the api's answer for one month plus every saved row it lacks."""
+    start, end = bounds
+    month = f"{start:%Y-%m}"
+    path = directory / f"page-views-{month}.jsonl"
+    answer = fetch_rows(creds, start, end)
+    try:
+        content = path.read_bytes()
+    except FileNotFoundError:
+        content = b""
+    saved, broken = parse_rows(content)
+    missing = rows_missing_from(answer, saved)
+    still_stored = f"{now - RETENTION_MIN:%Y-%m-%d %H:%M:%S}"
+    unexpired = sum(str(row["timestamp"]) >= still_stored for row in missing)
+    # a sampled row stands for several events, so next to saved ones it counts twice
+    if unexpired and any(int(row["_sample_interval"]) > 1 for row in answer):
+        raise ReportError(
+            f"sampled answer lacks {unexpired} unexpired row(s), file left alone"
+        )
+    problems: list[str] = []
+    if broken:
+        copy = set_aside(directory, month, content)
+        problems.append(
+            f"{broken} broken line(s) dropped, original kept as {copy.name}"
+        )
+    # * the file can hold the only copy of an expired row, so every saved row stays
+    rows = sorted(missing + answer, key=lambda row: str(row["timestamp"]))
+    lines = (json.dumps(row, ensure_ascii=False) + "\n" for row in rows)
+    write_atomically(path, "".join(lines).encode())
+    print(f"saved    {path} ({len(rows)} rows, {len(saved)} before)")
+    if unexpired:
+        problems.append(f"kept {unexpired} unexpired row(s) that the answer lacks")
+    if problems:
+        raise ReportError(f"file saved, but {'; '.join(problems)}")
+
+
+@contextmanager
+def only_run_in(directory: Path) -> Iterator[None]:
+    """Wait for other runs, since the slower of two could undo the other's rows."""
+    handle = os.open(directory, os.O_RDONLY)
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(handle)
 
 
 def run_export(creds: Credentials, directory: Path) -> None:
+    """Export every month that can still hold rows, whatever happens to the others."""
     directory = directory.expanduser()
     directory.mkdir(parents=True, exist_ok=True)
-    now = datetime.now(UTC)
-    for months_back in reversed(range(EXPORT_MONTHS)):
-        print(export_month(creds, directory, month_bounds(now, months_back), now))
+    with only_run_in(directory):
+        now = datetime.now(UTC)
+        failed = 0
+        for months_back in reversed(range(EXPORT_MONTHS)):
+            bounds = month_bounds(now, months_back)
+            try:
+                export_month(creds, directory, bounds, now)
+            except Exception as error:
+                failed += 1
+                problem = describe(creds, error)
+                print(f"problem  {bounds[0]:%Y-%m}: {problem}", file=sys.stderr)
+        if failed:
+            raise ReportError(f"{failed} of {EXPORT_MONTHS} months had a problem")
+        write_atomically(
+            directory / FULL_EXPORT_MARKER, f"{now:{MARKER_FORMAT}}\n".encode()
+        )
 
 
 def positive_int(text: str) -> int:
@@ -588,7 +740,7 @@ def main() -> int:
         else:
             run_report(creds, args.days)
     except Exception as error:
-        print(f"error: {creds.scrub(str(error))}", file=sys.stderr)
+        print(f"error: {describe(creds, error)}", file=sys.stderr)
         return 1
     return 0
 

@@ -8,7 +8,6 @@ import { mkdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { mapWithConcurrency } from '~/scripts/lib/async'
 import {
-  DEFAULT_PREVIEW_PORT,
   getLocalBaseUrl,
   getRouteUrl,
   launchBrowser,
@@ -24,19 +23,18 @@ import { printDivider, printTable } from '~/scripts/lib/cliFormat'
 import { requireRunningServer } from '~/scripts/lib/devServer'
 import { getRouteIdentityFailures } from '~/scripts/lib/routeIdentity'
 import { PUBLIC_ROUTES } from '~/scripts/lib/siteManifest'
-import { MAX_ANIMATION_DURATION_MS } from '~/shared/utils/animationConfig'
 import { BREAKPOINTS } from '~/shared/utils/breakpoints'
 
 const SCREENSHOT_MODE = process.argv.includes('--smoke') ? 'smoke' : 'full'
 // both modes need the build: the route check reads the per-route <head> that
 // only the build writes, so the dev server fails it
-const BASE_URL = getLocalBaseUrl(DEFAULT_PREVIEW_PORT)
+const BASE_URL = getLocalBaseUrl()
 const OUT_DIR = join(
   SCREENSHOTS_DIR,
   SCREENSHOT_MODE === 'smoke' ? 'smoke' : ''
 )
-// derived from runtime stagger config so this stays correct when delays change
-const ANIMATION_WAIT = MAX_ANIMATION_DURATION_MS + 200
+// longest a route's entrance may take to finish before the capture fails
+const ANIMATION_SETTLE_TIMEOUT_MS = 10_000
 // both entrance classes; each starts at opacity 0 & only its own keyframes
 // reveal it, so a check on one class can't vouch for the other
 const ENTRANCE_SELECTOR = '.animate-slide-in-up, .animate-slide-in-left'
@@ -207,24 +205,24 @@ async function captureViewport(
         throw new Error(`Route ${route.path} rendered an empty main landmark`)
       }
 
-      // wait for the staggered fade-in to settle. networkidle resolves before
-      // lazy route chunks mount, & `useMediaQuery` can briefly toggle the
-      // mobile/desktop branch; both push real animation start past any fixed
-      // timer. instead, wait for at least one entrance element, then drain
-      // every finite animation, polling across frames so late mounts get
-      // caught too.
-      await page
-        .locator(ENTRANCE_SELECTOR)
-        .first()
-        .waitFor({ state: 'attached', timeout: 5_000 })
+      // only the home page animates its content in, so there a missing
+      // entrance means the check below would pass on nothing
+      if (route.slug === 'home')
+      {
+        await page
+          .locator(ENTRANCE_SELECTOR)
+          .first()
+          .waitFor({ state: 'attached', timeout: 5_000 })
+      }
+      // drain every finite animation, polling across frames so late mounts
+      // get caught too; no fixed timer covers a slow start
       const unsettled = await page.evaluate<
         string[]
       >(`new Promise((resolve) => {
-        const cap = ${ANIMATION_WAIT * 2}
+        const cap = ${ANIMATION_SETTLE_TIMEOUT_MS}
         const start = performance.now()
         const settled = () => {
           const els = document.querySelectorAll('${ENTRANCE_SELECTOR}')
-          if (els.length === 0) return false
           for (const el of els) {
             if (parseFloat(getComputedStyle(el).opacity) < 0.99) return false
           }
@@ -262,7 +260,7 @@ async function captureViewport(
       if (unsettled.length > 0)
       {
         throw new Error(
-          `${route.path} @ ${vp.name}: not settled after ${ANIMATION_WAIT * 2}ms (${unsettled.join(', ')})`
+          `${route.path} @ ${vp.name}: not settled after ${ANIMATION_SETTLE_TIMEOUT_MS}ms (${unsettled.join(', ')})`
         )
       }
 
@@ -291,7 +289,12 @@ async function captureViewport(
       const scrolls = await page.evaluate<boolean>(
         'document.documentElement.scrollHeight > window.innerHeight'
       )
+      // a full-page shot briefly flips width queries & can remount the home
+      // cards, which must not restart hidden. the reset matters: w/o it the next
+      // route's settle check would pass a broken entrance
+      await page.emulateMedia({ reducedMotion: 'reduce' })
       const pageShot = await page.screenshot({ fullPage: true })
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
       const faviconUrl = await page.evaluate<string | null>(
         `document.querySelector('link[rel~="icon"]')?.href ?? null`
       )
