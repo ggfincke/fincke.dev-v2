@@ -10,7 +10,7 @@
 // instead of shared-runner CPU simulation variance
 
 import { launch } from 'chrome-launcher'
-import lighthouse from 'lighthouse'
+import lighthouse, { type RunnerResult } from 'lighthouse'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import type { Browser } from 'playwright'
 import { printDivider, printTable } from '~/scripts/lib/cliFormat'
@@ -44,6 +44,10 @@ const SCORE_THRESHOLDS: Record<LighthouseCategory, number> = {
   'best-practices': 100,
   seo: 100,
 }
+
+// one stall on a shared runner can sink a single performance score, so a real
+// slowdown has to miss the threshold on every attempt
+const MAX_PERFORMANCE_ATTEMPTS = 3
 
 const LIGHTHOUSE_SCREEN_EMULATION = {
   mobile: false,
@@ -160,6 +164,65 @@ async function getIdentityFailures(
   }
 }
 
+function toPercent(score: number | null | undefined): number | null
+{
+  return typeof score === 'number' ? Math.round(score * 100) : null
+}
+
+function onlyMissesPerformance({ lhr }: RunnerResult): boolean
+{
+  if (lhr.runtimeError?.code)
+  {
+    return false
+  }
+
+  return CATEGORIES.every((cat) =>
+  {
+    const score = toPercent(lhr.categories[cat]?.score)
+    if (score === null)
+    {
+      return false
+    }
+
+    const passes = score >= SCORE_THRESHOLDS[cat]
+    return cat === 'performance' ? !passes : passes
+  })
+}
+
+// every other failure is returned right away, since a retry could only hide it
+async function runLighthouse(
+  url: string,
+  chromePort: number | undefined
+): Promise<RunnerResult | undefined>
+{
+  for (let attempt = 1; ; attempt++)
+  {
+    const result = await lighthouse(url, {
+      port: chromePort,
+      output: 'html',
+      logLevel: 'error',
+      onlyCategories: [...CATEGORIES],
+      formFactor: 'desktop',
+      screenEmulation: LIGHTHOUSE_SCREEN_EMULATION,
+      throttlingMethod: 'provided',
+    })
+
+    if (
+      !result ||
+      !onlyMissesPerformance(result) ||
+      attempt === MAX_PERFORMANCE_ATTEMPTS
+    )
+    {
+      return result
+    }
+
+    const score = toPercent(result.lhr.categories['performance']?.score)
+    console.log(
+      `  Performance ${score} < ${SCORE_THRESHOLDS.performance} on attempt ${attempt} of ${MAX_PERFORMANCE_ATTEMPTS}, retrying`
+    )
+  }
+}
+
 async function auditRoute(
   route: PublicRoute,
   chromePort: number | undefined,
@@ -173,15 +236,7 @@ async function auditRoute(
   // scores for the wrong page say nothing about this route
   const routeFailures = await getIdentityFailures(identityBrowser, url, route)
 
-  const result = await lighthouse(url, {
-    port: chromePort,
-    output: 'html',
-    logLevel: 'error',
-    onlyCategories: [...CATEGORIES],
-    formFactor: 'desktop',
-    screenEmulation: LIGHTHOUSE_SCREEN_EMULATION,
-    throttlingMethod: 'provided',
-  })
+  const result = await runLighthouse(url, chromePort)
 
   if (!result)
   {
@@ -216,10 +271,7 @@ async function auditRoute(
   for (const cat of CATEGORIES)
   {
     const category = result.lhr.categories[cat]
-    const score =
-      typeof category?.score === 'number'
-        ? Math.round(category.score * 100)
-        : null
+    const score = toPercent(category?.score)
 
     scores[cat] = score === null ? 'N/A' : String(score)
 
