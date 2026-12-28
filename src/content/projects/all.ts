@@ -6,12 +6,141 @@ import { deepFreeze } from '~/shared/utils/deepFreeze'
 
 export const projects = deepFreeze([
   {
-    id: 'minecart-v2',
-    title: 'Minecart v2',
-    summary: 'Local Minecraft server management and verified backups',
+    id: 'dealshare',
+    title: 'DealShare',
+    summary: 'Restaurant deals and group meetups on AWS',
     tagline:
-      'A local-first Minecraft server manager that tracks commands through outages and verifies world backups.',
-    version: 'v0.1.0',
+      'Team project for sharing restaurant deals and organizing group meetups, deployed on AWS.',
+    period: {
+      start: {
+        year: 2026,
+        month: 11,
+      },
+      end: {
+        year: 2026,
+        month: 12,
+      },
+    },
+    status: 'complete',
+    madeFor: 'Pitt',
+    contentStatus: {
+      links: {
+        availability: 'private',
+        note: 'The team repository is private.',
+      },
+      media: {
+        availability: 'pending',
+        note: 'No screenshot has been captured yet.',
+      },
+    },
+    bulletPoints: [
+      {
+        icon: 'database',
+        heading: 'Group membership',
+        text: 'I used DynamoDB transactions to update group membership and available seats together, so concurrent signups can’t overbook a meetup.',
+      },
+      {
+        icon: 'git',
+        heading: 'Releases',
+        text: 'Terraform provisions Lambda. GitHub Actions publishes commit-tagged images to Amazon ECR, updates the function and checks its health endpoint.',
+      },
+      {
+        icon: 'lock',
+        heading: 'Chat access',
+        text: 'An API Gateway authorizer checks Cognito JWTs, so Lambda receives verified identity claims before granting access to a conversation.',
+      },
+      {
+        icon: 'screen',
+        heading: 'Restaurant search',
+        text: 'Amazon Location lets hosts pick a restaurant and address when they post a deal. Diners can limit results to nearby meetups.',
+      },
+      {
+        icon: 'activity',
+        heading: 'Monitoring',
+        text: 'I throttled public place searches and defined CloudWatch alarms in Terraform to flag service errors.',
+      },
+    ],
+    technologies: [
+      'typescript',
+      'next-js',
+      'aws',
+      'aws-lambda',
+      'api-gateway',
+      'dynamodb',
+      'cognito',
+      'terraform',
+      'cloudwatch',
+      'docker',
+      'github-actions',
+    ],
+    collaborators: [{ name: 'Nisarg Patel' }, { name: 'Jason Ye' }],
+  },
+  {
+    id: 'r-tcp-and-shared-rate-limits',
+    title: 'R-TCP and Shared Rate Limits',
+    summary: 'How R-TCP flows share a rate-limited link',
+    tagline:
+      'Two-person graduate study of how R-TCP changes retransmissions and bandwidth sharing.',
+    period: {
+      start: {
+        year: 2026,
+        month: 11,
+      },
+      end: {
+        year: 2026,
+        month: 12,
+      },
+    },
+    status: 'complete',
+    madeFor: 'Pitt',
+    contentStatus: {
+      links: {
+        availability: 'private',
+        note: 'The course repository is private.',
+      },
+      media: {
+        availability: 'not-applicable',
+        note: 'The study is represented by its measured results.',
+      },
+    },
+    bulletPoints: [
+      {
+        icon: 'server',
+        heading: 'Test network',
+        text: 'I built four isolated network paths in a Linux VM with namespaces, virtual Ethernet pairs and netem to compare BBRv1 and Cubic with the paper authors’ R-TCP kernel modules.',
+      },
+      {
+        icon: 'activity',
+        heading: 'Shared limit',
+        text: 'With four flows sharing 2.07 Mbit/s, R-BBRv1 averaged 0.50% retransmissions and BBRv1 averaged 29.34% in the last 30 seconds of 120-second runs. R-BBRv1 split the bandwidth less evenly.',
+      },
+      {
+        icon: 'graph',
+        heading: 'Rate estimates',
+        text: 'I matched TCP_INFO samples for each connection with kernel logs to trace how flows estimated the limit as up to eight connections competed for one token bucket.',
+      },
+      {
+        icon: 'terminal',
+        heading: 'Automation',
+        text: 'The study covers 5,770 automated runs and 8,930 TCP flows. pandas and Matplotlib turn the raw data into comparison tables and figures.',
+      },
+    ],
+    technologies: [
+      'python',
+      'linux',
+      'qemu',
+      'networking',
+      'pandas',
+      'matplotlib',
+    ],
+    collaborators: [{ name: 'John Morris' }],
+  },
+  {
+    id: 'earmuff',
+    title: 'Earmuff',
+    summary: 'A volume mixer for Mac apps and browser tabs',
+    tagline:
+      'macOS menu bar mixer for adjusting app and browser tab volume and sending apps to different speakers.',
     period: {
       start: {
         year: 2026,
@@ -24,12 +153,73 @@ export const projects = deepFreeze([
     contentStatus: {
       links: {
         availability: 'private',
-        note: 'Repository is private while the first local milestone is extended toward hosted deployment.',
+        note: 'Repository is private while the app is in development.',
       },
       media: {
         availability: 'pending',
-        note: 'Dashboard screenshots will be added once the interface stabilizes.',
+        note: 'Screenshots have not been captured yet.',
       },
+    },
+    bulletPoints: [
+      {
+        icon: 'activity',
+        heading: 'Audio routing',
+        text: 'Core Audio process taps route individual apps to different outputs, so a call can play through headphones while music stays on speakers.',
+      },
+      {
+        icon: 'screen',
+        heading: 'Browser tabs',
+        text: 'Browser extensions talk to the Swift mixer through native messaging, so you can mute one tab or change its volume without touching the rest of the browser.',
+      },
+      {
+        icon: 'layers',
+        heading: 'App groups',
+        text: 'Helper processes are grouped under their parent app. Saved output preferences restore your routing when a device reconnects.',
+      },
+      {
+        icon: 'terminal',
+        heading: 'Media keys',
+        text: 'Optional media key routing follows your player priority list and passes a command back to macOS when the chosen player can’t handle it.',
+      },
+      {
+        icon: 'shield',
+        heading: 'Updates',
+        text: 'Earmuff checks the signature and signing identity of a downloaded update before replacing the installed app and rolls back if installation fails.',
+      },
+    ],
+    technologies: ['swift', 'appkit', 'core-audio', 'web-extensions'],
+  },
+  {
+    id: 'minecart-v2',
+    title: 'Minecart v2',
+    summary: 'On-demand Minecraft servers on AWS with verified backups',
+    tagline:
+      'On-demand Minecraft hosting deployed in a private AWS pilot, with a dashboard and automatic S3 backups.',
+    version: 'v0.1.0',
+    period: {
+      start: {
+        year: 2026,
+        month: 10,
+      },
+      isCurrent: true,
+    },
+    status: 'in-development',
+    madeFor: 'Personal',
+    feature: {
+      tier: 'default',
+      order: 2,
+      shortTagline: 'On-demand Minecraft hosting on AWS.',
+      compactTagline: 'Minecraft hosting on AWS.',
+      thumbnailPath: '/assets/projects/thumbs/minecartv2.webp',
+      thumbnailFocus: '0% 0%',
+      thumbnailZoom: 1.2,
+    },
+    contentStatus: {
+      links: {
+        availability: 'private',
+        note: 'Repository is private while Minecart runs as a private pilot.',
+      },
+      media: { availability: 'available' },
     },
     bulletPoints: [
       {
@@ -43,14 +233,19 @@ export const projects = deepFreeze([
         text: 'FastAPI and PostgreSQL manage server state. The TypeScript client comes from the OpenAPI spec. Users sign in through Discord OAuth with S256 PKCE. Sessions are revocable, with CSRF and origin checks.',
       },
       {
+        icon: 'layers',
+        heading: 'AWS hosting',
+        text: 'Durable DBOS workflows provision each game server’s EC2 instance, storage and DNS record. Terraform defines the shared AWS infrastructure.',
+      },
+      {
         icon: 'server',
         heading: 'Host agent',
-        text: 'Only the host agent can access Docker. It logs commands in SQLite and checks their generation and sequence so stale requests can’t restart a stopped server after an outage.',
+        text: 'Only the host agent can access Docker. It logs commands in SQLite and checks their generation and sequence so stale requests can’t restart a stopped server after an outage. It stops idle servers and backs up worlds locally even when the API is offline.',
       },
       {
         icon: 'shield',
         heading: 'World backups',
-        text: 'Minecart verifies live restic backups by restoring them to scratch space. It keeps hourly and daily snapshots and saves a recovery point before every restore.',
+        text: 'Minecart verifies live restic backups by restoring them to scratch space. It keeps hourly and daily snapshots, with automatic S3 backups. I restored a world from S3 onto a replacement EC2 instance in about 3 minutes without the original disk.',
       },
       {
         icon: 'screen',
@@ -67,6 +262,10 @@ export const projects = deepFreeze([
       'sqlite',
       'docker',
       'restic',
+      'aws',
+      'ec2',
+      's3',
+      'terraform',
       'react',
       'typescript',
       'vite',
@@ -75,6 +274,126 @@ export const projects = deepFreeze([
       'playwright',
       'pytest',
     ],
+    imagePath: '/assets/projects/images/minecartv2.webp',
+    imageWidth: 1600,
+    imageHeight: 875,
+    imageAlt:
+      'Minecart dashboard with sample data. A server named Creekside is ready to join on AWS with 3 players online, its address, restart and stop buttons, and host, CPU, memory and backup details.',
+  },
+  {
+    id: 'cloud-computing-projects',
+    title: 'Cloud Computing Projects',
+    summary: 'Serverless APIs, containers and Terraform on AWS',
+    tagline:
+      'Graduate projects in serverless APIs, containerized model serving and cloud infrastructure.',
+    period: {
+      start: {
+        year: 2026,
+        month: 9,
+      },
+      end: {
+        year: 2026,
+        month: 11,
+      },
+    },
+    status: 'complete',
+    madeFor: 'Pitt',
+    contentStatus: {
+      links: {
+        availability: 'private',
+        note: 'Course repositories are private.',
+      },
+      media: {
+        availability: 'not-applicable',
+        note: 'Infrastructure coursework has no meaningful visual media asset.',
+      },
+    },
+    bulletPoints: [
+      {
+        icon: 'code',
+        heading: 'Library API',
+        text: 'I wrote Python handlers for a read-only library API backed by DynamoDB and used Terraform to configure API Gateway, Lambda and IAM permissions for each table.',
+      },
+      {
+        icon: 'layers',
+        heading: 'Model serving',
+        text: 'I containerized a supplied FastAPI proxy and llama.cpp server as non-root services. Docker Compose exposes only the proxy and waits for the model to be healthy before starting it.',
+      },
+      {
+        icon: 'git',
+        heading: 'Image publishing',
+        text: 'GitHub Actions publishes commit-tagged images to Amazon ECR. I also defined a GitHub OIDC role limited to one branch for deploying the library API.',
+      },
+      {
+        icon: 'server',
+        heading: 'EC2',
+        text: 'Terraform provisions an Ubuntu EC2 instance and web security group with an existing S3 state backend and a supplied cloud-init script.',
+      },
+    ],
+    technologies: [
+      'python',
+      'terraform',
+      'aws',
+      'aws-lambda',
+      'api-gateway',
+      'dynamodb',
+      'ec2',
+      'docker-compose',
+      'github-actions',
+    ],
+  },
+  {
+    id: 'reliable-udp-and-real-time-transport',
+    title: 'Reliable UDP and Real-Time Transport',
+    summary: 'File transfer and streaming over lossy networks',
+    tagline:
+      'Two team projects on reliable file transfer and deadline-based streaming over lossy networks.',
+    period: {
+      start: {
+        year: 2026,
+        month: 9,
+      },
+      end: {
+        year: 2026,
+        month: 10,
+      },
+    },
+    status: 'complete',
+    madeFor: 'Pitt',
+    contentStatus: {
+      links: {
+        availability: 'private',
+        note: 'Course code is not published.',
+      },
+      media: {
+        availability: 'not-applicable',
+        note: 'Network protocol coursework has no meaningful visual media asset.',
+      },
+    },
+    bulletPoints: [
+      {
+        icon: 'server',
+        heading: 'Reliable transfer',
+        text: 'I wrote the receiving side of a sliding-window UDP protocol. It buffers out-of-order packets and uses cumulative acknowledgments and paced requests to recover missing data.',
+      },
+      {
+        icon: 'history',
+        heading: 'Streaming deadlines',
+        text: 'Packets play back at their original send time plus a configurable delay. The receiver skips expired gaps and requests a retry only if the packet could arrive in time.',
+      },
+      {
+        icon: 'activity',
+        heading: 'Results',
+        text: 'With 10% simulated loss, raising the delivery window from 10 to 180 ms cut application loss from 10.40% to 1.09% across 75,000 requested messages per setting in first-pass runs.',
+      },
+      {
+        icon: 'code',
+        heading: 'TCP benchmark',
+        text: 'A TCP receiver for comparison reads length-prefixed file metadata across partial reads and confirms completion only after closing the file.',
+      },
+    ],
+    technologies: ['c', 'linux', 'networking', 'docker', 'python'],
+    collaborators: [{ name: 'John Morris' }],
   },
   {
     id: 'codeviz',
@@ -490,7 +809,7 @@ export const projects = deepFreeze([
     summary: 'Local coding agent powered by Ollama',
     tagline:
       'Local-first CLI/TUI coding agent powered by Ollama with research subagents, MCP/ACP integration, durable background tasks, and a rich terminal interface.',
-    version: 'v0.18.0',
+    version: 'v0.19.0',
     period: {
       start: {
         year: 2026,
@@ -502,11 +821,12 @@ export const projects = deepFreeze([
     madeFor: 'Personal',
     feature: {
       tier: 'default',
-      order: 2,
+      order: 1,
       shortTagline: 'Local coding agent with Ollama and MCP support.',
       compactTagline: 'Local coding agent with Ollama.',
       thumbnailPath: '/assets/projects/thumbs/coral.webp',
-      thumbnailFocus: '0% 50%',
+      thumbnailFocus: '0% 71%',
+      thumbnailZoom: 1.7,
     },
     contentStatus: {
       links: { availability: 'available' },
@@ -531,7 +851,7 @@ export const projects = deepFreeze([
       {
         icon: 'activity',
         heading: 'Models and context',
-        text: 'Anthropic and OpenAI models are optional alongside Ollama. The coral calibrate command measures the largest context window a local model fits on the machine.',
+        text: 'Anthropic, OpenAI and Google Gemini models are optional alongside Ollama. The coral calibrate command measures the largest context window a local model fits on the machine.',
       },
       {
         icon: 'lock',
@@ -583,9 +903,10 @@ export const projects = deepFreeze([
       'prettier',
     ],
     imagePath: '/assets/projects/images/coral.webp',
-    imageWidth: 1017,
-    imageHeight: 560,
-    imageAlt: 'Coral TUI screenshot',
+    imageWidth: 1600,
+    imageHeight: 1304,
+    imageAlt:
+      'Coral in a terminal, running a local model on a small demo project. It proposes a one-line fix to src/count.ts and waits for approval, with options to approve once, always allow or reject.',
     repoUrl: 'https://github.com/ggfincke/coral',
   },
   {
@@ -604,15 +925,6 @@ export const projects = deepFreeze([
     },
     status: 'live',
     madeFor: 'Personal',
-    feature: {
-      tier: 'default',
-      order: 3,
-      shortTagline: 'Share tier lists and export in eight formats.',
-      compactTagline: 'Build and share tier lists.',
-      thumbnailPath: '/assets/projects/thumbs/tierlistbuilder.webp',
-      thumbnailFocus: '25% 52%',
-      thumbnailZoom: 1.24,
-    },
     contentStatus: {
       links: { availability: 'available' },
       media: { availability: 'available' },
@@ -697,8 +1009,8 @@ export const projects = deepFreeze([
     title: 'MDX Preview for VS Code',
     summary: 'Two rendering modes for MDX in VS Code',
     tagline:
-      'Published VS Code and Open VSX extension with 17,000+ combined installs, dual-mode rendering, and framework-aware component shims.',
-    version: 'v1.7.8',
+      'Published VS Code and Open VSX extension with 17.9K+ combined installs, dual-mode rendering, and framework-aware component shims.',
+    version: 'v1.7.9',
     period: {
       start: {
         year: 2026,
@@ -709,10 +1021,12 @@ export const projects = deepFreeze([
     status: 'live',
     madeFor: 'Personal',
     feature: {
-      tier: 'extra',
-      order: 4,
-      shortTagline: 'Preview MDX in VS Code with two rendering modes.',
-      thumbnailZoom: 0.75,
+      tier: 'default',
+      order: 3,
+      shortTagline: 'Live MDX previews with 17.9K+ installs.',
+      compactTagline: 'Live MDX previews in VS Code.',
+      thumbnailMat: '#fff',
+      thumbnailZoom: 1.15,
     },
     contentStatus: {
       links: { availability: 'available' },
@@ -1099,8 +1413,8 @@ export const projects = deepFreeze([
     status: 'in-development',
     madeFor: 'Personal',
     feature: {
-      tier: 'default',
-      order: 1,
+      tier: 'extra',
+      order: 4,
       shortTagline: 'AI swim workouts for iPhone and Apple Watch.',
       compactTagline: 'Swim plans for iPhone and Watch.',
       thumbnailPath: '/assets/projects/thumbs/swimmatev2.webp',
@@ -1194,7 +1508,7 @@ export const projects = deepFreeze([
     tagline:
       "The site you're on: a minimalist, section-based, content-driven portfolio with tag-to-production Cloudflare Pages delivery.",
     // only the dev server shows this one; builds use package.json's
-    version: 'v2.14.0',
+    version: 'v2.15.0',
     period: {
       start: {
         year: 2025,
@@ -1257,7 +1571,7 @@ export const projects = deepFreeze([
   {
     id: 'minecart',
     title: 'Minecart v1',
-    summary: 'First-generation Minecraft hosting with Docker and EC2',
+    summary: 'First-generation Minecraft server manager for Discord',
     tagline:
       'Archived first iteration of a web/API-first Minecraft server manager for local Docker and prerequisite-gated AWS EC2, with multi-tenant controls and a Discord companion (v0.14.0); succeeded by Minecart v2.',
     period: {
@@ -1298,7 +1612,7 @@ export const projects = deepFreeze([
       {
         icon: 'server',
         heading: 'Hosting providers',
-        text: 'A shared interface switches between local Docker and AWS EC2 when its prerequisites are met. RCON and mcstatus.io supply live status.',
+        text: 'A shared interface runs commands through local Docker or AWS Systems Manager on existing EC2 instances. Creating new hosted servers stayed disabled. RCON and mcstatus.io supply live status.',
       },
       {
         icon: 'history',
@@ -1473,12 +1787,12 @@ export const projects = deepFreeze([
       {
         icon: 'activity',
         heading: 'Overall progress',
-        text: 'Including upstream work, 2,933 of 3,059 functions (95.9%) compile without INCLUDE_ASM across the main executable and 16 overlays. Of those, 249 still use inline assembly or .word wrappers.',
+        text: 'Including upstream work, 2,933 of 3,059 functions (95.9%) compile without INCLUDE_ASM across the main executable and 16 overlays. Of those, 204 still use inline assembly or .word wrappers.',
       },
       {
         icon: 'code',
         heading: 'Plain C replacements',
-        text: 'I replaced 520 of 941 legacy wrappers with plain C, adapting some from upstream. Each change required a reviewed ledger entry and a byte-identical build.',
+        text: 'I replaced 559 legacy wrappers with plain C, adapting some from upstream. Each change required a reviewed ledger entry and a byte-identical build.',
       },
       {
         icon: 'graph',
@@ -1549,12 +1863,12 @@ export const projects = deepFreeze([
       {
         icon: 'activity',
         heading: 'Experiments',
-        text: 'I evaluated 49,200 completions across all 164 tasks in three model and temperature experiments. I implemented unbiased pass@k, distinct coverage@k and optional 10,000-iteration bootstrap intervals.',
+        text: 'I scored 32,800 completions from GPT-OSS 20B across all 164 tasks. Raising the temperature from 0.2 to 0.8 increased the share of tasks with 25 or more distinct passing answers from 47% to 71%, while pass@5 stayed near 99%.',
       },
       {
         icon: 'screen',
         heading: 'Analysis',
-        text: 'I built dataset exports, aggregation and comparison plots and published an analysis of pass@k and its trade-offs.',
+        text: 'I implemented unbiased pass@k, distinct coverage@k and optional 10,000-iteration bootstrap intervals, built dataset exports and comparison plots and published an analysis of the trade-offs.',
       },
     ],
     technologies: [
@@ -1566,10 +1880,10 @@ export const projects = deepFreeze([
       'matplotlib',
     ],
     imagePath: '/assets/projects/images/humaneval-pass-at-k.webp',
-    imageWidth: 640,
-    imageHeight: 480,
+    imageWidth: 1280,
+    imageHeight: 800,
     imageAlt:
-      'Line chart comparing unbiased HumanEval pass at k for gpt-oss:20b and gemma3:latest',
+      'Line chart of GPT-OSS 20B on HumanEval. At temperature 0.8, 71% of tasks have at least 25 distinct passing answers, compared with 47% at temperature 0.2.',
     repoUrl: 'https://github.com/ggfincke/pass-k-deeper-dive',
     additionalLinks: [
       {
@@ -1969,12 +2283,17 @@ export const projects = deepFreeze([
       {
         icon: 'activity',
         heading: 'Test accuracy',
-        text: 'DenseNet121 reached 74%, ahead of the CNN at 69%, RFM at 51.6% and ResNet50 at 47%.',
+        text: 'We trained three networks from scratch for 10 epochs. DenseNet121 reached 74%, ahead of a baseline CNN at 69% and ResNet50 at 47%.',
+      },
+      {
+        icon: 'layers',
+        heading: 'Random features',
+        text: 'In a separate experiment, logistic regression on 16,000 random Fourier features reached 51.6%, compared with 69.9% for a CNN.',
       },
       {
         icon: 'graph',
         heading: 'Evaluation',
-        text: 'I documented optimization problems, training curves and future work, including accuracy, precision, recall and F1 for the CNN and RFM.',
+        text: 'We documented optimization problems, training curves and future work, including accuracy, precision, recall and F1 for the CNN and RFM.',
       },
     ],
     technologies: [
@@ -2096,12 +2415,12 @@ export const projects = deepFreeze([
       {
         icon: 'database',
         heading: 'Schema',
-        text: 'I built a React and Express marketplace on a SQLite schema with 13 tables in Boyce-Codd normal form, foreign keys, composite keys and indexes.',
+        text: 'We built a React and Express marketplace on a SQLite schema with 13 tables, foreign keys, composite keys and indexes.',
       },
       {
         icon: 'code',
-        heading: 'Checkout',
-        text: '27 Express routes handle bcrypt authentication, cart and checkout transactions and price histories for Chart.js.',
+        heading: 'API',
+        text: '27 Express routes handle bcrypt authentication, the cart, a simulated checkout and price histories for Chart.js.',
       },
       {
         icon: 'screen',
@@ -2177,6 +2496,61 @@ export const projects = deepFreeze([
     imageAlt: 'MATH 452 Midterm Report screenshot',
     repoUrl: 'https://github.com/ggfincke/MATH452_projects',
     liveUrl: '/assets/projects/documents/MATH_452_Midterm_Report.pdf',
+  },
+  {
+    id: 'optimus',
+    title: 'OPTIMUS',
+    summary: 'A Discord bot fine-tuned to write like a friend',
+    tagline:
+      'Discord bot that replies in a friend’s writing style, using a fine-tuned GODEL model.',
+    period: {
+      start: {
+        year: 2024,
+        month: 2,
+      },
+      end: {
+        year: 2024,
+        month: 9,
+      },
+    },
+    status: 'complete',
+    madeFor: 'Personal',
+    contentStatus: {
+      links: {
+        availability: 'archived',
+        note: 'Experimental bot code and deployment are no longer published publicly.',
+      },
+      media: {
+        availability: 'archived',
+        note: 'No stable screenshot was retained for the archived Discord bot.',
+      },
+    },
+    bulletPoints: [
+      {
+        icon: 'activity',
+        heading: 'Fine-tuning',
+        text: 'I fine-tuned Microsoft’s 223M-parameter GODEL model on an RTX 3090 with a heavily modified version of its training script.',
+      },
+      {
+        icon: 'database',
+        heading: 'Dataset',
+        text: 'I built the dataset from 34,623 replies, pairing each with as much prior conversation as fit in 512 tokens.',
+      },
+      {
+        icon: 'terminal',
+        heading: 'Discord controls',
+        text: 'The bot runs the model locally and keeps conversation history and reply timing separate for each channel. Slash commands control automatic replies and settings.',
+      },
+    ],
+    technologies: [
+      'python',
+      'transformers',
+      'pytorch',
+      'pandas',
+      'discord-py',
+      'huggingface',
+      'apscheduler',
+    ],
   },
   {
     id: 'covid-19-case-surveillance-analysis',
@@ -2349,54 +2723,6 @@ export const projects = deepFreeze([
     repoUrl: 'https://github.com/ggfincke/SwimMate-v1',
   },
   {
-    id: 'optimus',
-    title: 'OPTIMUS',
-    summary: 'A Discord chatbot fine-tuned from Microsoft GODEL',
-    tagline: 'Fine-tuned Discord chatbot based on Microsoft GODEL-v1.1.',
-    period: {
-      start: {
-        year: 2024,
-        month: 2,
-      },
-      end: {
-        year: 2024,
-        month: 4,
-      },
-    },
-    status: 'complete',
-    madeFor: 'Personal',
-    contentStatus: {
-      links: {
-        availability: 'archived',
-        note: 'Experimental bot code and deployment are no longer published publicly.',
-      },
-      media: {
-        availability: 'archived',
-        note: 'No stable screenshot was retained for the archived Discord bot.',
-      },
-    },
-    bulletPoints: [
-      {
-        icon: 'server',
-        heading: 'Local inference',
-        text: 'I trained a sequence-to-sequence model with Hugging Face Transformers and ran inference locally.',
-      },
-      {
-        icon: 'terminal',
-        heading: 'Discord controls',
-        text: 'The bot responds to user triggers, reacts with emotes and supports multiple interaction modes.',
-      },
-    ],
-    technologies: [
-      'python',
-      'transformers',
-      'pytorch',
-      'discord-py',
-      'huggingface',
-      'apscheduler',
-    ],
-  },
-  {
     id: 'ios-application-development-projects',
     title: 'iOS Application Development Projects',
     summary: 'Five iOS apps covering games, maps and data',
@@ -2484,7 +2810,7 @@ export const projects = deepFreeze([
       {
         icon: 'layers',
         heading: 'Memory allocator',
-        text: 'I implemented malloc, free and realloc with 61 segregated free lists, boundary-tag coalescing, first-fit search across size classes and 16-byte alignment.',
+        text: 'We implemented malloc, free and realloc with 61 segregated free lists, boundary-tag coalescing, first-fit search across size classes and 16-byte alignment.',
       },
       {
         icon: 'server',
@@ -2494,7 +2820,7 @@ export const projects = deepFreeze([
       {
         icon: 'sync',
         heading: 'Concurrent channels',
-        text: 'Semaphores track free space and mutexes protect shared state. Bounded channels support blocking and nonblocking operations and select-style multiplexing.',
+        text: 'I implemented blocking and nonblocking sends and receives for bounded channels. Counting semaphores track free and occupied slots, and another protects the shared buffer. My teammate wrote select, with some help from me.',
       },
       {
         icon: 'check',

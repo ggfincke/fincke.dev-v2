@@ -18,7 +18,10 @@ function Thumbnail({ project }: { project: Project })
   if (!project.feature || !src) return null
 
   return (
-    <span className="mt-0.5 flex h-11 w-17.5 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[var(--border)] bg-[var(--card)] lg:mt-0">
+    <span
+      style={{ backgroundColor: project.feature.thumbnailMat }}
+      className="mt-0.5 flex h-11 w-17.5 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[var(--border)] bg-[var(--card)] lg:mt-0"
+    >
       <img
         src={src}
         alt=""

@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.15.0] - 2026-12-28
+
+### Added
+
+- Added DealShare, R-TCP, Earmuff, the cloud computing projects and the reliable UDP projects
+- Added a Minecart v2 dashboard screenshot and a new Coral screenshot
+- Let a project card show a logo on a matching background instead of cropping it
+
+### Changed
+
+- Featured Coral, Minecart v2 and MDX Preview on the home page, with SwimMate v2 fourth on phones
+- Updated the tagline, about text, social card and resume to focus on AI infrastructure, backend systems and developer tools
+- Rewrote Minecart v2 around its private AWS pilot
+- Expanded the OPTIMUS entry with its fine-tuning details and corrected its dates
+- Retried Lighthouse in CI when only the performance score misses
+
+### Fixed
+
+- Corrected figures and claims in several older projects, including the pass@k study, FF7 and TCGhub
+- Credited the 12x comparison speedup to the Westinghouse Windows app instead of DocMon
+
 ## [2.14.0] - 2026-12-24
 
 ### Added

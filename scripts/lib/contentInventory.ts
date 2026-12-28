@@ -18,6 +18,7 @@ import type {
   PublicAssetCategory,
   PublicAssetReference,
 } from '~/shared/types/assets'
+import type { WorkExperience } from '~/shared/types'
 import { REPO_ROOT } from '~/scripts/lib/paths'
 import { SITE_ORIGIN } from '~/scripts/lib/siteManifest'
 
@@ -513,7 +514,9 @@ function addContentLinkReferences(
     )
   }
 
-  for (const job of WORK_EXPERIENCE)
+  // widened so the check still compiles when no job has a link
+  const jobs: readonly WorkExperience[] = WORK_EXPERIENCE
+  for (const job of jobs)
   {
     if (!job.link)
     {

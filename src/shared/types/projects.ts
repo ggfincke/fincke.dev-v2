@@ -6,7 +6,12 @@ import type { DateSpan } from '~/shared/types/dates'
 
 // known project entry ids
 export const PROJECT_IDS = [
+  'dealshare',
+  'r-tcp-and-shared-rate-limits',
+  'earmuff',
   'minecart-v2',
+  'cloud-computing-projects',
+  'reliable-udp-and-real-time-transport',
   'codeviz',
   'cartographer',
   '456code',
@@ -37,10 +42,10 @@ export const PROJECT_IDS = [
   'computer-architecture-projects',
   'tcghub',
   'traditional-machine-learning-methods-exploration-for-mnist',
+  'optimus',
   'covid-19-case-surveillance-analysis',
   'betterbettor',
   'swimmate',
-  'optimus',
   'ios-application-development-projects',
   'memory-management-and-threading-in-c',
   'usbap',
@@ -103,9 +108,11 @@ export interface ProjectFeature
   readonly compactTagline?: string
   // css object-position for the cropped thumbnail (default center)
   readonly thumbnailFocus?: string
-  // scales the cropped thumbnail around its focus (default 1): above 1 makes a
-  // detailed screenshot readable, below 1 leaves a dark mat around a bright logo
+  // scales the thumbnail around its focus (default 1), so a detailed screenshot
+  // stays readable
   readonly thumbnailZoom?: number
+  // css color that fills the frame around a logo; the image is fitted, not cropped
+  readonly thumbnailMat?: string
   // small WebP rendition of imagePath for the featured cards; `bun run thumbnails`
   // regenerates it, & the full image stays in the archive details
   readonly thumbnailPath?: string

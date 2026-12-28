@@ -17,14 +17,14 @@ export function getProjectFixture(id: ProjectId): Project
 }
 
 export const FEATURED_DEFAULT_PROJECT_IDS = [
-  'swimmate-v2',
   'coral',
-  'tierlistbuilder',
+  'minecart-v2',
+  'mdx-preview-for-vs-code',
 ] as const
 
 export const FEATURED_WITH_EXTRA_PROJECT_IDS = [
   ...FEATURED_DEFAULT_PROJECT_IDS,
-  'mdx-preview-for-vs-code',
+  'swimmate-v2',
 ] as const
 
 export const TECHNOLOGY_ALIAS_CASES: ReadonlyArray<
