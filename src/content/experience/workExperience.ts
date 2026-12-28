@@ -25,7 +25,7 @@ export const WORK_EXPERIENCE = deepFreeze([
       },
     },
     description:
-      'Built and deployed a Python/FastAPI service over legacy Oracle document data with audit-trailed write/undo and access controls. Built a Windows app for nontechnical users to compare document revisions, then led backend work on DocMon, its automated successor, with 12x faster comparisons.',
+      'Built and deployed a Python/FastAPI service over legacy Oracle document data with audit-trailed write/undo and access controls. Built a Windows app for nontechnical users to compare document revisions, making project-wide comparisons roughly 12x faster, then led backend work on DocMon to automate those checks.',
     technologies: ['python', 'fastapi', 'oracle', 'openapi'],
   },
   {
@@ -43,7 +43,7 @@ export const WORK_EXPERIENCE = deepFreeze([
       },
     },
     description:
-      'Built Python/Docker evaluation harnesses for LLM-generated code with pass@k scoring and failure analysis. Created schema-versioned Pydantic/JSON Schema pipelines with deterministic sampling, plus dashboards for evaluation failure triage. See my pass@k article.',
+      'Built Python/Docker evaluation harnesses for LLM-generated code with pass@k scoring and failure analysis. Created schema-versioned Pydantic/JSON Schema pipelines with deterministic sampling, plus dashboards for evaluation failure triage.',
     technologies: [
       'python',
       'docker',
@@ -51,6 +51,5 @@ export const WORK_EXPERIENCE = deepFreeze([
       'json-schema',
       'llm-evaluation',
     ],
-    link: 'https://medium.com/@ggfincke/how-pass-k-is-used-to-evaluate-llm-coding-performance-296e5c4565bc',
   },
 ] satisfies WorkExperience[])
