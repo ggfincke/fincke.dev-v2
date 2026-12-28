@@ -8,7 +8,7 @@ export const SITE_ORIGIN = 'https://fincke.dev'
 export const HOME_HEAD = {
   title: 'Garrett Fincke | Software Engineer',
   description:
-    'Software engineer and M.S. CS student at Pitt, focused on AI/LLM infrastructure, retrieval systems, and full-stack development. Experience with Python, TypeScript, FastAPI, React, and LLM evaluation.',
+    'Software engineer and M.S. CS student at Pitt, focused on AI infrastructure, backend systems and developer tools. Experience with Python, TypeScript, FastAPI, React, and LLM evaluation.',
 } as const
 
 // every route carries its own <head> copy; the build emits `${slug}.html` from
@@ -25,7 +25,7 @@ export const PUBLIC_ROUTES = [
     head: {
       title: 'All Projects | Garrett Fincke',
       description:
-        'Archive of software projects by Garrett Fincke: AI/LLM tooling, full-stack web apps, native iOS/watchOS apps, and systems coursework.',
+        'Archive of software projects by Garrett Fincke: AI and developer tools, backend services, web and native iOS/watchOS apps, and systems coursework.',
     },
   },
 ] as const
