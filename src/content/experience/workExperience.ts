@@ -25,7 +25,7 @@ export const WORK_EXPERIENCE = deepFreeze([
       },
     },
     description:
-      'Built and deployed a Python/FastAPI service over legacy Oracle document data with audit-trailed write/undo and access controls. Built a Windows app for nontechnical users to compare document revisions, making project-wide comparisons roughly 12x faster, then led backend work on DocMon to automate those checks.',
+      'Built and deployed a Python/FastAPI service over legacy Oracle document data with audit-trailed write/undo and access controls. Built a terminal app for nontechnical users to compare document revisions, making project-wide comparisons roughly 12x faster than the existing Windows tool, then led backend work on DocMon, which automated those checks and was live on SharePoint before handoff.',
     technologies: ['python', 'fastapi', 'oracle', 'openapi'],
   },
   {

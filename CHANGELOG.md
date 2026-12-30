@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Corrected figures and claims in several older projects, including the pass@k study, FF7 and TCGhub
-- Credited the 12x comparison speedup to the Westinghouse Windows app instead of DocMon
+- Credited the 12x comparison speedup to the Westinghouse terminal app instead of DocMon
 
 ## [2.14.0] - 2026-12-24
 
